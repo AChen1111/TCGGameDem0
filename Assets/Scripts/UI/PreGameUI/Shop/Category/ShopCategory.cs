@@ -42,7 +42,7 @@ public abstract class ShopCategory
 
     /// <summary>用当前配置和玩家资产生成列表; 图片经 AddressableLoader 加载.</summary>
     public abstract UniTask BindAsync(
-        GridListController list,
+        UIPoolManager pools, GridListController list,
         Action<int> onSelected,
         CancellationToken cancellationToken = default);
 

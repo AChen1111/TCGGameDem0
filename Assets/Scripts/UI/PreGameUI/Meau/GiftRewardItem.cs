@@ -14,25 +14,30 @@ public class GiftRewardItem : MonoBehaviour
 
     int m_Bind;
 
+    public void ResetForPool()
+    {
+        ++m_Bind;
+        m_ImgCard.texture = null;
+        m_TxtCount.text = string.Empty;
+    }
+
     public void SetGold(long count)
     {
-        if (m_ImgGold != null)
-        {
-            m_ImgGold.gameObject.SetActive(true);
-            ApplyNativeSize(m_ImgGold);
-        }
-
-        if (m_ImgCard != null) m_ImgCard.gameObject.SetActive(false);
-        if (m_TxtCount != null) m_TxtCount.text = count.ToString();
+        // 切到金币时也使旧卡图请求失效。
+        ResetForPool();
+        m_ImgGold.gameObject.SetActive(true);
+        ApplyNativeSize(m_ImgGold);
+        m_ImgCard.gameObject.SetActive(false);
+        m_TxtCount.text = count.ToString();
     }
 
     public void SetCard(string cardId, long count)
     {
-        if (m_ImgGold != null) m_ImgGold.gameObject.SetActive(false);
-        if (m_ImgCard != null) m_ImgCard.gameObject.SetActive(true);
-        if (m_TxtCount != null) m_TxtCount.text = count.ToString();
-        int version = ++m_Bind;
-        LoadArtAsync(cardId, version).Forget();
+        ResetForPool();
+        m_ImgGold.gameObject.SetActive(false);
+        m_ImgCard.gameObject.SetActive(true);
+        m_TxtCount.text = count.ToString();
+        LoadArtAsync(cardId, m_Bind).Forget();
     }
 
     async UniTaskVoid LoadArtAsync(string cardId, int version)

@@ -34,14 +34,16 @@ public class ActivityPopupWindow : AWindowController
     protected override void OnOpen()
     {
         m_navigation = null; m_counted = false;
-        Manager.Changed += Render;
+        var source = Manager;
+        source.Changed += Render;
+        ScreenToken.Register(() => source.Changed -= Render);
         Render(); Tick().Forget();
     }
     protected override void OnResume() => Render();
     void Render()
     {
         if (!Manager.TryGet(Context.ActivityId, out var state)) { m_Detail.gameObject.SetActive(false); if (IsVisible) UI_Close(); return; }
-        m_Detail.Bind(state, Manager, Claim, id => { m_navigation = id; UI_Close(); }, ScreenToken);
+        m_Detail.Bind(m_UIFrame.Pools, state, Manager, Claim, id => { m_navigation = id; UI_Close(); }, ScreenToken);
     }
     protected override async UniTask PlayEnterTransition(CancellationToken token)
     {
@@ -53,10 +55,9 @@ public class ActivityPopupWindow : AWindowController
     }
     protected override void OnClose()
     {
-        Manager.Changed -= Render;
+        m_Detail.Clear();
         Context.Scheduler.Finished(m_navigation);
     }
-    protected override void OnDestroy() { Manager.Changed -= Render; base.OnDestroy(); }
     void Claim(string entry)
     {
         var definition = Manager.Items.Single(x => x.Definition.Id == Context.ActivityId).Definition.Entries.Single(x => x.Id == entry);

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
 
-//
-// 行数据接口
-public interface IRowItem<TData>
+public interface IRowItem : IUIPoolItem
 {
-    // 行卡片数量
     int RowCardCount { get; }
+}
+
+public interface IRowItem<TData> : IRowItem
+{
     // 设置行数据
     // 参数：
     // - rowIndex：行索引

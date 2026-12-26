@@ -1,35 +1,26 @@
 using SuperScrollView;
 using UnityEngine;
-using UnityEngine.UI;
 
-/// <summary>把 SuperScrollView 行宽对齐当前视口, 避免宽屏右侧留空.</summary>
+public interface IResponsiveRow
+{
+    float HeightForWidth(float width);
+}
+
 static class LoopListRowFit
 {
-    public static void FitWidth(LoopListView2 list, Component row)
+    public static void Measure(LoopListView2 list, ItemPrefabConfData data)
     {
-        if (list == null || row == null)
-        {
-            return;
-        }
+        var rect = data.mItemPrefab.CachedRectTransform.rect;
+        bool horizontal = list.ArrangeType is ListItemArrangeType.LeftToRight or ListItemArrangeType.RightToLeft;
+        float size = horizontal ? rect.width : rect.height;
+        if (data.mItemPrefab.Row is IResponsiveRow responsive)
+            size = responsive.HeightForWidth(list.ScrollRect.viewport.rect.width);
+        list.SetDefaultItemSize(size + data.mPadding);
+    }
 
-        RectTransform rowRt = row.transform as RectTransform;
-        RectTransform viewport = list.GetComponent<ScrollRect>()?.viewport;
-        if (rowRt == null)
-        {
-            return;
-        }
-
-        if (viewport == null)
-        {
-            viewport = list.GetComponent<RectTransform>();
-        }
-
-        float width = viewport.rect.width;
-        if (width <= 1f)
-        {
-            return;
-        }
-
-        rowRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+    public static void FitWidth(LoopListView2 list, LoopListViewItem2 row)
+    {
+        float width = list.ViewPortTrans.rect.width;
+        if (width > 1f) row.CachedRectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
     }
 }

@@ -4,7 +4,7 @@ using AChen.Configuration;
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class ActivityListItem : MonoBehaviour
+public sealed class ActivityListItem : MonoBehaviour, IUIPoolItem
 {
     [SerializeField] Button m_Select;
     [SerializeField] LocalizedText m_Label;
@@ -15,6 +15,7 @@ public sealed class ActivityListItem : MonoBehaviour
     [SerializeField] Sprite[] m_TypeIcons;
     Action m_clicked;
     void Awake() => m_Select.onClick.AddListener(() => m_clicked());
+    public void ResetForPool() => m_clicked = null;
     public void Bind(ActivitySnapshot state, bool selected, Action clicked)
     {
         m_clicked = clicked;

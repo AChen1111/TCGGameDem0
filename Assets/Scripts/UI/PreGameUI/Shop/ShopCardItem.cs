@@ -44,6 +44,13 @@ public class ShopCardItem : MonoBehaviour
     ShopCardItemData m_Data;
     Action<int> m_OnSelected;
 
+    public void ResetForPool()
+    {
+        m_Data = null;
+        m_OnSelected = null;
+        m_ImgMain.sprite = null;
+    }
+
     public void SetData(ShopCardItemData data, Action<int> onSelected)
     {
         m_Data = data;

@@ -33,6 +33,8 @@ public class GiftWindow : AWindowController
         LoadInboxAsync().Forget();
     }
 
+    protected override void OnClose() => m_ListController.ClearList();
+
     public void HandleRowAction(InboxItemData data, InboxRowAction action)
     {
         if (data == null || m_busy || !IsOpened)
@@ -60,15 +62,9 @@ public class GiftWindow : AWindowController
         if (m_busy || !IsOpened) return;
 
         m_busy = true;
-        bool succeeded = await RunGuardedAsync(async token =>
-        {
-            IReadOnlyList<InboxItemData> items = await PlayerSession.Instance.GetInboxAsync(token);
-            var rows = new List<InboxItemData>(items);
-            await m_ListController.BindAsync(rows, token);
-            ShowEmpty(rows.Count == 0);
-            ALog.Log($"礼品箱已刷新. Count={rows.Count}", ALogCategories.UI);
-        }, "加载礼品箱", "err.gift_claim_failed");
-        if (this == null || !IsOpened) return;
+        var lifetime = ScreenToken;
+        bool succeeded = await RunGuardedAsync(RefreshInboxAsync, "加载礼品箱", "err.gift_claim_failed");
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -78,13 +74,14 @@ public class GiftWindow : AWindowController
         if (m_busy || !IsOpened) return;
 
         m_busy = true;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             await PlayerSession.Instance.AcceptFriendRequestAsync(data.Id, token);
             ALog.Log($"已同意好友申请. Request={data.Id}; From={data.Nickname}", ALogCategories.UI);
             await RefreshInboxAsync(token);
         }, "同意好友申请", "err.friend_accept_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -94,13 +91,14 @@ public class GiftWindow : AWindowController
         if (m_busy || !IsOpened) return;
 
         m_busy = true;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             await PlayerSession.Instance.RejectFriendRequestAsync(data.Id, token);
             ALog.Log($"已拒绝好友申请. Request={data.Id}; From={data.Nickname}", ALogCategories.UI);
             await RefreshInboxAsync(token);
         }, "拒绝好友申请", "err.friend_reject_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -110,6 +108,7 @@ public class GiftWindow : AWindowController
         if (m_busy || !IsOpened) return;
 
         m_busy = true;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             GiftClaimResult result = await PlayerSession.Instance.ClaimGiftAsync(data.Id, token);
@@ -118,7 +117,7 @@ public class GiftWindow : AWindowController
             await RefreshInboxAsync(token);
             if (result.UrGained > 0) RequestOpenWindow(AddressKeys.Prefab.UrNoticeWindow, new UrNoticeProperties(new LocalizedMessage("ui.workshop.gift_overflow", new Dictionary<string, object> { ["amount"] = result.UrGained })));
         }, "领取礼品", "err.gift_claim_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -127,7 +126,8 @@ public class GiftWindow : AWindowController
     {
         IReadOnlyList<InboxItemData> items = await PlayerSession.Instance.GetInboxAsync(token);
         var rows = new List<InboxItemData>(items);
-        await m_ListController.BindAsync(rows, token);
+        token.ThrowIfCancellationRequested();
+        m_ListController.Bind(m_UIFrame.Pools, rows, HandleRowAction);
         ShowEmpty(rows.Count == 0);
     }
 

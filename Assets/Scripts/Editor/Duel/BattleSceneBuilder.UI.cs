@@ -227,7 +227,7 @@ public static partial class BattleSceneBuilder
     }
     static void BuildRow()
     {
-        var root = Rect("BattleCardRow", null, 0, 0, 370, 118); var row = root.gameObject.AddComponent<BattleCardRow>(); root.gameObject.AddComponent<LoopListViewItem2>();
+        var root = Rect("BattleCardRow", null, 0, 0, 370, 118); var row = root.gameObject.AddComponent<BattleCardRow>(); Ref(root.gameObject.AddComponent<LoopListViewItem2>(), "m_Row", row);
         var background = root.gameObject.AddComponent<UnityEngine.UI.Image>(); background.color = new Color(.035f, .065f, .085f, .98f);
         var button = root.gameObject.AddComponent<UnityEngine.UI.Button>(); button.targetGraphic = background;
         var art = Rect("Art", root, 10, 6, 71, 104).gameObject.AddComponent<UnityEngine.UI.RawImage>(); art.raycastTarget = false;
@@ -250,6 +250,11 @@ public static partial class BattleSceneBuilder
         var bg = viewport.gameObject.AddComponent<UnityEngine.UI.Image>(); bg.color = new Color(0, 0, 0, .01f);
         var content = Rect("Content", viewport, 0, 0, 374, 576); scroll.viewport = viewport; scroll.content = content;
         var loop = listRoot.gameObject.AddComponent<LoopListView2>(); Int(loop, "mArrangeType", 0);
+        Ref(loop, "mScrollRect", scroll);
+        loop.ItemPrefabDataList.Add(new ItemPrefabConfData
+        {
+            mItemPrefab = Root<LoopListViewItem2>(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "BattleCardRow.prefab"))
+        });
         var list = listRoot.gameObject.AddComponent<GridListController>(); Ref(list, "loopListView", loop); Ref(screen, "m_list", list);
         Generate(root.gameObject, "BattleZoneWindow", false); Save(root.gameObject, "BattleZoneWindow");
     }

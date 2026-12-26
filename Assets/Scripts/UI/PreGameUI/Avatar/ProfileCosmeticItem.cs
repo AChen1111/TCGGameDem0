@@ -12,6 +12,13 @@ public sealed class ProfileCosmeticItem : MonoBehaviour
     Action<int> m_select;
     void Awake() => m_BtnSelect.onClick.AddListener(Select);
     void Select() => m_select(m_index);
+    public void ResetForPool()
+    {
+        m_select = null;
+        m_index = -1;
+        m_Portrait.ResetForPool();
+    }
+
     public void Bind(ProfileCosmeticData data, int index, bool selected, Action<int> onSelected)
     {
         m_index = index;

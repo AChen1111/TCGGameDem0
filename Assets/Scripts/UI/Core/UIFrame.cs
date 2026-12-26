@@ -17,6 +17,17 @@ public class UIFrame : MonoBehaviour
     private Dictionary<string, GameObject> screenPrefabs;
 
     private Canvas mainCanvas;
+    [SerializeField] UIPoolSettings poolSettings;
+    public UIPoolManager Pools { get; private set; }
+    double m_nextSweep;
+
+    void Update()
+    {
+        double now = Time.unscaledTimeAsDouble;
+        if (now < m_nextSweep) return;
+        Pools.Sweep();
+        m_nextSweep = now + .5;
+    }
 
     // Activity scheduling waits until the existing layer has released its current window.
     public bool IsWindowBusy => SceneTransitionOverlay.IsActivityBlocking || windowLayer.CurrentWindow != null;
@@ -38,6 +49,11 @@ public class UIFrame : MonoBehaviour
     }
 
     private void Awake() {
+        // 挂在 Frame 内，切场景时和界面一起释放，不跨玩家会话保存实例。
+        var storage = new GameObject("UI Pool", typeof(RectTransform));
+        storage.SetActive(false);
+        storage.transform.SetParent(transform, false);
+        Pools = new UIPoolManager(poolSettings, storage.transform, () => Time.unscaledTimeAsDouble);
         if (initializeOnAwake) {
             Initialize();
         }

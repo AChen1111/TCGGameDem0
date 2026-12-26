@@ -38,74 +38,11 @@ namespace SuperScrollView
         }
 
 
-        void ShowItemPrefabDataList(LoopListView2 listView)
-        {
-            EditorGUILayout.PropertyField(mItemPrefabDataList, mItemPrefabListContent,false);
-            /*if (mItemPrefabDataList.isExpanded == false)
-            {
-                return;
-            }*/
-            EditorGUI.indentLevel += 1;
-            if (GUILayout.Button("Add New"))
-            {
-                mItemPrefabDataList.InsertArrayElementAtIndex(mItemPrefabDataList.arraySize);
-                if(mItemPrefabDataList.arraySize > 0)
-                {
-                    SerializedProperty itemData = mItemPrefabDataList.GetArrayElementAtIndex(mItemPrefabDataList.arraySize - 1);
-                    SerializedProperty mItemPrefab = itemData.FindPropertyRelative("mItemPrefab");
-                    mItemPrefab.objectReferenceValue = null;
-                }
-            }
-            int removeIndex = -1;
-            EditorGUILayout.PropertyField(mItemPrefabDataList.FindPropertyRelative("Array.size"));
-            for (int i = 0; i < mItemPrefabDataList.arraySize; i++)
-            {
-                SerializedProperty itemData = mItemPrefabDataList.GetArrayElementAtIndex(i);
-                SerializedProperty mInitCreateCount = itemData.FindPropertyRelative("mInitCreateCount");
-                SerializedProperty mItemPrefab = itemData.FindPropertyRelative("mItemPrefab");
-                SerializedProperty mItemPrefabPadding = itemData.FindPropertyRelative("mPadding");
-                SerializedProperty mItemStartPosOffset = itemData.FindPropertyRelative("mStartPosOffset");
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.PropertyField(itemData,false);
-                if (GUILayout.Button("Remove"))
-                {
-                    removeIndex = i;
-                }
-                EditorGUILayout.EndHorizontal();
-                if (itemData.isExpanded == false)
-                {
-                    continue;
-                }
-                mItemPrefab.objectReferenceValue = EditorGUILayout.ObjectField("ItemPrefab", mItemPrefab.objectReferenceValue, typeof(GameObject), true);
-                mItemPrefabPadding.floatValue = EditorGUILayout.FloatField("ItemPadding", mItemPrefabPadding.floatValue);
-                if(listView.ArrangeType == ListItemArrangeType.TopToBottom || listView.ArrangeType == ListItemArrangeType.BottomToTop)
-                {
-                    mItemStartPosOffset.floatValue = EditorGUILayout.FloatField("XPosOffset", mItemStartPosOffset.floatValue);
-                }
-                else
-                {
-                    mItemStartPosOffset.floatValue = EditorGUILayout.FloatField("YPosOffset", mItemStartPosOffset.floatValue);
-                }
-                mInitCreateCount.intValue = EditorGUILayout.IntField("InitCreateCount", mInitCreateCount.intValue);
-                EditorGUILayout.Space();
-                EditorGUILayout.Space();
-            }
-            if (removeIndex >= 0)
-            {
-                mItemPrefabDataList.DeleteArrayElementAtIndex(removeIndex);
-            }
-            EditorGUI.indentLevel -= 1;
-        }
-
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
-            LoopListView2 tListView = serializedObject.targetObject as LoopListView2;
-            if (tListView == null)
-            {
-                return;
-            }
-            ShowItemPrefabDataList(tListView);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("mScrollRect"));
+            EditorGUILayout.PropertyField(mItemPrefabDataList, mItemPrefabListContent, true);
             EditorGUILayout.Space();
             EditorGUILayout.PropertyField(mSupportScrollBar, mSupportScrollBarContent);
             EditorGUILayout.PropertyField(mItemSnapEnable, mItemSnapEnableContent);

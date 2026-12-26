@@ -65,13 +65,16 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
         m_avatarDraft = player.AvatarId.Value;
         m_frameDraft = player.AvatarFrameId;
         m_submitting = false;
+        m_BtnName.interactable = m_BtnAvatar.interactable = m_BtnFrame.interactable = true;
         EventCenter.AddListener(GameEvent.PlayerOwnedAvatarsChanged, InventoryChanged);
         EventCenter.AddListener(GameEvent.PlayerOwnedAvatarFramesChanged, InventoryChanged);
         EventCenter.AddListener(GameEvent.GameConfigChanged, ConfigChanged);
+        ScreenToken.Register(Unsubscribe);
         Show(Properties.Tab);
     }
     protected override void OnResume() => Refresh();
-    protected override void OnClose()
+    protected override void OnClose() => ClearCosmetics();
+    void Unsubscribe()
     {
         EventCenter.RemoveListener(GameEvent.PlayerOwnedAvatarsChanged, InventoryChanged);
         EventCenter.RemoveListener(GameEvent.PlayerOwnedAvatarFramesChanged, InventoryChanged);
@@ -82,8 +85,15 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
     void ShowName() => Show(ProfileEditTab.Name);
     void ShowAvatar() => Show(ProfileEditTab.Avatar);
     void ShowFrame() => Show(ProfileEditTab.AvatarFrame);
+    void ClearCosmetics()
+    {
+        m_List.ClearList();
+        m_items = null;
+    }
+
     void Show(ProfileEditTab tab)
     {
+        if (tab == ProfileEditTab.Name && m_tab != tab) ClearCosmetics();
         m_tab = tab;
         m_GoNamePage.SetActive(tab == ProfileEditTab.Name);
         m_GoCosmetics.SetActive(tab != ProfileEditTab.Name);
@@ -118,7 +128,7 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
                 avatars ? player.AvatarFrameId : x.Id, x.Id == (avatars ? player.AvatarId.Value : player.AvatarFrameId))).ToList();
         int draft = avatars ? m_avatarDraft : m_frameDraft;
         int selected = m_items.FindIndex(x => x.Id == draft);
-        m_List.InitList(AddressKeys.Prefab.ProfileCosmeticRow, m_items, Select, selected, ScreenToken).Forget();
+        m_List.InitList(m_UIFrame.Pools, AddressKeys.Prefab.ProfileCosmeticRow, m_items, Select, selected);
         m_TxtSelected.text = LocalizationService.GetText(avatars ? store.Avatars[draft].NameKey : store.AvatarFrames[draft].NameKey);
         m_Preview.SetPortrait(avatars ? draft : player.AvatarId.Value, avatars ? player.AvatarFrameId : draft);
     }
@@ -138,6 +148,7 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
         var tab = m_tab;
         string name = m_InpName.text;
         int avatar = m_avatarDraft, frame = m_frameDraft;
+        var lifetime = ScreenToken;
         bool success = await RunGuardedAsync(async token =>
         {
             switch (tab)
@@ -147,7 +158,7 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
                 case ProfileEditTab.AvatarFrame: await PlayerSession.Instance.SetAvatarFrameAsync(frame, token); break;
             }
         }, "保存个人资料", "err.profile_save_failed");
-        if (!IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_submitting = false;
         m_BtnName.interactable = m_BtnAvatar.interactable = m_BtnFrame.interactable = true;
         if (success && tab == ProfileEditTab.Name) m_InpName.SetTextWithoutNotify(PlayerSession.Instance.CurrentPlayer.Nickname);

@@ -5,8 +5,26 @@ using UnityEngine;
 namespace SuperScrollView
 {
 
-    public class LoopListViewItem2 : MonoBehaviour
+    public class LoopListViewItem2 : MonoBehaviour, IUIPoolItem
     {
+        [SerializeField] MonoBehaviour m_Row;
+        public IRowItem Row => (IRowItem)m_Row;
+        internal bool InView { get; set; }
+
+        public void ResetForPool()
+        {
+            Row.ResetForPool();
+            InView = false;
+            mParentListView = null;
+            mItemIndex = mItemId = -1;
+            mIsInitHandlerCalled = false;
+            mItemCreatedCheckFrameCount = 0;
+            mDistanceWithViewPortSnapCenter = 0;
+            mUserObjectData = null;
+            mUserIntData1 = mUserIntData2 = 0;
+            mUserStringData1 = mUserStringData2 = null;
+        }
+
         // indicates the item’s index in the list
         //if itemTotalCount is set -1, then the mItemIndex can be from –MaxInt to +MaxInt.
         //If itemTotalCount is set a value >=0 , then the mItemIndex can only be from 0 to itemTotalCount -1.
@@ -18,7 +36,6 @@ namespace SuperScrollView
         LoopListView2 mParentListView = null;
         bool mIsInitHandlerCalled = false;
         string mItemPrefabName;
-        RectTransform mCachedRectTransform;
         float mPadding;
         float mDistanceWithViewPortSnapCenter = 0;
         int mItemCreatedCheckFrameCount = 0;
@@ -80,17 +97,7 @@ namespace SuperScrollView
             set { mPadding = value; }
         }
 
-        public RectTransform CachedRectTransform
-        {
-            get
-            {
-                if (mCachedRectTransform == null)
-                {
-                    mCachedRectTransform = gameObject.GetComponent<RectTransform>();
-                }
-                return mCachedRectTransform;
-            }
-        }
+        public RectTransform CachedRectTransform => (RectTransform)transform;
 
         public string ItemPrefabName
         {

@@ -693,8 +693,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e190d043ef387ee4fad4acea6146931e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SuperScrollView::SuperScrollView.LoopListView2
-  mItemPrefabDataList: []
+  mItemPrefabDataList:
+  - mItemPrefab: {fileID: 3386704733691673326, guid: 845babac4a833f047b4b16a546c659a9, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
+  - mItemPrefab: {fileID: 5475726742190456028, guid: a4b0f5358c2eff8499b8cd772e021c16, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
   mArrangeType: 0
+  mScrollRect: {fileID: 5858483346008615440}
   mSupportScrollBar: 1
   mItemSnapEnable: 0
   mViewPortSnapPivot: {x: 0, y: 0}

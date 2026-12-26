@@ -153,12 +153,7 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
             }
 
             m_Cards = cards;
-            await m_ListController.InitList(AddressKeys.Prefab.CardPreviewRowPrefab, cards, OnCardClicked, cancellationToken: token);
-            if (version != m_LoadVersion || this == null || !IsOpened)
-            {
-                return;
-            }
-
+            m_ListController.InitList(m_UIFrame.Pools, AddressKeys.Prefab.CardPreviewRowPrefab, cards, OnCardClicked);
             m_Ready = true;
             if (m_BtnOk != null)
             {

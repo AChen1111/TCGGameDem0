@@ -41,6 +41,14 @@ public sealed class CardWorkshopItem : MonoBehaviour
         m_lifetime.Dispose();
     }
     void Select() => m_onSelected(m_index);
+    public void ResetForPool()
+    {
+        ++m_version;
+        m_onSelected = null;
+        m_index = -1;
+        m_Card.texture = null;
+    }
+
     public void Bind(WorkshopCardData card, int index, bool selected, Action<int> onSelected)
     {
         m_index = index; m_onSelected = onSelected;

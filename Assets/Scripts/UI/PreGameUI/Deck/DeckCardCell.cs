@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using AChen.Networking;
 
-public sealed class DeckCardCell : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+public sealed class DeckCardCell : MonoBehaviour, IUIPoolItem, IPointerDownHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] DeckCardView m_View;
     [SerializeField] TMP_Text m_Quantity;
@@ -34,6 +34,15 @@ public sealed class DeckCardCell : MonoBehaviour, IPointerDownHandler, IBeginDra
         if (!data.InDeck && data.Owned > 0) data.Window.AddCardFromClick(data, texture, center);
     }
     public void OnPointerDown(PointerEventData e) => m_suppressClick = false;
+    public void ResetForPool()
+    {
+        m_data = null;
+        m_select = null;
+        m_index = -1;
+        m_cardDrag = m_suppressClick = false;
+        m_View.ResetForPool();
+    }
+
     public void Bind(DeckCardData data, int index, bool selected, Action<int> select)
     {
         m_data = data; m_index = index; m_select = select;
@@ -45,8 +54,11 @@ public sealed class DeckCardCell : MonoBehaviour, IPointerDownHandler, IBeginDra
         int limit = LocalGameConfiguration.DeckRules.GetMaxCopies(data.CardId);
         m_LimitIcon.gameObject.SetActive(limit < 3);
         if (limit < 3) m_LimitIcon.sprite = m_LimitSprites[limit];
-        data.Window.BindCard(m_View, data);
+        data.Window.BindCard(m_View, data, SetInputEnabled);
     }
+    // Button 负责点击，本组件负责拖拽，两条输入路径使用同一个就绪状态。
+    void SetInputEnabled(bool ready) => enabled = m_Button.interactable = ready;
+
     public void OnBeginDrag(PointerEventData e)
     {
         m_suppressClick = true;
@@ -58,16 +70,20 @@ public sealed class DeckCardCell : MonoBehaviour, IPointerDownHandler, IBeginDra
             Select();
             m_data.Window.BeginCardDrag(m_data, texture, e.position);
         }
-        else m_data.Window.ScrollFor(m_data).OnBeginDrag(e);
+        else
+        {
+            // 行滚出视口后会重新绑定，后续的拖动和抬手交给滚动容器。
+            e.pointerDrag = m_data.Window.ScrollFor(m_data).gameObject;
+            ExecuteEvents.Execute(e.pointerDrag, e, ExecuteEvents.beginDragHandler);
+        }
     }
     public void OnDrag(PointerEventData e)
     {
         if (m_cardDrag) m_data.Window.MoveCardDrag(e.position);
-        else m_data.Window.ScrollFor(m_data).OnDrag(e);
     }
     public void OnEndDrag(PointerEventData e)
     {
         if (m_cardDrag) m_data.Window.EndCardDrag();
-        else m_data.Window.ScrollFor(m_data).OnEndDrag(e);
+        m_cardDrag = false;
     }
 }

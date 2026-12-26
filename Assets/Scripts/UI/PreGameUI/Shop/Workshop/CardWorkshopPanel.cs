@@ -44,6 +44,21 @@ public sealed class CardWorkshopPanel : MonoBehaviour
         m_Detail.Submitted += Confirm;
         m_Detail.Inspected += () => m_inspect(m_Detail.Inspection);
     }
+    UIPoolManager m_pools;
+
+    public void Open(UIPoolManager pools)
+    {
+        m_pools = pools;
+        gameObject.SetActive(true);
+    }
+
+    // 真正离开工坊时调用。被弹窗临时盖住仍然保留这一轮。
+    public void Close()
+    {
+        m_List.ClearList();
+        gameObject.SetActive(false);
+    }
+
     void OnEnable()
     {
         m_lifetime = new CancellationTokenSource();
@@ -61,7 +76,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     }
     void OnCardsChanged(PlayerData _) => Refresh();
     void OnUrChanged(long? amount)
-    { if (amount.HasValue) RefreshDetail(); else gameObject.SetActive(false); }
+    { if (amount.HasValue) RefreshDetail(); else Close(); }
     void Switch(bool dismantle) { m_dismantle = dismantle; m_selected = -1; Refresh(); }
     void Refresh()
     {
@@ -81,7 +96,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
         m_Empty.gameObject.SetActive(m_cards.Count == 0);
         m_selected = m_cards.FindIndex(x => x.CardId == previous);
         if (m_selected < 0 && m_cards.Count > 0) m_selected = 0;
-        m_List.InitList(AddressKeys.Prefab.CardWorkshopRow, m_cards, Select, m_selected, m_lifetime.Token).Forget();
+        m_List.InitList(m_pools, AddressKeys.Prefab.CardWorkshopRow, m_cards, Select, m_selected);
         m_Detail.gameObject.SetActive(m_selected >= 0);
         if (m_selected >= 0) Select(m_selected);
     }

@@ -7,7 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class ActivityRewardItem : MonoBehaviour
+public sealed class ActivityRewardItem : MonoBehaviour, IUIPoolItem
 {
     [SerializeField] LocalizedText m_Label;
     [SerializeField] LocalizedText m_Amount;
@@ -24,6 +24,14 @@ public sealed class ActivityRewardItem : MonoBehaviour
     ActivityEntryDefinition m_entry;
     ActivityEntryState m_progress;
     void Awake() => m_Button.onClick.AddListener(() => m_click());
+    public void ResetForPool()
+    {
+        m_click = null;
+        m_state = null;
+        m_entry = null;
+        m_progress = null;
+        m_Description.text = string.Empty;
+    }
     public void Bind(ActivitySnapshot state, ActivityEntryDefinition entry, ActivityEntryState progress, ActivityManager manager, Action action)
     {
         m_click = action;

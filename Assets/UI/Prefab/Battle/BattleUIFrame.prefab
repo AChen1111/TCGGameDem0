@@ -529,6 +529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::UIFrame
   initializeOnAwake: 1
+  poolSettings: {fileID: 11400000, guid: ddf453de7cbfe0e41b68fceace3d9835, type: 2}
 --- !u!223 &6869019023966698812
 Canvas:
   m_ObjectHideFlags: 0

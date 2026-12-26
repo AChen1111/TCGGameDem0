@@ -23,12 +23,21 @@ public sealed class ActivityDetailView : MonoBehaviour
     [SerializeField] RectTransform m_Content;
     [SerializeField] ActivityRewardItem m_RewardPrefab;
     [SerializeField] Button m_GoTo;
-    readonly List<ActivityRewardItem> m_rewards = new List<ActivityRewardItem>();
+    readonly UIPooledList<ActivityRewardItem> m_rewards = new();
     Action<string> m_navigation;
     ActivitySnapshot m_state;
     int m_bindVersion;
     void Awake() => m_GoTo.onClick.AddListener(() => m_navigation(m_state.Definition.Notice.ActionTarget));
-    public void Bind(ActivitySnapshot state, ActivityManager manager, Action<string> claim, Action<string> navigate, CancellationToken token)
+    public void Clear()
+    {
+        ++m_bindVersion;
+        m_rewards.Clear();
+        m_state = null;
+        m_navigation = null;
+        m_Banner.sprite = null;
+    }
+
+    public void Bind(UIPoolManager pools, ActivitySnapshot state, ActivityManager manager, Action<string> claim, Action<string> navigate, CancellationToken token)
     {
         gameObject.SetActive(true); m_state = state; m_navigation = navigate;
         m_Title.SetKey(state.Definition.NameKey);
@@ -41,11 +50,12 @@ public sealed class ActivityDetailView : MonoBehaviour
         m_Progress.gameObject.SetActive(state.Definition.Type is ActivityType.SignIn or ActivityType.Milestone);
         m_Progress.SetKey(state.Definition.Type == ActivityType.SignIn ? "ui.activities.sign_in.progress" : "ui.activities.draw.progress",
             new Dictionary<string, object> { ["count"] = state.PlayerState.Progress, ["days"] = state.Definition.RequiredDays });
-        foreach (var reward in m_rewards) Destroy(reward.gameObject);
-        m_rewards.Clear();
-        foreach (var entry in state.Definition.Entries.OrderBy(x => x.SortOrder).ThenBy(x => x.Id))
+        var entries = state.Definition.Entries.OrderBy(x => x.SortOrder).ThenBy(x => x.Id).ToArray();
+        m_rewards.Resize(pools, m_RewardPrefab, m_Content, entries.Length);
+        for (int i = 0; i < entries.Length; i++)
         {
-            var item = Instantiate(m_RewardPrefab, m_Content); m_rewards.Add(item);
+            var entry = entries[i];
+            var item = m_rewards[i];
             item.Bind(state, entry, state.PlayerState.EntryStates.Single(x => x.EntryId == entry.Id), manager, () => claim(entry.Id));
         }
         m_Banner.sprite = m_TypeBanners[(int)state.Definition.Type];

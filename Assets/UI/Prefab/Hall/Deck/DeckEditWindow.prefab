@@ -2392,8 +2392,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e190d043ef387ee4fad4acea6146931e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::SuperScrollView.LoopListView2
-  mItemPrefabDataList: []
+  mItemPrefabDataList:
+  - mItemPrefab: {fileID: 514428590416301015, guid: 8e719cfbb888f5e459886812c16c11f6, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
   mArrangeType: 0
+  mScrollRect: {fileID: 1134346264321579817}
   mSupportScrollBar: 1
   mItemSnapEnable: 0
   mViewPortSnapPivot: {x: 0, y: 0}

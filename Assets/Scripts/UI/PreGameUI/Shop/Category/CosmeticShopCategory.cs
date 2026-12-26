@@ -23,12 +23,13 @@ public sealed class CosmeticShopCategory : ShopCategory
     public override string CatalogType => m_catalogType;
 
     public override async UniTask BindAsync(
-        GridListController list,
+        UIPoolManager pools, GridListController list,
         Action<int> onSelected,
         CancellationToken cancellationToken = default)
     {
         m_Items = await ShopCatalogQuery.LoadCosmeticsAsync(m_catalogType, cancellationToken: cancellationToken);
-        await list.InitList(m_rowPrefabKey, m_Items, onSelected, cancellationToken: cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        list.InitList(pools, m_rowPrefabKey, m_Items, onSelected);
     }
 
     public override bool TryGetPurchaseTarget(int index, out ShopPurchaseTarget target)

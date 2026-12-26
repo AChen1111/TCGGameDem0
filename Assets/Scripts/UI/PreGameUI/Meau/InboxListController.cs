@@ -1,105 +1,58 @@
+using System;
 using System.Collections.Generic;
-using System.Threading;
 using AChen.Networking;
-using Cysharp.Threading.Tasks;
 using SuperScrollView;
 using UnityEngine;
-using UnityEngine.UI;
+
+public interface IInboxRow : IRowItem
+{
+    void Bind(InboxItemData data, Action<InboxItemData, InboxRowAction> onAction);
+}
 
 public class InboxListController : MonoBehaviour
 {
     [SerializeField] LoopListView2 loopListView;
-
     bool m_inited;
-    int m_bindVersion;
     List<InboxItemData> m_items;
-    string m_requestPrefabName;
-    string m_giftPrefabName;
+    Action<InboxItemData, InboxRowAction> m_action;
 
-    public async UniTask BindAsync(List<InboxItemData> items, CancellationToken cancellationToken)
+    public void Bind(UIPoolManager pools, List<InboxItemData> items, Action<InboxItemData, InboxRowAction> onAction)
     {
-        int version = ++m_bindVersion;
-        GameObject requestPrefab = await AddressableLoader.Instance.LoadPrefab(AddressKeys.Prefab.FriendApplyRowPrefab)
-            .AttachExternalCancellation(cancellationToken);
-        GameObject giftPrefab = await AddressableLoader.Instance.LoadPrefab(AddressKeys.Prefab.GiftApplyRowPrefab)
-            .AttachExternalCancellation(cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (this == null || version != m_bindVersion)
-        {
-            throw new System.OperationCanceledException();
-        }
-
-        Register(requestPrefab);
-        Register(giftPrefab);
-        m_requestPrefabName = requestPrefab.name;
-        m_giftPrefabName = giftPrefab.name;
         m_items = items;
-
+        m_action = onAction;
         if (!m_inited)
         {
-            var scrollRect = loopListView.GetComponent<ScrollRect>();
-            if (scrollRect != null)
-            {
-                if (scrollRect.horizontalScrollbarVisibility == ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport)
-                    scrollRect.horizontalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-                if (scrollRect.verticalScrollbarVisibility == ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport)
-                    scrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-            }
-
-            loopListView.InitListView(items.Count, OnGetItem);
+            LoopListRowFit.Measure(loopListView, loopListView.ItemPrefabDataList[0]);
+            loopListView.InitListView(pools, items.Count, OnGetItem);
             m_inited = true;
-            return;
         }
-
-        loopListView.SetListItemCount(items.Count, true);
-        loopListView.RefreshAllShownItem();
+        else
+        {
+            loopListView.SetListItemCount(items.Count, true);
+            loopListView.RefreshAllShownItem();
+        }
     }
 
-    void Register(GameObject prefab)
+    public void ClearList()
     {
-        if (loopListView.GetItemPrefabConfData(prefab.name) != null)
-        {
-            return;
-        }
-
-        RectTransform itemRt = prefab.GetComponent<RectTransform>();
-        loopListView.AddItemPrefab(new ItemPrefabConfData
-        {
-            mItemPrefab = prefab,
-            mStartPosOffset = itemRt.rect.width * itemRt.pivot.x
-        });
+        if (m_inited) loopListView.ReleaseRows();
+        m_items = null;
+        m_action = null;
     }
 
     LoopListViewItem2 OnGetItem(LoopListView2 listView, int index)
     {
-        if (m_items == null || index < 0 || index >= m_items.Count)
-        {
-            return null;
-        }
-
-        InboxItemData data = m_items[index];
-        string prefabName = data.IsGift ? m_giftPrefabName : m_requestPrefabName;
-        LoopListViewItem2 item = listView.NewListViewItem(prefabName);
+        if (index < 0 || index >= m_items.Count) return null;
+        var data = m_items[index];
+        var item = listView.NewListViewItem(data.IsGift
+            ? AddressKeys.Prefab.GiftApplyRowPrefab : AddressKeys.Prefab.FriendApplyRowPrefab);
         LoopListRowFit.FitWidth(listView, item);
-        if (data.IsGift)
-        {
-            item.GetComponent<GiftRewardRowItem>().SetRowData(index, m_items, -1, null);
-        }
-        else
-        {
-            item.GetComponent<GiftRequestRowItem>().SetRowData(index, m_items, -1, null);
-        }
-
+        ((IInboxRow)item.Row).Bind(data, m_action);
         return item;
     }
 
     void OnRectTransformDimensionsChange()
     {
-        if (!m_inited || loopListView == null)
-        {
-            return;
-        }
-
-        loopListView.RefreshAllShownItem();
+        if (m_inited) loopListView.RefreshAllShownItem();
     }
 }

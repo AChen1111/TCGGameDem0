@@ -496,11 +496,11 @@ RectTransform:
   - {fileID: 6525168495805097285}
   m_Father: {fileID: 7083057871925036354}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 628, y: -546}
-  m_SizeDelta: {x: 1707, y: 1246.7261}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 6, y: -78}
+  m_SizeDelta: {x: 1690, y: 185}
+  m_Pivot: {x: 0, y: 1}
 --- !u!222 &8115011911805737329
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -581,8 +581,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e190d043ef387ee4fad4acea6146931e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SuperScrollView.LoopListView2
-  mItemPrefabDataList: []
+  mItemPrefabDataList:
+  - mItemPrefab: {fileID: 5821947362018473921, guid: f393de558fa14e244a55e10d9cba3a99, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
+  - mItemPrefab: {fileID: 5821947362018473921, guid: bb8dd45543dfd4748b7da59747266c33, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
+  - mItemPrefab: {fileID: 5084311604579648864, guid: 2b02550ca37f9a54fb51b78685b53804, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
   mArrangeType: 0
+  mScrollRect: {fileID: 7860083713612859836}
   mSupportScrollBar: 1
   mItemSnapEnable: 0
   mViewPortSnapPivot: {x: 0, y: 0}
@@ -967,7 +977,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -40.898987}
+  m_AnchoredPosition: {x: 0, y: -40.898926}
   m_SizeDelta: {x: 0, y: -40.899}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &588023551190442805

@@ -16,6 +16,20 @@ public static class HotUpdateEntry
 #if UNITY_ANDROID || UNITY_IOS
         Application.targetFrameRate = (int)Math.Ceiling(Screen.currentResolution.refreshRateRatio.value);
 #endif
+#if UNITY_EDITOR
+        // 关闭域重载时，Addressables 会在退出 Play 的 delayCall 中标记重建。
+        // 等这一批编辑器回调完成，再开始同一轮的初始化与配置加载。
+        if (UnityEditor.EditorSettings.enterPlayModeOptionsEnabled &&
+            UnityEditor.EditorSettings.enterPlayModeOptions.HasFlag(UnityEditor.EnterPlayModeOptions.DisableDomainReload))
+        {
+            var lifetime = Application.exitCancellationToken;
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (!lifetime.IsCancellationRequested) BootAsync(onProgress, context, onError).Forget();
+            };
+            return;
+        }
+#endif
         BootAsync(onProgress, context, onError).Forget();
     }
 

@@ -1,0 +1,84 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="UIPoolWindow.uss" />
+    <ui:VisualElement name="poolRoot" class="pool-tool">
+        <ui:VisualElement class="line top">
+            <ui:Label text="UI 对象池" class="headline" />
+            <ui:Button name="monitorTab" text="实时监视" />
+            <ui:Button name="rulesTab" text="策略配置" />
+            <ui:VisualElement class="space" />
+            <ui:Label name="source" class="sub" />
+            <ui:Button name="locate" text="定位配置" />
+        </ui:VisualElement>
+        <ui:VisualElement name="monitor" class="grow">
+            <ui:VisualElement class="line box">
+                <ui:VisualElement class="stat"><ui:Label text="池名额" class="sub" /><ui:Label name="slots" class="big" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="正在借出" class="sub" /><ui:Label name="active" class="big teal" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="空闲实例" class="sub" /><ui:Label name="free" class="big key" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="累计创建" class="sub" /><ui:Label name="created" class="big" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="累计复用" class="sub" /><ui:Label name="hits" class="big" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="无池记录" class="sub" /><ui:Label name="history" class="big" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="box spaced">
+                <ui:VisualElement class="line">
+                    <ui:Label text="实例数量" class="heading" />
+                    <ui:Label text="借出" class="teal end" />
+                    <ui:Label text="空闲" class="key end" />
+                    <ui:VisualElement class="space" />
+                    <ui:Label text="最近 60 秒" class="sub" />
+                    <ui:Label name="scale" class="scale sub" />
+                    <ui:Button name="freeze" text="暂停采样" />
+                </ui:VisualElement>
+                <ui:VisualElement name="chart" class="chart" />
+            </ui:VisualElement>
+            <ui:VisualElement class="box spaced grow">
+                <ui:VisualElement class="line">
+                    <ui:Label text="池与使用记录" class="heading" />
+                    <ui:VisualElement class="space" />
+                    <ui:Label text="筛选" class="sub" />
+                    <ui:TextField name="search" class="filter" />
+                </ui:VisualElement>
+                <ui:VisualElement class="line head">
+                    <ui:Label text="控件" class="col-key" />
+                    <ui:Label text="状态" class="col-state" />
+                    <ui:Label text="借出" class="col-number" />
+                    <ui:Label text="空闲" class="col-number" />
+                    <ui:Label text="上限" class="col-number" />
+                    <ui:Label text="峰值" class="col-number" />
+                    <ui:Label text="轮次" class="col-number" />
+                    <ui:Label text="创建" class="col-number" />
+                    <ui:Label text="复用" class="col-number" />
+                    <ui:Label text="下次回收" class="col-next" />
+                    <ui:Label text="操作" class="col-actions" />
+                </ui:VisualElement>
+                <ui:ScrollView name="rows" class="scroll" />
+                <ui:Label name="hint" class="sub wrap" />
+            </ui:VisualElement>
+            <ui:VisualElement class="box spaced log">
+                <ui:VisualElement class="line">
+                    <ui:Label text="最近变化" class="heading" />
+                    <ui:Label text="新事件在前，时间从本次运行开始计算" class="sub end" />
+                </ui:VisualElement>
+                <ui:ScrollView name="events" class="scroll" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="rules" class="grow hide">
+            <ui:VisualElement name="limits" class="box line" />
+            <ui:VisualElement class="body spaced">
+                <ui:VisualElement class="box left">
+                    <ui:TextField name="ruleSearch" label="查找控件" />
+                    <ui:ScrollView name="choices" class="scroll spaced" />
+                    <ui:VisualElement class="manual">
+                        <ui:TextField name="newKey" class="grow" tooltip="输入已接入控件的预制体名" />
+                        <ui:Button name="add" text="添加" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:ScrollView class="box grow" name="edit" />
+            </ui:VisualElement>
+            <ui:VisualElement class="line footer">
+                <ui:Label name="validation" class="grow wrap sub" />
+                <ui:Button name="reload" text="放弃修改" />
+                <ui:Button name="save" text="保存配置" class="primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -129,6 +129,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 3911585605553009975}
   m_ImgFrame: {fileID: 8456421509692240871}
   m_AvatarAspect: {fileID: 1349145444114892173}
+  m_UseThumbnail: 0
 --- !u!1 &571415777121820671
 GameObject:
   m_ObjectHideFlags: 0
@@ -795,6 +796,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 7905156242120863966}
   m_ImgFrame: {fileID: 2552097853469611183}
   m_AvatarAspect: {fileID: 850734506472625107}
+  m_UseThumbnail: 0
 --- !u!1 &1992441459281708057
 GameObject:
   m_ObjectHideFlags: 0
@@ -969,6 +971,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 6040654968102299044}
   m_ImgFrame: {fileID: 4119939773814006595}
   m_AvatarAspect: {fileID: 2180781405860922278}
+  m_UseThumbnail: 0
 --- !u!1 &2358551143050400851
 GameObject:
   m_ObjectHideFlags: 0
@@ -1155,6 +1158,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 2257411918926565959}
   m_ImgFrame: {fileID: 1998025365732812778}
   m_AvatarAspect: {fileID: 8260366705665470970}
+  m_UseThumbnail: 0
 --- !u!1 &2676175185716366959
 GameObject:
   m_ObjectHideFlags: 0
@@ -2106,6 +2110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbcbd7952202d4d44a555aea5af2a351, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::SuperScrollView.LoopListViewItem2
+  m_Row: {fileID: 2357903838620066778}
 --- !u!114 &2357903838620066778
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2907,6 +2912,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 2938727330638203919}
   m_ImgFrame: {fileID: 2594058539293334455}
   m_AvatarAspect: {fileID: 5471631020913643698}
+  m_UseThumbnail: 0
 --- !u!1 &6254726975397279942
 GameObject:
   m_ObjectHideFlags: 0

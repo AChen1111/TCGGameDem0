@@ -34,6 +34,13 @@ namespace AChen.Duel.Presentation
             Vector2 anchor = RectTransformUtility.WorldToScreenPoint(m_data.Scene.BattleUICamera, m_root.TransformPoint(m_root.rect.center));
             m_data.Scene.ShowCardActions(m_data.Card.InstanceId, anchor);
         }
+        public void ResetForPool()
+        {
+            m_data = null;
+            m_selected = null;
+            m_art.texture = null;
+            m_name.text = m_info.text = string.Empty;
+        }
         public void SetRowData(int rowIndex, List<BattleCardRowData> allData, int selectedIndex, Action<int> onSelected)
         {
             m_index = rowIndex; m_selected = onSelected; m_data = allData[rowIndex]; m_data.Artwork.ApplyTo(m_art);

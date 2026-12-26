@@ -11,13 +11,13 @@ public sealed class CardPackShopCategory : ShopCategory
     public override string DisplayName => "卡包";
 
     public override async UniTask BindAsync(
-        GridListController list,
+        UIPoolManager pools, GridListController list,
         Action<int> onSelected,
         CancellationToken cancellationToken = default)
     {
         m_Items = await ShopCatalogQuery.LoadCardPacksAsync(cancellationToken);
-        await list.InitList(AddressKeys.Prefab.CardPackRowPrefab, m_Items, onSelected,
-            cancellationToken: cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        list.InitList(pools, AddressKeys.Prefab.CardPackRowPrefab, m_Items, onSelected);
     }
 
     public override bool TryGetDrawTarget(int index, out ShopDrawTarget target)

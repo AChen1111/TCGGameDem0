@@ -53,8 +53,8 @@ public sealed class BattleZoneWindow : APanelController<BattleZoneProperties>
         m_TxtEmpty.gameObject.SetActive(cards.Length == 0);
         var data = cards.Select(card => new BattleCardRowData(card, scene.CardObject(card.InstanceId).Art, scene)).ToList();
         int selected = data.FindIndex(x => x.Card.InstanceId == scene.SelectedCardId);
-        m_list.InitList(AddressKeys.Prefab.BattleCardRow, data,
-            index => scene.SelectCard(data[index].Card.InstanceId), selected, ScreenToken).Forget();
+        m_list.InitList(m_UIFrame.Pools, AddressKeys.Prefab.BattleCardRow, data,
+            index => scene.SelectCard(data[index].Card.InstanceId), selected);
     }
     void Unbind()
     {

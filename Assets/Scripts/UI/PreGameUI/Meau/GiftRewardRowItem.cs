@@ -5,19 +5,29 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GiftRewardRowItem : MonoBehaviour, IRowItem<InboxItemData>
+public class GiftRewardRowItem : MonoBehaviour, IInboxRow
 {
     [SerializeField] GiftRewardItem m_Reward;
     [SerializeField] TMP_Text m_TxtName;
     [SerializeField] Button m_BtnYes;
 
     InboxItemData m_Data;
+    Action<InboxItemData, InboxRowAction> m_action;
 
     public int RowCardCount => 1;
 
-    public void SetRowData(int rowIndex, List<InboxItemData> allData, int selectedIndex, Action<int> onSelected)
+    public void ResetForPool()
     {
-        m_Data = allData[rowIndex];
+        m_Data = null;
+        m_action = null;
+        m_TxtName.text = string.Empty;
+        m_Reward.ResetForPool();
+    }
+
+    public void Bind(InboxItemData data, Action<InboxItemData, InboxRowAction> onAction)
+    {
+        m_action = onAction;
+        m_Data = data;
         string titleKey = GiftTitleKeys.Resolve(m_Data.TitleKey, m_Data.Gold, m_Data.Cards);
         LocalizedText localized = m_TxtName.Localized();
         if (localized != null) localized.SetKey(titleKey);
@@ -40,7 +50,7 @@ public class GiftRewardRowItem : MonoBehaviour, IRowItem<InboxItemData>
         {
             if (m_Data != null)
             {
-                GetComponentInParent<GiftWindow>()?.HandleRowAction(m_Data, InboxRowAction.Claim);
+                m_action(m_Data, InboxRowAction.Claim);
             }
         });
     }

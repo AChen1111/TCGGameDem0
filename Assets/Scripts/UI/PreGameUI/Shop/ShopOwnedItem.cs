@@ -50,13 +50,24 @@ public class ShopOwnedItem : MonoBehaviour
     [SerializeField] GameObject m_GoOwned;
 
     ShopOwnedItemData m_Data;
+    bool m_portraitBound;
     Action<int> m_OnSelected;
+
+    public void ResetForPool()
+    {
+        m_Data = null;
+        m_OnSelected = null;
+        m_ImgMain.sprite = null;
+        if (m_portraitBound) m_Portrait.ResetForPool();
+        m_portraitBound = false;
+    }
 
     public void SetData(ShopOwnedItemData data, Action<int> onSelected)
     {
         m_Data = data;
         m_OnSelected = onSelected;
         bool wallpaper = data.CatalogType == ShopCatalogTypes.Wallpaper;
+        m_portraitBound = !wallpaper;
         m_ImgMain.gameObject.SetActive(wallpaper);
         if (wallpaper) m_ImgMain.sprite = data.Sprite;
         else

@@ -41,6 +41,12 @@ public class FriendWindow : AWindowController
         LoadFriendsAsync().Forget();
     }
 
+    protected override void OnClose()
+    {
+        m_ListController.ClearList();
+        m_rows = null;
+    }
+
     public void HandleRowAction(FriendSearchHitData data)
     {
         if (data == null || m_busy || !IsOpened)
@@ -84,6 +90,7 @@ public class FriendWindow : AWindowController
 
         m_busy = true;
         m_searchMode = false;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             IReadOnlyList<FriendSummaryData> friends = await PlayerSession.Instance.GetFriendsAsync(token);
@@ -93,10 +100,10 @@ public class FriendWindow : AWindowController
                 rows.Add(FriendSearchHitData.FromFriend(friends[i]));
             }
 
-            await BindRowsAsync(rows, token);
+            BindRows(rows, token);
             ALog.Log($"好友列表已刷新. Count={rows.Count}", ALogCategories.UI);
         }, "加载好友列表", "err.friend_request_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -107,14 +114,15 @@ public class FriendWindow : AWindowController
 
         m_busy = true;
         m_searchMode = true;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             IReadOnlyList<FriendSearchHitData> hits = await PlayerSession.Instance.SearchFriendsAsync(nickname, token);
             var rows = new List<FriendSearchHitData>(hits);
-            await BindRowsAsync(rows, token);
+            BindRows(rows, token);
             ALog.Log($"好友搜索完成. Nickname={nickname}; Count={rows.Count}", ALogCategories.UI);
         }, "搜索玩家", "err.friend_request_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
         if (!succeeded) ShowEmpty(true);
     }
@@ -124,21 +132,24 @@ public class FriendWindow : AWindowController
         if (m_busy || !IsOpened) return;
 
         m_busy = true;
+        var lifetime = ScreenToken;
         bool succeeded = await RunGuardedAsync(async token =>
         {
             await PlayerSession.Instance.SendFriendRequestAsync(data.Id, token);
+            token.ThrowIfCancellationRequested();
             MarkPending(data.Id);
-            await BindRowsAsync(m_rows, token);
+            BindRows(m_rows, token);
             ALog.Log($"已发送好友申请. Target={data.Id}; Name={data.Nickname}", ALogCategories.UI);
         }, "发送好友申请", "err.friend_request_failed");
-        if (this == null || !IsOpened) return;
+        if (lifetime.IsCancellationRequested) return;
         m_busy = false;
     }
 
-    async UniTask BindRowsAsync(List<FriendSearchHitData> rows, System.Threading.CancellationToken token)
+    void BindRows(List<FriendSearchHitData> rows, System.Threading.CancellationToken token)
     {
-        m_rows = rows ?? new List<FriendSearchHitData>();
-        await m_ListController.InitList(AddressKeys.Prefab.FriendRowPrefab, m_rows, cancellationToken: token);
+        token.ThrowIfCancellationRequested();
+        m_rows = rows;
+        m_ListController.InitList(m_UIFrame.Pools, AddressKeys.Prefab.FriendRowPrefab, rows, i => HandleRowAction(rows[i]));
         ShowEmpty(m_rows.Count == 0);
     }
 

@@ -105,11 +105,14 @@ public class ShopWindow : AWindowController
     protected override void OnClose()
     {
         PauseRefresh();
+        m_ListController.ClearList();
+        m_Workshop.Close();
     }
 
     void PauseRefresh()
     {
         m_IsShown = false;
+        m_RefreshPending = false;
         m_RefreshCancellation?.Cancel();
     }
 
@@ -169,9 +172,17 @@ public class ShopWindow : AWindowController
         ApplyChooseHighlight(index);
         bool workshop = index == m_Categories.Length;
         m_TransitionSpine.gameObject.SetActive(!workshop);
-        m_RegularContent.SetActive(!workshop);
-        m_Workshop.gameObject.SetActive(workshop);
-        if (workshop) { PauseRefresh(); m_IsShown = true; return; }
+        if (workshop)
+        {
+            PauseRefresh();
+            m_ListController.ClearList();
+            m_RegularContent.SetActive(false);
+            m_Workshop.Open(m_UIFrame.Pools);
+            m_IsShown = true;
+            return;
+        }
+        if (m_Workshop.gameObject.activeSelf) m_Workshop.Close();
+        m_RegularContent.SetActive(true);
         RequestRefresh();
     }
 
@@ -212,7 +223,7 @@ public class ShopWindow : AWindowController
                             m_ListController.ClearList();
                             continue;
                         }
-                        await category.BindAsync(m_ListController, OnShopItemClicked, cancellation.Token);
+                        await category.BindAsync(m_UIFrame.Pools, m_ListController, OnShopItemClicked, cancellation.Token);
                         cancellation.Token.ThrowIfCancellationRequested();
                         m_AreItemsCurrent = true;
                         ALog.Log($"商城刷新品类成功: Index={index}, 品类={category.DisplayName}", ALogCategories.UI);

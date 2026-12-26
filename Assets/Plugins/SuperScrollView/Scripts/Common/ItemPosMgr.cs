@@ -161,9 +161,11 @@ namespace SuperScrollView
 
         public void ClearOldData()
         {
+            // 筛选后列表重新变长时，尚未显示的行仍需占用默认高度。
+            mDirtyBeginIndex = Math.Min(mDirtyBeginIndex, mItemCount);
             for (int i = mItemCount; i < ItemPosMgr.mItemMaxCountPerGroup; ++i)
             {
-                mItemSizeArray[i] = 0;
+                mItemSizeArray[i] = mItemDefaultSize;
             }
         }
     }

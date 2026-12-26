@@ -97,7 +97,10 @@ public class PreGameUIPanel : APanelController
     {
         m_isSwitchingWallpaper = false;
         EventCenter.AddListener(GameEvent.PlayerBackgroundChanged, OnBackgroundChanged);
-        PlayerSession.Instance.Activities.Changed += UpdateActivityRedDot;
+        // 停止运行时会话可能先于界面销毁。随本轮打开的令牌向原发布者退订。
+        var activities = PlayerSession.Instance.Activities;
+        activities.Changed += UpdateActivityRedDot;
+        ScreenToken.Register(() => activities.Changed -= UpdateActivityRedDot);
         UpdateActivityRedDot();
         // 先应用当前背景, 后续只订阅背景变化.
         OnBackgroundChanged(PlayerSession.Instance.CurrentPlayer?.BackgroundId);
@@ -106,14 +109,7 @@ public class PreGameUIPanel : APanelController
     protected override void OnClose()
     {
         EventCenter.RemoveListener(GameEvent.PlayerBackgroundChanged, OnBackgroundChanged);
-        PlayerSession.Instance.Activities.Changed -= UpdateActivityRedDot;
         m_WallpaperView.Clear();
-    }
-
-    protected override void OnDestroy()
-    {
-        PlayerSession.Instance.Activities.Changed -= UpdateActivityRedDot;
-        base.OnDestroy();
     }
 
     void OnBackgroundChanged(int? backgroundId)

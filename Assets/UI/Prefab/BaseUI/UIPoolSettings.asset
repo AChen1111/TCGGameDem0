@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fa1d9610cc2cfb4d88aaf398b1a1ac1, type: 3}
+  m_Name: UIPoolSettings
+  m_EditorClassIdentifier: HotUpdate::UIPoolSettings
+  maxPools: 12
+  historyLimit: 32
+  defaults:
+    mode: 0
+    observeLimit: 1
+    maxIdle: 12
+    sampleLimit: 8
+    hotWindow: 30
+    margin: 1.2
+    defaultPeriod: 45
+    minPeriod: 10
+    maxPeriod: 120
+    idleTTL: 300
+  rules:
+  - key: AvatarShopItemRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: BattleCardRow
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: CardPackRowPrefab
+    policy:
+      mode: 1
+      observeLimit: 1
+      maxIdle: 6
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: CardPreviewRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: CardWorkshopRow
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: DeckCardRow
+    policy:
+      mode: 1
+      observeLimit: 1
+      maxIdle: 16
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: FriendApplyRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: FriendRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: GiftApplyRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: ProfileCosmeticRow
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: WallpaperShopItemRowPrefab
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 12
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: DeckPlacedCardCell
+    policy:
+      mode: 0
+      observeLimit: 4
+      maxIdle: 75
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: DragCard
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 5
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: DeckListItem
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 16
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: DuelLobbyRow
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 16
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: ActivityListItem
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 8
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: ActivityRewardItem
+    policy:
+      mode: 0
+      observeLimit: 1
+      maxIdle: 14
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300
+  - key: BattleSelectionItem
+    policy:
+      mode: 0
+      observeLimit: 4
+      maxIdle: 60
+      sampleLimit: 8
+      hotWindow: 30
+      margin: 1.2
+      defaultPeriod: 45
+      minPeriod: 10
+      maxPeriod: 120
+      idleTTL: 300

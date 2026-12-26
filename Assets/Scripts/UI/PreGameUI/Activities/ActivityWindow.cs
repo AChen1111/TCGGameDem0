@@ -24,7 +24,7 @@ public class ActivityWindow : AWindowController
     [SerializeField] ActivityListItem m_ItemPrefab;
     [SerializeField] ActivityDetailView m_Detail;
     [SerializeField] LocalizedText m_Empty;
-    readonly List<ActivityListItem> m_rows = new List<ActivityListItem>();
+    readonly UIPooledList<ActivityListItem> m_rows = new();
     string m_selected;
     ActivityManager Manager => PlayerSession.Instance.Activities;
     protected override void AddListeners() { m_BtnClose.onClick.AddListener(UI_Close); m_BtnRefresh.onClick.AddListener(Refresh); }
@@ -32,12 +32,17 @@ public class ActivityWindow : AWindowController
     protected override void OnOpen()
     {
         if (Properties is ActivityWindowProperties properties) m_selected = properties.ActivityId;
-        Manager.Changed += Render;
+        var source = Manager;
+        source.Changed += Render;
+        ScreenToken.Register(() => source.Changed -= Render);
         Render(); Refresh(); Tick().Forget();
     }
     protected override void OnResume() => Render();
-    protected override void OnClose() => Manager.Changed -= Render;
-    protected override void OnDestroy() { Manager.Changed -= Render; base.OnDestroy(); }
+    protected override void OnClose()
+    {
+        m_rows.Clear();
+        m_Detail.Clear();
+    }
     void Refresh() => RefreshAsync().Forget();
     async UniTaskVoid RefreshAsync()
     {
@@ -47,21 +52,21 @@ public class ActivityWindow : AWindowController
     void Render()
     {
         var items = Manager.PageItems.ToList();
-        foreach (var row in m_rows) Destroy(row.gameObject);
-        m_rows.Clear();
+        m_rows.Resize(m_UIFrame.Pools, m_ItemPrefab, m_ListContent, items.Count);
         m_Empty.gameObject.SetActive(items.Count == 0);
         m_Empty.SetKey(Manager.IsLoading ? "ui.activities.loading" : Manager.IsStale ? "ui.activities.sync_failed" : "ui.activities.empty");
         m_Detail.gameObject.SetActive(items.Count > 0);
-        if (items.Count == 0) return;
+        if (items.Count == 0) { m_Detail.Clear(); return; }
         if (!items.Any(x => x.Definition.Id == m_selected)) m_selected = (items.FirstOrDefault(x => x.PlayerState.EntryStates.Any(e => e.CanClaim)) ?? items[0]).Definition.Id;
-        foreach (var item in items)
+        for (int i = 0; i < items.Count; i++)
         {
-            var row = Instantiate(m_ItemPrefab, m_ListContent); m_rows.Add(row);
+            var item = items[i];
+            var row = m_rows[i];
             var id = item.Definition.Id;
             row.Bind(item, id == m_selected, () => { m_selected = id; Render(); });
         }
         var selected = items.Single(x => x.Definition.Id == m_selected);
-        m_Detail.Bind(selected, Manager, Claim, id => { m_selected = id; Render(); }, ScreenToken);
+        m_Detail.Bind(m_UIFrame.Pools, selected, Manager, Claim, id => { m_selected = id; Render(); }, ScreenToken);
     }
     void Claim(string entry)
     {

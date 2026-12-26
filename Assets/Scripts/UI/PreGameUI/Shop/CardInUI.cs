@@ -26,6 +26,13 @@ public class CardInUI : MonoBehaviour
     CardInUIData m_Data;
     Action<int> m_OnSelected;
 
+    public void ResetForPool()
+    {
+        m_Data = null;
+        m_OnSelected = null;
+        m_RawCard.texture = null;
+    }
+
     public void SetData(CardInUIData data, Action<int> onSelected)
     {
         m_Data = data;

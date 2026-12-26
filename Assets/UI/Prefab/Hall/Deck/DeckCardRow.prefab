@@ -57,6 +57,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbcbd7952202d4d44a555aea5af2a351, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::SuperScrollView.LoopListViewItem2
+  m_Row: {fileID: 8163713997112330548}
 --- !u!114 &8163713997112330548
 MonoBehaviour:
   m_ObjectHideFlags: 0

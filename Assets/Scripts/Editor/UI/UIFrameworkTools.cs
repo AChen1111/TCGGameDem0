@@ -47,7 +47,8 @@ public static class UIFrameworkTools
         cam.orthographic = true;
         cam.farClipPlane = 25;
 
-        root.AddComponent<UIFrame>();
+        var frame = root.AddComponent<UIFrame>();
+        SetPrivateField(frame, AssetDatabase.LoadAssetAtPath<UIPoolSettings>(UIPoolSettings.AssetPath), "poolSettings");
         var canvas = root.AddComponent<Canvas>();
         root.layer = uiLayer;
 

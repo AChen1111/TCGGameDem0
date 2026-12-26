@@ -10,9 +10,8 @@ namespace SuperScrollView
     [System.Serializable]
     public class ItemPrefabConfData
     {
-        public GameObject mItemPrefab = null;
+        public LoopListViewItem2 mItemPrefab;
         public float mPadding = 0;
-        public int mInitCreateCount = 0;
         public float mStartPosOffset = 0;
     }
 
@@ -81,8 +80,10 @@ namespace SuperScrollView
             }
         }
 
-        Dictionary<string, ItemPool> mItemPoolDict = new Dictionary<string, ItemPool>();
-        List<ItemPool> mItemPoolList = new List<ItemPool>();
+        // 整轮使用只持有新池借出的凭据。mItemList 表示当前可见区域，滚动不结束租约。
+        readonly List<UIPoolLease<LoopListViewItem2>> mLeases = new();
+        UIPoolManager mPools;
+        bool mRowsLeftViewport;
         [SerializeField]
         List<ItemPrefabConfData> mItemPrefabDataList = new List<ItemPrefabConfData>();
 
@@ -92,7 +93,7 @@ namespace SuperScrollView
 
         List<LoopListViewItem2> mItemList = new List<LoopListViewItem2>();
         RectTransform mContainerTrans;
-        ScrollRect mScrollRect = null;
+        [SerializeField] ScrollRect mScrollRect;
         RectTransform mScrollRectTransform = null;
         RectTransform mViewPortRectTransform = null;
         float mItemDefaultWithPaddingSize = 20;
@@ -235,49 +236,32 @@ namespace SuperScrollView
 
         public ItemPrefabConfData GetItemPrefabConfData(string prefabName)
         {
-            foreach (ItemPrefabConfData data in mItemPrefabDataList)
-            {
-                if (data.mItemPrefab == null)
-                {
-                    Debug.LogError("A item prefab is null ");
-                    continue;
-                }
-                if (prefabName == data.mItemPrefab.name)
-                {
-                    return data;
-                }
-
-            }
-            return null;
+            foreach (var data in mItemPrefabDataList)
+                if (data.mItemPrefab.name == prefabName) return data;
+            throw new InvalidOperationException($"列表 {name} 未绑定行预制体 {prefabName}");
         }
 
-        public void OnItemPrefabChanged(string prefabName)
+        // 初次滚到远处时，未显示的行也应使用当前布局的实际尺寸。
+        public void SetDefaultItemSize(float sizeWithPadding)
         {
-            ItemPrefabConfData data = GetItemPrefabConfData(prefabName);
-            if(data == null)
-            {
-                return;
-            }
-            ItemPool pool = null;
-            if (mItemPoolDict.TryGetValue(prefabName, out pool) == false)
-            {
-                return;
-            }
-            int firstItemIndex = -1;
-            Vector3 pos = Vector3.zero;
-            if(mItemList.Count > 0)
-            {
-                firstItemIndex = mItemList[0].ItemIndex;
-                pos = mItemList[0].CachedRectTransform.anchoredPosition3D;
-            }
-            RecycleAllItem();
-            ClearAllTmpRecycledItem();
-            pool.DestroyAllItem();
-            pool.Init(data.mItemPrefab, data.mPadding, data.mStartPosOffset,data.mInitCreateCount, mContainerTrans);
-            if(firstItemIndex >= 0)
-            {
-                RefreshAllShownItemWithFirstIndexAndPos(firstItemIndex, pos);
-            }
+            if (Mathf.Approximately(sizeWithPadding, mItemDefaultWithPaddingSize)) return;
+            mItemDefaultWithPaddingSize = sizeWithPadding;
+            if (!mListViewInited || !mSupportScrollBar) return;
+            mLastItemIndex = 0;
+            mLastItemPadding = 0;
+            mItemPosMgr = new ItemPosMgr(sizeWithPadding);
+            mItemPosMgr.SetItemMaxCount(mItemTotalCount);
+            UpdateContentSize();
+        }
+
+        public void ReleaseRows()
+        {
+            ClearAutoMoveToItemData();
+            SetListItemCount(0, false);
+            mIsDraging = mNeedAdjustVec = false;
+            // 筛选结果可能早已为 0，仍需逐个归还这一轮借出的所有行。
+            foreach (var lease in mLeases) lease.Dispose();
+            mLeases.Clear();
         }
 
         /*
@@ -286,7 +270,7 @@ namespace SuperScrollView
         onGetItemByIndex: when a item is getting in the scrollrect viewport, and this Action will be called with the item’ index as a parameter, to let you create the item and update its content.
         onGetItemSizeByIndex: if you can know every item's size beforehand, you may set this delegate that is to return the size and padding of a given itemIndex. For now, this  delegate is mainly for UpdateItemSizeAtOnce method using.
          */
-        public void InitListView(int itemTotalCount,
+        public void InitListView(UIPoolManager pools, int itemTotalCount,
             System.Func<LoopListView2, int, LoopListViewItem2> onGetItemByIndex,
             LoopListViewInitParam initParam = null, System.Func<int, (float, float)> onGetItemSizeByIndex = null)
         {
@@ -302,12 +286,11 @@ namespace SuperScrollView
                 mItemDefaultWithPaddingSize = initParam.mItemDefaultWithPaddingSize;
                 mNeedReplaceScrollbarEventHandler = initParam.mNeedReplaceScrollbarEventHandler;
             }
-            mScrollRect = gameObject.GetComponent<ScrollRect>();
-            if (mScrollRect == null)
-            {
-                Debug.LogError("ListView Init Failed! ScrollRect component not found!");
-                return;
-            }
+            mPools = pools;
+            if (mScrollRect.horizontalScrollbarVisibility == ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport)
+                mScrollRect.horizontalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            if (mScrollRect.verticalScrollbarVisibility == ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport)
+                mScrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             if(mDistanceForRecycle0 <= mDistanceForNew0)
             {
                 Debug.LogError("mDistanceForRecycle0 should be bigger than mDistanceForNew0");
@@ -318,7 +301,7 @@ namespace SuperScrollView
             }
             mCurSnapData.Clear();
             mItemPosMgr = new ItemPosMgr(mItemDefaultWithPaddingSize);
-            mScrollRectTransform = mScrollRect.GetComponent<RectTransform>();
+            mScrollRectTransform = (RectTransform)mScrollRect.transform;
             mContainerTrans = mScrollRect.content;
             mViewPortRectTransform = mScrollRect.viewport;
             if (mViewPortRectTransform == null)
@@ -346,7 +329,6 @@ namespace SuperScrollView
             AdjustPivot(mViewPortRectTransform);
             AdjustAnchor(mContainerTrans);
             AdjustContainerPivot(mContainerTrans);
-            InitItemPool();
             mOnGetItemByIndex = onGetItemByIndex;
             mOnGetItemSizeByIndex = onGetItemSizeByIndex;
             if(mListViewInited == true)
@@ -505,7 +487,7 @@ namespace SuperScrollView
                 mNeedCheckNextMinItem = false;
                 mScrollRect.StopMovement();
                 RecycleAllItem();
-                ClearAllTmpRecycledItem();
+                FinishLayout();
                 UpdateContentSize();
                 if (IsVertList)
                 {
@@ -710,36 +692,49 @@ namespace SuperScrollView
 
         public LoopListViewItem2 NewListViewItem(string itemPrefabName)
         {
-            ItemPool pool = null;
-            if (mItemPoolDict.TryGetValue(itemPrefabName, out pool) == false)
+            // 同一帧刷新优先沿用原索引，保持拖拽和点击目标稳定。
+            LoopListViewItem2 item = null;
+            foreach (var lease in mLeases)
             {
-                return null;
+                var row = lease.Item;
+                if (row.InView || row.ItemPrefabName != itemPrefabName) continue;
+                item = row;
+                if (row.ItemIndex == mCurCreatingItemIndex) break;
             }
-            LoopListViewItem2 item = pool.GetItem(mCurCreatingItemIndex);
-            RectTransform rf = item.GetComponent<RectTransform>();
-            rf.SetParent(mContainerTrans);
+            if (item == null)
+            {
+                var data = GetItemPrefabConfData(itemPrefabName);
+                var lease = mPools.Rent(data.mItemPrefab, mContainerTrans);
+                mLeases.Add(lease);
+                item = lease.Item;
+                item.ItemPrefabName = itemPrefabName;
+                item.StartPosOffset = data.mStartPosOffset;
+                item.Padding = data.mPadding;
+                // 只调整借到的实例，不能改共享预制体的锚点和轴心。
+                AdjustAnchor(item.CachedRectTransform);
+                AdjustPivot(item.CachedRectTransform);
+            }
+            item.InView = true;
+            item.ParentListView = this;
+            RectTransform rf = item.CachedRectTransform;
             rf.localScale = Vector3.one;
             rf.anchoredPosition3D = Vector3.zero;
             rf.localEulerAngles = Vector3.zero;
-            item.ParentListView = this;
+            item.gameObject.SetActive(true);
             return item;
         }
 
-
-        public LoopListViewItem2 GetItemFromTmpPool(int itemIndex)
+        LoopListViewItem2 KeepVisibleRow(int itemIndex)
         {
-            int count = mItemPoolList.Count;
-            for (int i = 0; i < count; ++i)
+            foreach (var lease in mLeases)
             {
-                LoopListViewItem2 item = mItemPoolList[i].GetItemFromTmpPool(itemIndex);
-                if(item != null)
-                {
-                    return item;
-                }
+                var item = lease.Item;
+                if (item.InView || !item.gameObject.activeSelf || item.ItemIndex != itemIndex) continue;
+                item.InView = true;
+                return item;
             }
             return null;
         }
-
 
         /*
         For a vertical scrollrect, when a visible item’s height changed at runtime, then this method should be called to let the LoopListView2 component reposition all visible items’ position.
@@ -787,7 +782,7 @@ namespace SuperScrollView
             int i = itemIndex - firstItemIndex;
             LoopListViewItem2 curItem = mItemList[i];
             Vector3 pos = curItem.CachedRectTransform.anchoredPosition3D;
-            RecycleItemTmp(curItem);
+            LeaveViewport(curItem);
             LoopListViewItem2 newItem = GetNewItemByIndex(itemIndex);
             if (newItem == null)
             {
@@ -805,7 +800,7 @@ namespace SuperScrollView
             }
             newItem.CachedRectTransform.anchoredPosition3D = pos;
             OnItemSizeChanged(itemIndex);
-            ClearAllTmpRecycledItem();
+            FinishLayout();
         }
 
         //snap move will finish at once.
@@ -861,7 +856,7 @@ namespace SuperScrollView
             LoopListViewItem2 newItem = GetNewItemByIndex(itemIndex,true);
             if (newItem == null)
             {
-                ClearAllTmpRecycledItem();
+                FinishLayout();
                 return;
             }
             if (mIsVertList)
@@ -888,7 +883,7 @@ namespace SuperScrollView
             UpdateContentSize();
             UpdateListView(viewPortSize + 100, viewPortSize + 100, viewPortSize, viewPortSize,true);
             AdjustPanelPos();
-            ClearAllTmpRecycledItem();
+            FinishLayout();
             ForceSnapUpdateCheck();
             UpdateSnapMove(true,true);
         }
@@ -1161,7 +1156,7 @@ namespace SuperScrollView
             }
             UpdateContentSize();
             UpdateAllShownItemsPos();
-            ClearAllTmpRecycledItem();
+            FinishLayout();
         }
 
 
@@ -1197,25 +1192,7 @@ namespace SuperScrollView
             UpdateContentSize();
             UpdateAllShownItemsPos();
             UpdateListView(mDistanceForRecycle0, mDistanceForRecycle1, mDistanceForNew0, mDistanceForNew1);
-            ClearAllTmpRecycledItem();
-        }
-
-        public void RecycleItemImmediately(LoopListViewItem2 item)
-        {
-            if (item == null)
-            {
-                return;
-            }
-            if (string.IsNullOrEmpty(item.ItemPrefabName))
-            {
-                return;
-            }
-            ItemPool pool = null;
-            if (mItemPoolDict.TryGetValue(item.ItemPrefabName, out pool) == false)
-            {
-                return;
-            }
-            pool.RecycleItemReal(item);
+            FinishLayout();
         }
 
         /*
@@ -1266,41 +1243,32 @@ namespace SuperScrollView
             UpdateContentSize();
         }
 
-        void RecycleItemTmp(LoopListViewItem2 item)
+        void LeaveViewport(LoopListViewItem2 item)
         {
-            if (item == null)
-            {
-                return;
-            }
-            if (string.IsNullOrEmpty(item.ItemPrefabName))
-            {
-                return;
-            }
-            ItemPool pool = null;
-            if (mItemPoolDict.TryGetValue(item.ItemPrefabName, out pool) == false)
-            {
-                return;
-            }
-            pool.RecycleItem(item);
-
+            item.InView = false;
+            mRowsLeftViewport = true;
         }
 
-
-        void ClearAllTmpRecycledItem()
+        void FinishLayout()
         {
-            int count = mItemPoolList.Count;
-            for(int i = 0;i<count;++i)
+            if (!mRowsLeftViewport) return;
+            mRowsLeftViewport = false;
+            foreach (var lease in mLeases)
             {
-                mItemPoolList[i].ClearTmpRecycledItem();
+                var item = lease.Item;
+                if (!item.InView && item.gameObject.activeSelf)
+                {
+                    item.gameObject.SetActive(false);
+                    item.Row.ResetForPool();
+                }
             }
         }
-
 
         void RecycleAllItem()
         {
             foreach (LoopListViewItem2 item in mItemList)
             {
-                RecycleItemTmp(item);
+                LeaveViewport(item);
             }
             mItemList.Clear();
         }
@@ -1409,85 +1377,6 @@ namespace SuperScrollView
             rtf.anchorMax = anchorMax;
         }
 
-        /*
-        运行时追加一种行预制体。InitItemPool 只在 InitListView 时跑一次，
-        列表初始化后再往 ItemPrefabDataList 里加预制体不会有对应对象池，
-        NewListViewItem 会返回 null，所以同一个列表要切换不同行类型时用这个方法注册。
-        */
-        public void AddItemPrefab(ItemPrefabConfData data)
-        {
-            if (data == null || data.mItemPrefab == null)
-            {
-                return;
-            }
-            string prefabName = data.mItemPrefab.name;
-            if (mItemPoolDict.ContainsKey(prefabName))
-            {
-                return;
-            }
-            if (GetItemPrefabConfData(prefabName) == null)
-            {
-                mItemPrefabDataList.Add(data);
-            }
-            if (mListViewInited == false)
-            {
-                return;
-            }
-            RectTransform rtf = data.mItemPrefab.GetComponent<RectTransform>();
-            if (rtf == null)
-            {
-                Debug.LogError("RectTransform component is not found in the prefab " + prefabName);
-                return;
-            }
-            AdjustAnchor(rtf);
-            AdjustPivot(rtf);
-            if (data.mItemPrefab.GetComponent<LoopListViewItem2>() == null)
-            {
-                data.mItemPrefab.AddComponent<LoopListViewItem2>();
-            }
-            ItemPool pool = new ItemPool();
-            pool.Init(data.mItemPrefab, data.mPadding, data.mStartPosOffset, data.mInitCreateCount, mContainerTrans);
-            mItemPoolDict.Add(prefabName, pool);
-            mItemPoolList.Add(pool);
-        }
-
-        void InitItemPool()
-        {
-            foreach (ItemPrefabConfData data in mItemPrefabDataList)
-            {
-                if (data.mItemPrefab == null)
-                {
-                    Debug.LogError("A item prefab is null ");
-                    continue;
-                }
-                string prefabName = data.mItemPrefab.name;
-                if (mItemPoolDict.ContainsKey(prefabName))
-                {
-                    Debug.LogError("A item prefab with name " + prefabName + " has existed!");
-                    continue;
-                }
-                RectTransform rtf = data.mItemPrefab.GetComponent<RectTransform>();
-                if (rtf == null)
-                {
-                    Debug.LogError("RectTransform component is not found in the prefab " + prefabName);
-                    continue;
-                }
-                AdjustAnchor(rtf);
-                AdjustPivot(rtf);
-                LoopListViewItem2 tItem = data.mItemPrefab.GetComponent<LoopListViewItem2>();
-                if (tItem == null)
-                {
-                    data.mItemPrefab.AddComponent<LoopListViewItem2>();
-                }
-                ItemPool pool = new ItemPool();
-                pool.Init(data.mItemPrefab, data.mPadding,data.mStartPosOffset, data.mInitCreateCount, mContainerTrans);
-                mItemPoolDict.Add(prefabName, pool);
-                mItemPoolList.Add(pool);
-            }
-        }
-
-
-
         public virtual void OnBeginDrag(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left)
@@ -1543,7 +1432,7 @@ namespace SuperScrollView
             mPointerEventData.pointerCurrentRaycast = eventData.pointerCurrentRaycast;
         }
 
-        LoopListViewItem2 GetNewItemByIndex(int index,bool canReuseItemFromTmpPool = false)
+        LoopListViewItem2 GetNewItemByIndex(int index,bool canKeepVisibleRow = false)
         {
             if(mSupportScrollBar && index < 0)
             {
@@ -1555,9 +1444,9 @@ namespace SuperScrollView
             }
             mCurCreatingItemIndex = index;
             LoopListViewItem2 newItem = null;
-            if (canReuseItemFromTmpPool)
+            if (canKeepVisibleRow)
             {
-                newItem = GetItemFromTmpPool(index);
+                newItem = KeepVisibleRow(index);
             }
             if(newItem == null)
             {
@@ -1823,7 +1712,7 @@ namespace SuperScrollView
         public void UpdateListViewContent()
         {
             UpdateListView(mDistanceForRecycle0, mDistanceForRecycle1, mDistanceForNew0, mDistanceForNew1);
-            ClearAllTmpRecycledItem();
+            FinishLayout();
         }
 
 
@@ -1894,7 +1783,7 @@ namespace SuperScrollView
                 }
                 UpdateListView(viewPortSize + 100, viewPortSize + 100, viewPortSize, viewPortSize,true);
                 AdjustPanelPos();
-                ClearAllTmpRecycledItem();
+                FinishLayout();
             }
             else
             {
@@ -1906,7 +1795,7 @@ namespace SuperScrollView
                 LoopListViewItem2 newItem = GetNewItemByIndex(itemIndex,true);
                 if (newItem == null)
                 {
-                    ClearAllTmpRecycledItem();
+                    FinishLayout();
                     return;
                 }
                 float offset = itemIndexFraction * newItem.ItemSizeWithPadding;
@@ -1956,7 +1845,7 @@ namespace SuperScrollView
                 UpdateContentSize();
                 UpdateListView(viewPortSize + 100, viewPortSize + 100, viewPortSize, viewPortSize,true);
                 AdjustPanelPos();
-                ClearAllTmpRecycledItem();
+                FinishLayout();
             }
             //if move finished
             if (mListViewAutoMoveToItemData == null)
@@ -2379,7 +2268,7 @@ namespace SuperScrollView
             mCurSnapData.mIsForceSnapTo = true;
             mCurSnapData.mMoveMaxAbsVec = moveMaxAbsVec;
             UpdateListView(mDistanceForRecycle0, mDistanceForRecycle1, mDistanceForNew0, mDistanceForNew1);
-            ClearAllTmpRecycledItem();
+            FinishLayout();
         }
 
         //Get the nearest item index with the viewport snap point.
@@ -2668,7 +2557,7 @@ namespace SuperScrollView
             rtf.anchoredPosition3D = pos;
         }
 
-        public void UpdateListView(float distanceForRecycle0, float distanceForRecycle1, float distanceForNew0, float distanceForNew1, bool canReuseItemFromTmpPool = false)
+        public void UpdateListView(float distanceForRecycle0, float distanceForRecycle1, float distanceForNew0, float distanceForNew1, bool canKeepVisibleRow = false)
         {
             mListUpdateCheckFrameCount++;
             if (mIsVertList)
@@ -2684,7 +2573,7 @@ namespace SuperScrollView
                         Debug.LogError("UpdateListView Vertical while loop " + checkCount + " times! something is wrong!");
                         break;
                     }
-                    needContinueCheck = UpdateForVertList(distanceForRecycle0, distanceForRecycle1, distanceForNew0, distanceForNew1, canReuseItemFromTmpPool);
+                    needContinueCheck = UpdateForVertList(distanceForRecycle0, distanceForRecycle1, distanceForNew0, distanceForNew1, canKeepVisibleRow);
                 }
             }
             else
@@ -2700,7 +2589,7 @@ namespace SuperScrollView
                         Debug.LogError("UpdateListView  Horizontal while loop " + checkCount + " times! something is wrong!");
                         break;
                     }
-                    needContinueCheck = UpdateForHorizontalList(distanceForRecycle0, distanceForRecycle1, distanceForNew0, distanceForNew1, canReuseItemFromTmpPool);
+                    needContinueCheck = UpdateForHorizontalList(distanceForRecycle0, distanceForRecycle1, distanceForNew0, distanceForNew1, canKeepVisibleRow);
                 }
             }
 
@@ -2708,7 +2597,7 @@ namespace SuperScrollView
 
 
 
-        bool UpdateForVertList(float distanceForRecycle0,float distanceForRecycle1,float distanceForNew0, float distanceForNew1,bool canReuseItemFromTmpPool = false)
+        bool UpdateForVertList(float distanceForRecycle0,float distanceForRecycle1,float distanceForNew0, float distanceForNew1,bool canKeepVisibleRow = false)
         {
             if (mItemTotalCount == 0)
             {
@@ -2738,7 +2627,7 @@ namespace SuperScrollView
                         }
                         pos = -pos;
                     }
-                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canReuseItemFromTmpPool);
+                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canKeepVisibleRow);
                     if (newItem == null)
                     {
                         return false;
@@ -2761,7 +2650,7 @@ namespace SuperScrollView
                     && downPos0.y - mViewPortRectLocalCorners[1].y > distanceForRecycle0)
                 {
                     mItemList.RemoveAt(0);
-                    RecycleItemTmp(tViewItem0);
+                    LeaveViewport(tViewItem0);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -2778,7 +2667,7 @@ namespace SuperScrollView
                     && mViewPortRectLocalCorners[0].y - topPos1.y > distanceForRecycle1)
                 {
                     mItemList.RemoveAt(mItemList.Count - 1);
-                    RecycleItemTmp(tViewItem1);
+                    LeaveViewport(tViewItem1);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -2799,7 +2688,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem1.ItemIndex + 1;
                     if (nIndex <= mCurReadyMaxItemIndex || mNeedCheckNextMaxItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMaxItemIndex = tViewItem1.ItemIndex;
@@ -2839,7 +2728,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem0.ItemIndex - 1;
                     if (nIndex >= mCurReadyMinItemIndex || mNeedCheckNextMinItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMinItemIndex = tViewItem0.ItemIndex;
@@ -2887,7 +2776,7 @@ namespace SuperScrollView
                             return false;
                         }
                     }
-                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canReuseItemFromTmpPool);
+                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canKeepVisibleRow);
                     if (newItem == null)
                     {
                         return false;
@@ -2910,7 +2799,7 @@ namespace SuperScrollView
                     && mViewPortRectLocalCorners[0].y - topPos0.y > distanceForRecycle0)
                 {
                     mItemList.RemoveAt(0);
-                    RecycleItemTmp(tViewItem0);
+                    LeaveViewport(tViewItem0);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -2927,7 +2816,7 @@ namespace SuperScrollView
                      && downPos1.y - mViewPortRectLocalCorners[1].y > distanceForRecycle1)
                 {
                     mItemList.RemoveAt(mItemList.Count - 1);
-                    RecycleItemTmp(tViewItem1);
+                    LeaveViewport(tViewItem1);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -2946,7 +2835,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem1.ItemIndex + 1;
                     if (nIndex <= mCurReadyMaxItemIndex || mNeedCheckNextMaxItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mNeedCheckNextMaxItem = false;
@@ -2985,7 +2874,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem0.ItemIndex - 1;
                     if (nIndex >= mCurReadyMinItemIndex || mNeedCheckNextMinItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mNeedCheckNextMinItem = false;
@@ -3023,7 +2912,7 @@ namespace SuperScrollView
 
 
 
-        bool UpdateForHorizontalList(float distanceForRecycle0, float distanceForRecycle1, float distanceForNew0, float distanceForNew1, bool canReuseItemFromTmpPool = false)
+        bool UpdateForHorizontalList(float distanceForRecycle0, float distanceForRecycle1, float distanceForNew0, float distanceForNew1, bool canKeepVisibleRow = false)
         {
             if (mItemTotalCount == 0)
             {
@@ -3052,7 +2941,7 @@ namespace SuperScrollView
                             return false;
                         }
                     }
-                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canReuseItemFromTmpPool);
+                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canKeepVisibleRow);
                     if (newItem == null)
                     {
                         return false;
@@ -3075,7 +2964,7 @@ namespace SuperScrollView
                     && mViewPortRectLocalCorners[1].x - rightPos0.x > distanceForRecycle0)
                 {
                     mItemList.RemoveAt(0);
-                    RecycleItemTmp(tViewItem0);
+                    LeaveViewport(tViewItem0);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -3092,7 +2981,7 @@ namespace SuperScrollView
                     && leftPos1.x - mViewPortRectLocalCorners[2].x> distanceForRecycle1)
                 {
                     mItemList.RemoveAt(mItemList.Count - 1);
-                    RecycleItemTmp(tViewItem1);
+                    LeaveViewport(tViewItem1);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -3113,7 +3002,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem1.ItemIndex + 1;
                     if (nIndex <= mCurReadyMaxItemIndex || mNeedCheckNextMaxItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMaxItemIndex = tViewItem1.ItemIndex;
@@ -3153,7 +3042,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem0.ItemIndex - 1;
                     if (nIndex >= mCurReadyMinItemIndex || mNeedCheckNextMinItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMinItemIndex = tViewItem0.ItemIndex;
@@ -3202,7 +3091,7 @@ namespace SuperScrollView
                         }
                         pos = -pos;
                     }
-                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canReuseItemFromTmpPool);
+                    LoopListViewItem2 newItem = GetNewItemByIndex(index, canKeepVisibleRow);
                     if (newItem == null)
                     {
                         return false;
@@ -3225,7 +3114,7 @@ namespace SuperScrollView
                     && leftPos0.x - mViewPortRectLocalCorners[2].x > distanceForRecycle0)
                 {
                     mItemList.RemoveAt(0);
-                    RecycleItemTmp(tViewItem0);
+                    LeaveViewport(tViewItem0);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -3242,7 +3131,7 @@ namespace SuperScrollView
                     && mViewPortRectLocalCorners[1].x - rightPos1.x > distanceForRecycle1)
                 {
                     mItemList.RemoveAt(mItemList.Count - 1);
-                    RecycleItemTmp(tViewItem1);
+                    LeaveViewport(tViewItem1);
                     if (!mSupportScrollBar)
                     {
                         UpdateContentSize();
@@ -3263,7 +3152,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem1.ItemIndex + 1;
                     if (nIndex <= mCurReadyMaxItemIndex || mNeedCheckNextMaxItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMaxItemIndex = tViewItem1.ItemIndex;
@@ -3303,7 +3192,7 @@ namespace SuperScrollView
                     int nIndex = tViewItem0.ItemIndex - 1;
                     if (nIndex >= mCurReadyMinItemIndex || mNeedCheckNextMinItem)
                     {
-                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canReuseItemFromTmpPool);
+                        LoopListViewItem2 newItem = GetNewItemByIndex(nIndex, canKeepVisibleRow);
                         if (newItem == null)
                         {
                             mCurReadyMinItemIndex = tViewItem0.ItemIndex;

@@ -39,7 +39,7 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     [SerializeField] RectTransform m_content;
     [SerializeField] UnityEngine.UI.ScrollRect m_scroll;
     readonly List<string> m_selected = new List<string>();
-    readonly List<BattleSelectionItem> m_items = new List<BattleSelectionItem>();
+    readonly UIPooledList<BattleSelectionItem> m_items = new();
     DuelSelectionView m_choice = DuelSelectionView.Empty;
     DuelSelectionOption[] m_filtered = Array.Empty<DuelSelectionOption>();
     bool Browsing => Properties.BrowseZone.HasValue;
@@ -60,6 +60,7 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
             var zone = Properties.BrowseZone.Value;
             m_title.text = (zone.Player == 0 ? "我方 · " : "对方 · ") + BattleLabels.Zone(zone.Kind) + " · " + Properties.Cards.Sum(c => c.Count);
             m_cancel.interactable = true; m_search.gameObject.SetActive(false);
+            ((RectTransform)m_scroll.transform).anchoredPosition = new Vector2(0, -50);
             m_filtered = Properties.Cards.SelectMany(c => Enumerable.Range(0, c.Count).Select(i => new DuelSelectionOption(c.CardId + ":" + i, c.Known ? "" : "隐藏卡牌", c.Known ? c.DefinitionId : "", c.CardId))).ToArray();
             Draw();
         }
@@ -87,13 +88,12 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     }
     void Draw()
     {
-        foreach (var item in m_items) { item.gameObject.SetActive(false); Destroy(item.gameObject); }
-        m_items.Clear();
-        foreach (var option in m_filtered)
+        m_items.Resize(m_UIFrame.Pools, m_itemPrefab, m_content, m_filtered.Length);
+        for (int i = 0; i < m_filtered.Length; i++)
         {
-            var item = Instantiate(m_itemPrefab, m_content);
-            item.transform.localScale = Vector3.one;
-            item.Bind(Properties.Scene, option, () => Select(option, item)); m_items.Add(item);
+            var option = m_filtered[i];
+            var item = m_items[i];
+            item.Bind(Properties.Scene, option, Select);
             item.SetSelected(m_selected.IndexOf(option.Key) + 1);
         }
         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(m_content);
@@ -136,7 +136,9 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     {
         Properties.Scene.Source.Changed -= Changed;
         m_confirm.onClick.RemoveAllListeners(); m_cancel.onClick.RemoveAllListeners(); m_search.onValueChanged.RemoveAllListeners();
-        foreach (var item in m_items) { item.gameObject.SetActive(false); Destroy(item.gameObject); }
-        m_items.Clear(); m_choice = DuelSelectionView.Empty;
+        m_items.Clear();
+        m_selected.Clear();
+        m_filtered = Array.Empty<DuelSelectionOption>();
+        m_choice = DuelSelectionView.Empty;
     }
 }

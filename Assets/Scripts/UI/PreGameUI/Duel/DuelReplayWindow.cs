@@ -20,7 +20,7 @@ public sealed class DuelReplayWindow : AWindowController
     [SerializeField] GameObject m_GoDetail;
     [SerializeField] RectTransform m_ListContent;
     [SerializeField] DuelLobbyRow m_RowPrefab;
-    readonly List<DuelLobbyRow> m_rows = new();
+    readonly UIPooledList<DuelLobbyRow> m_rows = new();
     Guid m_selected;
     bool m_busy;
     DuelClientSession Session => DuelClientSession.Instance;
@@ -38,7 +38,12 @@ public sealed class DuelReplayWindow : AWindowController
     }
     protected override void OnOpen() { Session.Changed += Render; Render(); Refresh(); }
     protected override void OnResume() { Render(); Refresh(); }
-    protected override void OnClose() => Session.Changed -= Render;
+    protected override void OnClose()
+    {
+        Session.Changed -= Render;
+        m_busy = false;
+        m_rows.Clear();
+    }
     void OpenRooms()
     {
         UI_Close();
@@ -48,9 +53,11 @@ public sealed class DuelReplayWindow : AWindowController
     async UniTask RefreshAsync()
     {
         if (m_busy || Session.IsBusy) return;
+        var lifetime = ScreenToken;
         m_busy = true; Render();
         await RunGuardedAsync(Session.RefreshReplaysAsync, "读取决斗回放", "err.duel.replays");
-        m_busy = false; if (IsOpened) Render();
+        if (lifetime.IsCancellationRequested) return;
+        m_busy = false; Render();
     }
     void Watch() => WatchAsync().Forget();
     async UniTask WatchAsync()
@@ -61,25 +68,27 @@ public sealed class DuelReplayWindow : AWindowController
             return;
         }
         if (m_busy || Session.IsBusy) return;
+        var lifetime = ScreenToken;
         m_busy = true; Render();
         await RunGuardedAsync(ct => Session.WatchReplayAsync(m_selected, ct), "观看决斗回放", "err.duel.watch");
-        m_busy = false; if (IsOpened) Render();
+        if (lifetime.IsCancellationRequested) return;
+        m_busy = false; Render();
     }
     void Select(Guid id) { m_selected = id; Render(); }
     static string Result(int winner, int localSeat) => winner < 0 ? "平局" : winner == localSeat ? "胜利" : "败北";
     void Render()
     {
         var session = Session; var busy = m_busy || session.IsBusy;
-        foreach (var row in m_rows) Destroy(row.gameObject);
-        m_rows.Clear();
+        m_rows.Resize(m_UIFrame.Pools, m_RowPrefab, m_ListContent, session.Replays.Count);
         if (session.Replays.Count > 0 && !session.Replays.Any(r => r.Id == m_selected)) m_selected = session.Replays[0].Id;
-        foreach (var replay in session.Replays)
+        for (int i = 0; i < session.Replays.Count; i++)
         {
+            var replay = session.Replays[i];
             var opponent = replay.Players.First(p => p.Seat != replay.LocalSeat);
-            var row = Instantiate(m_RowPrefab, m_ListContent);
+            var row = m_rows[i];
             row.Bind(opponent.Nickname, replay.FinishedAt.ToOffset(TimeSpan.FromHours(8)).ToString("yyyy-MM-dd HH:mm") + "  /  " + replay.TurnCount + " 回合",
                 Result(replay.Winner, replay.LocalSeat), opponent.AvatarId, opponent.AvatarFrameId, () => Select(replay.Id));
-            row.SetSelected(replay.Id == m_selected); row.SetInteractable(!busy); m_rows.Add(row);
+            row.SetSelected(replay.Id == m_selected); row.SetInteractable(!busy);
         }
         m_TxtEmpty.text = "还没有已结束的对局回放";
         m_TxtEmpty.gameObject.SetActive(session.Replays.Count == 0);

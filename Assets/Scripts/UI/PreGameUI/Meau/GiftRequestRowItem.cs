@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class GiftRequestRowItem : MonoBehaviour, IRowItem<InboxItemData>
+public class GiftRequestRowItem : MonoBehaviour, IInboxRow
 {
     [SerializeField] AvatarPortraitView m_Portrait;
     [SerializeField] TMP_Text m_TxtName;
@@ -13,12 +13,22 @@ public class GiftRequestRowItem : MonoBehaviour, IRowItem<InboxItemData>
     [SerializeField] Button m_BtnNo;
 
     InboxItemData m_Data;
+    Action<InboxItemData, InboxRowAction> m_action;
 
     public int RowCardCount => 1;
 
-    public void SetRowData(int rowIndex, List<InboxItemData> allData, int selectedIndex, Action<int> onSelected)
+    public void ResetForPool()
     {
-        m_Data = allData[rowIndex];
+        m_Data = null;
+        m_action = null;
+        m_TxtName.text = string.Empty;
+        m_Portrait.ResetForPool();
+    }
+
+    public void Bind(InboxItemData data, Action<InboxItemData, InboxRowAction> onAction)
+    {
+        m_action = onAction;
+        m_Data = data;
         m_TxtName.text = m_Data.Nickname;
         m_Portrait.SetPortrait(m_Data.AvatarId.Value, m_Data.AvatarFrameId.Value);
     }
@@ -36,6 +46,6 @@ public class GiftRequestRowItem : MonoBehaviour, IRowItem<InboxItemData>
             return;
         }
 
-        GetComponentInParent<GiftWindow>()?.HandleRowAction(m_Data, action);
+        m_action(m_Data, action);
     }
 }

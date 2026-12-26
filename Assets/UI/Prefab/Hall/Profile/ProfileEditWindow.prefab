@@ -385,8 +385,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e190d043ef387ee4fad4acea6146931e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::SuperScrollView.LoopListView2
-  mItemPrefabDataList: []
+  mItemPrefabDataList:
+  - mItemPrefab: {fileID: 7302007827655686468, guid: 2f920b62d45620a4bb5e4fd87ab5c0e9, type: 3}
+    mPadding: 0
+    mStartPosOffset: 0
   mArrangeType: 0
+  mScrollRect: {fileID: 7907595197424947391}
   mSupportScrollBar: 1
   mItemSnapEnable: 0
   mViewPortSnapPivot: {x: 0, y: 0}
@@ -2365,6 +2369,7 @@ MonoBehaviour:
   m_ImgMask: {fileID: 2551936099039259282}
   m_ImgFrame: {fileID: 3573829763725226693}
   m_AvatarAspect: {fileID: 5620121538206254614}
+  m_UseThumbnail: 0
 --- !u!1 &6252910223714870505
 GameObject:
   m_ObjectHideFlags: 0

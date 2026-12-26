@@ -49,5 +49,11 @@ public sealed class AvatarPortraitView : MonoBehaviour
         m_ImgAvatar.enabled = m_ImgFrame.enabled = true;
     }
 
-    void OnDisable() => ++m_version;
+    // 被其它窗口临时盖住时仍可接收本次请求。换数据或真正归还才使旧图失效。
+    public void ResetForPool()
+    {
+        ++m_version;
+        m_ImgAvatar.sprite = m_ImgMask.sprite = m_ImgFrame.sprite = null;
+        m_ImgAvatar.enabled = m_ImgFrame.enabled = false;
+    }
 }

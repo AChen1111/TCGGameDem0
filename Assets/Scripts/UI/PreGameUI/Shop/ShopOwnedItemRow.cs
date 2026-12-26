@@ -7,7 +7,12 @@ public class ShopOwnedItemRow : MonoBehaviour, IRowItem<ShopOwnedItemData>
 {
     [SerializeField] ShopOwnedItem[] m_Items;
 
-    public int RowCardCount => m_Items != null ? m_Items.Length : 0;
+    public int RowCardCount => m_Items.Length;
+
+    public void ResetForPool()
+    {
+        foreach (var item in m_Items) item.ResetForPool();
+    }
 
     public void SetRowData(int rowIndex, List<ShopOwnedItemData> allData, int selectedIndex, Action<int> onSelected)
     {

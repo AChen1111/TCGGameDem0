@@ -29,7 +29,7 @@ public sealed class DuelRoomWindow : AWindowController
     [SerializeField] AvatarPortraitView[] m_Portraits;
     [SerializeField] TMP_Text[] m_Names;
     [SerializeField] TMP_Text[] m_Readies;
-    readonly List<DuelLobbyRow> m_rows = new();
+    readonly UIPooledList<DuelLobbyRow> m_rows = new();
     bool m_busy;
     DuelClientSession Session => DuelClientSession.Instance;
 
@@ -62,7 +62,12 @@ public sealed class DuelRoomWindow : AWindowController
         Render(); Refresh();
     }
     protected override void OnResume() { Render(); Refresh(); }
-    protected override void OnClose() => Session.Changed -= Render;
+    protected override void OnClose()
+    {
+        Session.Changed -= Render;
+        m_busy = false;
+        m_rows.Clear();
+    }
 
     void Refresh() => Execute(Session.RefreshRoomsAsync, "读取决斗房间", "err.duel.rooms");
     void Create() => Execute(Session.CreateRoomAsync, "创建决斗房间", "err.duel.create");
@@ -89,22 +94,23 @@ public sealed class DuelRoomWindow : AWindowController
     async UniTask RunCommand(Func<CancellationToken, UniTask> command, string operation, string messageKey)
     {
         if (m_busy || Session.IsBusy) return;
+        var lifetime = ScreenToken;
         m_busy = true; Render();
         await RunGuardedAsync(command, operation, messageKey);
-        m_busy = false;
-        if (IsOpened) Render();
+        if (lifetime.IsCancellationRequested) return;
+        m_busy = false; Render();
     }
     void Render()
     {
         var session = Session; var busy = m_busy || session.IsBusy;
-        foreach (var row in m_rows) Destroy(row.gameObject);
-        m_rows.Clear();
-        foreach (var room in session.Rooms)
+        m_rows.Resize(m_UIFrame.Pools, m_RowPrefab, m_ListContent, session.Rooms.Count);
+        for (int i = 0; i < session.Rooms.Count; i++)
         {
-            var row = Instantiate(m_RowPrefab, m_ListContent);
+            var room = session.Rooms[i];
+            var row = m_rows[i];
             row.Bind(room.Name, room.HostNickname + "  /  " + room.Code, room.PlayerCount + " / 2",
                 room.HostAvatarId, room.HostAvatarFrameId, () => Join(room.Code));
-            row.SetInteractable(!busy && session.Room == null); m_rows.Add(row);
+            row.SetInteractable(!busy && session.Room == null);
         }
         m_TxtEmpty.text = "暂无可加入的房间";
         m_TxtEmpty.gameObject.SetActive(session.Rooms.Count == 0);

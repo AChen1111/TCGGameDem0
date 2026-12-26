@@ -6,7 +6,12 @@ public class CardPreviewRowItem : MonoBehaviour, IRowItem<CardInUIData>
 {
     [SerializeField] CardInUI[] m_Cards;
 
-    public int RowCardCount => m_Cards != null ? m_Cards.Length : 0;
+    public int RowCardCount => m_Cards.Length;
+
+    public void ResetForPool()
+    {
+        foreach (var item in m_Cards) item.ResetForPool();
+    }
 
     public void SetRowData(int rowIndex, List<CardInUIData> allData, int selectedIndex, Action<int> onSelected)
     {
