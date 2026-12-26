@@ -15,6 +15,7 @@ namespace AChen.Player
     public sealed partial class PlayerSession : PersistentMonoSingleton<PlayerSession>
     {
         readonly BackendConfig m_config = new BackendConfig();
+        // 资料、资产和卡组写操作共用一把锁，后一个操作取得锁后再读取最新玩家版本。
         readonly SemaphoreSlim m_mutationLock = new(1, 1);
         AuthApi m_api;
         IAuthSessionStore m_sessionStore;
@@ -35,6 +36,7 @@ namespace AChen.Player
 
         public async UniTask<AuthUser> RegisterAsync(string username, string password, CancellationToken cancellationToken = default)
         {
+            // 发起新认证时就切换会话版本，让先前尚未返回的请求失去提交资格。
             long sessionVersion = ++SessionVersion;
             AuthSession session = await Api.RegisterAsync(username, password, cancellationToken);
             EnsureSessionVersion(sessionVersion);
@@ -58,6 +60,7 @@ namespace AChen.Player
                 return true;
             }
 
+            // 本地只恢复刷新令牌，访问令牌和玩家资料仍由服务器重新签发与返回。
             if (!SessionStore.TryLoad(out m_refreshToken))
             {
                 return false;
@@ -84,6 +87,7 @@ namespace AChen.Player
             catch (BackendApiException exception) when (
                 exception.StatusCode == 401 && SessionVersion == sessionVersion)
             {
+                // 仅清理本次刷新所属的会话，防止旧账号的失败响应退出后来登录的账号。
                 ClearSession();
                 throw;
             }
@@ -105,6 +109,7 @@ namespace AChen.Player
             }
             finally
             {
+                // 登出请求等待期间可能已经建立新会话，旧请求不能清掉新登录状态。
                 if (SessionVersion == sessionVersion)
                 {
                     ClearSession();
@@ -116,6 +121,7 @@ namespace AChen.Player
         {
             AuthUser previousUser = CurrentUser;
             PlayerData previousPlayer = CurrentPlayer;
+            // 先使在途请求过期，并取消旧账号的活动任务，再清理令牌与玩家资料。
             SessionVersion++;
             m_activities?.Reset();
             m_accessToken = null;
@@ -129,6 +135,7 @@ namespace AChen.Player
             }
             finally
             {
+                // 即使本地令牌清理抛错，订阅者也需要获知内存中的玩家状态已经清空。
                 PlayerChangePublisher.Publish(previousPlayer, null);
                 if (previousUser != null)
                 {
@@ -286,6 +293,7 @@ namespace AChen.Player
                 updated => $"Player={updated.Id}; Revision={updated.Revision}",
                 cancellationToken);
 
+        /// <summary>串行执行玩家写操作，并在版本冲突时同步服务器资料；调用方仍负责处理操作失败。</summary>
         async UniTask<T> ExecuteLockedAsync<T>(
             string operation,
             string target,
@@ -337,6 +345,7 @@ namespace AChen.Player
 
         // ---- 鉴权请求与状态提交 ----
 
+        /// <summary>通用鉴权调用：校验响应所属会话，访问令牌过期时刷新并重试一次。</summary>
         async UniTask<T> SendAuthenticatedCallAsync<T>(
             Func<string, CancellationToken, UniTask<T>> call,
             CancellationToken cancellationToken)
@@ -448,6 +457,7 @@ namespace AChen.Player
                 EnsureSessionVersion(sessionVersion);
             }
 
+            // 抽卡结果用于展示，资产状态以同一响应中的完整玩家资料为准。
             SetCurrentPlayer(response.Player);
             return new CardDrawResponse(response.Results, CurrentPlayer);
         }
@@ -457,6 +467,7 @@ namespace AChen.Player
         {
             PlayerData previousPlayer = CurrentPlayer;
             PlayerData player = session.Player;
+            // 刷新令牌的响应可能晚于资产操作返回；同一玩家的资料版本不能倒退。
             if (previousPlayer != null && previousPlayer.Id == player.Id && previousPlayer.Revision > player.Revision)
             {
                 player = previousPlayer;
@@ -484,6 +495,7 @@ namespace AChen.Player
             }
 
             PlayerData previousPlayer = CurrentPlayer;
+            // 并行请求按返回版本决定是否安装，避免较早发出的响应覆盖较新的资产状态。
             if (previousPlayer != null && previousPlayer.Id == player.Id && previousPlayer.Revision > player.Revision)
             {
                 return;

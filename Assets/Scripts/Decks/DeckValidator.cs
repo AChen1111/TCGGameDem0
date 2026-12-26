@@ -5,6 +5,7 @@ using AChen.Configuration;
 
 namespace AChen.Decks
 {
+    // 草稿允许主卡组不足 40 张；上场检查在此基础上要求满足最低张数。
     public enum DeckValidationMode { Draft, Playable }
     public enum DeckIssueCode
     {
@@ -32,8 +33,10 @@ namespace AChen.Decks
         internal DeckValidationResult(List<DeckValidationIssue> issues) { Issues = issues.AsReadOnly(); }
     }
 
+    /// <summary>集中检查卡组名称、张数、分区、禁限卡与收藏持有量，返回可展示的具体问题。</summary>
     public static class DeckValidator
     {
+        /// <summary>按草稿规则检查后整理保存内容；保存草稿不代表卡组已经可以上场。</summary>
         public static DeckData PrepareSave(DeckData deck, DeckRulesConfiguration rules, IReadOnlyList<DeckCardEntry> ownedCards)
         {
             var result = Validate(deck, rules, ownedCards);
@@ -42,6 +45,7 @@ namespace AChen.Decks
                 deck.Revision, deck.CreatedAt, deck.UpdatedAt);
         }
 
+        // 先解析配置中的卡牌别名，再合并同一卡牌、同一稀有度的重复条目。
         static IEnumerable<DeckCardEntry> Normalize(IReadOnlyList<DeckCardEntry> cards, DeckRulesConfiguration rules) => cards
             .GroupBy(x => (CardId: rules.ResolveCardId(x.CardId), x.Rarity))
             .Select(x => new DeckCardEntry(x.Key.CardId, x.Key.Rarity, x.Sum(card => card.Count)));
@@ -58,6 +62,7 @@ namespace AChen.Decks
             if (ownedCards == null) issues.Add(new DeckValidationIssue(DeckIssueCode.InventoryNotReady));
             Inspect(deck.MainDeck, DeckSection.Main, rules, issues);
             Inspect(deck.ExtraDeck, DeckSection.Extra, rules, issues);
+            // 无效条目已单独记录问题，不参与后面的张数统计。
             long main = deck.MainDeck.Where(ValidEntry).Sum(x => (long)x.Count);
             long extra = deck.ExtraDeck.Where(ValidEntry).Sum(x => (long)x.Count);
             if (mode == DeckValidationMode.Playable && main < 40)
@@ -65,6 +70,7 @@ namespace AChen.Decks
             if (main > 60) issues.Add(new DeckValidationIssue(DeckIssueCode.MainTooLarge, main, 60, section: DeckSection.Main));
             if (extra > 15) issues.Add(new DeckValidationIssue(DeckIssueCode.ExtraTooLarge, extra, 15, section: DeckSection.Extra));
             var cards = deck.MainDeck.Concat(deck.ExtraDeck).Where(ValidEntry).ToArray();
+            // 同名卡上限跨主卡组、额外卡组和所有稀有度合计，不能用不同版本绕过限制。
             foreach (var group in cards.GroupBy(x => rules?.ResolveCardId(x.CardId), StringComparer.Ordinal))
             {
                 if (rules == null || !rules.TryGetSection(group.Key, out _)) continue;
@@ -75,6 +81,7 @@ namespace AChen.Decks
             }
             if (ownedCards != null)
             {
+                // 持有量则区分稀有度：某一稀有度的卡不能由另一稀有度的库存抵扣。
                 var inventory = ownedCards.Where(ValidEntry).GroupBy(x => (CardId: rules?.ResolveCardId(x.CardId), x.Rarity))
                     .ToDictionary(x => x.Key, x => x.Sum(card => (long)card.Count));
                 foreach (var group in cards.GroupBy(x => (CardId: rules?.ResolveCardId(x.CardId), x.Rarity)))

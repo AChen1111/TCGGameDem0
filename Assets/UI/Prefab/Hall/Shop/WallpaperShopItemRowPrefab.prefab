@@ -510,14 +510,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b6681a10b3dbe024b89c37eb35689c00, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4809313ad0b4df841aeb3580a98e3b42, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -537,19 +537,19 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8414407386305127714, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8414407386305127714, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8414407386305127714, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 109
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8414407386305127714, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -105
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8913331948699156518, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_Pivot.x
@@ -653,19 +653,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9135593464655317113, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9135593464655317113, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9135593464655317113, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 550.4615
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9135593464655317113, guid: c9130492894ce4a4b8374d9d9a5962cc, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -75
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

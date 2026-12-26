@@ -54,6 +54,7 @@ namespace AChen.Networking
             m_config = config ?? new BackendConfig();
         }
 
+        /// <summary>下载需鉴权的二进制内容；文件格式、大小与哈希由上层配置加载流程检查。</summary>
         public async UniTask<byte[]> DownloadAsync(string path, string access, IReadOnlyDictionary<string, string> headers, CancellationToken token)
         {
             using var request = UnityWebRequest.Get(m_config.BaseUrl + path);
@@ -105,6 +106,7 @@ namespace AChen.Networking
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.timeout = m_config.TimeoutSeconds;
                 request.SetRequestHeader("Accept", "application/json");
+                // 随业务请求携带本次启动的目标与配置哈希，供后端识别客户端当前使用的内容版本。
                 request.SetRequestHeader("X-Content-Target", AChen.Configuration.ContentSession.Target ?? "Editor");
                 request.SetRequestHeader("X-Config-Hash", AChen.Configuration.ContentSession.ConfigHash ?? "");
 
@@ -144,12 +146,14 @@ namespace AChen.Networking
                     var failure = BackendHttpError.FromRequest(request);
                     if (request.responseCode == 409 && request.downloadHandler.text.Contains("CONTENT_CHANGED"))
                     {
+                        // 内容版本冲突需要重新启动加载；仅刷新登录令牌不能解决配置不匹配。
                         AChen.Configuration.ContentSession.RestartRequired = true;
                         ContentUpdatePrompt.ShowRestart();
                     }
                     throw failure;
                 }
 
+                // 在请求对象释放前复制响应内容，使调用方仍可读取正文、状态码和响应头。
                 return new BackendHttpResponse(
                     request.responseCode,
                     request.downloadHandler.text,

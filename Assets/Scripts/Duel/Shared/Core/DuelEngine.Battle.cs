@@ -7,6 +7,7 @@ namespace AChen.Duel.Core
 {
     public sealed partial class DuelEngine
     {
+        // 攻击必须发生在回合玩家的战斗开放时点，并满足姿态、次数及目标限制。
         string ValidateAttack(DuelCommand command)
         {
             if (State.Phase != DuelPhase.Battle || State.Window != TimingWindow.Open || State.TurnPlayer != command.Player)
@@ -53,8 +54,10 @@ namespace AChen.Duel.Core
             var attacker = Card(command.CardId);
             State.Attacker = attacker.Ref;
             State.AttackTarget = command.TargetId == 0 ? default : Card(command.TargetId).Ref;
+            // 记录宣言时对方全部怪兽的引用，响应结束后用来判断是否需要战斗重放。
             State.AttackTargetsAtDeclaration = Monsters(1 - command.Player).Select(x => x.InstanceId).OrderBy(x => x).ToList();
             State.AttackTargetRefsAtDeclaration = Monsters(1 - command.Player).Select(x => x.Ref).OrderBy(x => x.InstanceId).ToList();
+            // 宣言时即消耗攻击次数；后续停止攻击或重新选目标不会退还这次次数。
             attacker.AttacksThisTurn++;
             if (command.TargetId == 0) attacker.DirectAttackDeclaredThisTurn = true;
             attacker.AttackedTargetsThisTurn.Add(State.AttackTarget);
@@ -63,12 +66,14 @@ namespace AChen.Duel.Core
             OpenResponse();
         }
 
+        // 一次推进一个战斗步骤，并在步骤之间开放响应，伤害计算与送墓不在同一时刻完成。
         void AdvanceBattle()
         {
             var attacker = Monsters(State.TurnPlayer).FirstOrDefault(x => x.Ref.Equals(State.Attacker));
             bool calculationCompleted = State.BattleStep == BattleStep.AfterCalculation || State.BattleStep == BattleStep.DamageEnd;
             if (!calculationCompleted && (attacker == null || attacker.Controller != State.TurnPlayer || attacker.Position != CardPosition.FaceUpAttack))
             { CompleteBattle(); return; }
+            // 比较完整引用而非仅比较实例 ID，同一卡离场再回场也属于目标场面的变化。
             if (State.BattleStep == BattleStep.Declaration && !State.AttackTargetRefsAtDeclaration.SequenceEqual(
                 Monsters(1 - State.TurnPlayer).Select(x => x.Ref).OrderBy(x => x.InstanceId)))
             { OpenBattleReplay(attacker); return; }
@@ -90,6 +95,7 @@ namespace AChen.Duel.Core
                     CalculateBattle(attacker, target); State.BattleStep = BattleStep.AfterCalculation; break;
                 case BattleStep.AfterCalculation:
                     State.BattleStep = BattleStep.DamageEnd;
+                    // 到此才实际处理战斗破坏，交由统一破坏流程处理抗性、代替与需要的玩家选择。
                     var destruction = BeginDestruction(null, State.Cards.Where(c => State.BattleDestroyed.Contains(c.Ref)),
                         State.Attacker, State.TurnPlayer, MoveCause.Battle, continuation: "battle");
                     if (!destruction.Completed) return;
@@ -126,6 +132,7 @@ namespace AChen.Duel.Core
             var choice = State.PendingDecision.Options.Single(o => o.Id == command.Options[0]);
             State.PendingDecision = null;
             if (choice.Id == "cancel") { CompleteBattle(); return; }
+            // 重放沿用本次攻击，只替换目标和场面基准，不重新累计一次攻击宣言。
             State.AttackTarget = choice.HasCard ? choice.Card : default;
             var attacker = Card(State.Attacker.InstanceId);
             if (choice.Id == "direct") attacker.DirectAttackDeclaredThisTurn = true;
@@ -154,6 +161,7 @@ namespace AChen.Duel.Core
             return true;
         }
 
+        // 伤害计算只扣生命值并标记待破坏卡牌，实际破坏留到 AfterCalculation 步骤处理。
         void CalculateBattle(DuelCardState attacker, DuelCardState target)
         {
             if (target == null) { Damage(1 - attacker.Controller, Math.Max(0, attacker.CurrentAtk), MoveCause.Battle); return; }
@@ -169,6 +177,7 @@ namespace AChen.Duel.Core
                 Damage(attacker.Controller, -difference, MoveCause.Battle);
                 if (attack) MarkBattleDestroyed(attacker);
             }
+            // 攻击表示且攻击力相等时互相破坏，但双方攻击力均为 0 时不会因这一条被破坏。
             else if (attack && attacker.CurrentAtk > 0)
             { MarkBattleDestroyed(attacker); MarkBattleDestroyed(target); }
         }

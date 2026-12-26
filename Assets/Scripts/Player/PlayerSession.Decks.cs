@@ -30,6 +30,7 @@ namespace AChen.Player
         public UniTask<DeckData> SaveDeckAsync(DeckDraft draft, CancellationToken token = default)
         {
             if (draft == null) throw new ArgumentNullException(nameof(draft));
+            // 入队前固定保存内容，等待网络期间继续编辑草稿不会改变这次请求。
             DeckData snapshot = draft.ToData();
             return ExecuteLockedAsync("SaveDeck", snapshot.Id.ToString("D"), (_, ct) =>
                 SendAuthenticatedCallAsync((access, retryToken) =>
@@ -50,6 +51,7 @@ namespace AChen.Player
             DeckValidator.Validate(deck, LocalGameConfiguration.IsReady ? LocalGameConfiguration.DeckRules : null,
                 DeckInventory(), mode);
 
+        // 在实际发送时按当前规则与收藏检查冻结的内容，卡组版本仍沿用草稿的来源版本。
         DeckData PrepareDeckSave(DeckData deck) => DeckValidator.PrepareSave(deck,
             LocalGameConfiguration.IsReady ? LocalGameConfiguration.DeckRules : null, DeckInventory());
 

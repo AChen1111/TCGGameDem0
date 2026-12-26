@@ -4,6 +4,7 @@ using System.Linq;
 
 namespace AChen.Duel.Core
 {
+    /// <summary>决斗规则状态机：校验并执行命令，推进时点、连锁与阶段，生成供投影和回放使用的事件。</summary>
     public sealed partial class DuelEngine
     {
         public DuelState State { get; private set; }
@@ -24,6 +25,7 @@ namespace AChen.Duel.Core
             m_catalog = catalog;
             m_abilities = abilities;
             m_rules = CardRuleCatalog.CreateDefault(catalog);
+            // 把随机种子与规则包标识一并放入状态，客户端、服务端和回放据此使用同一套开局条件。
             State = new DuelState { TurnPlayer = start.FirstPlayer, WaitingSeat = start.FirstPlayer,
                 RandomState = start.Seed, Window = TimingWindow.FastResponse,
                 RuleVersion = start.RuleVersion, CatalogHash = start.CatalogHash,
@@ -37,6 +39,7 @@ namespace AChen.Duel.Core
                 Draw(player, start.OpeningHand);
             }
             RefreshCharacteristics();
+            // 开局洗牌与抽牌完成后清空本步事件和待检查事实，不把准备过程当成首条命令的产物。
             m_events.Clear();
             State.PendingFacts.Clear();
         }
@@ -77,6 +80,7 @@ namespace AChen.Duel.Core
             DuelZone from = DuelZone.Deck, int amount = 0, string detail = "", MoveCause cause = MoveCause.Rule,
             CardRef effectSource = default, int effectPlayer = -1, CardLastKnown before = null, CardLastKnown after = null)
         {
+            // 保存事件发生时的卡牌快照，诱发条件和表现层无需用之后已经变化的场面反推当时状态。
             var fact = new DuelEvent { Id = State.NextEventId++, Kind = kind, Player = player, TurnAtEvent = State.Turn,
                 PhaseAtEvent = State.Phase, ChainId = State.Chain.Count == 0 ? 0 : State.CurrentChainId,
                 HasCard = card != null, Card = card == null ? default : card.Ref,
@@ -86,6 +90,7 @@ namespace AChen.Duel.Core
                 GroupId = State.CurrentEventGroupId, Cause = cause, EffectSource = effectSource, EffectPlayer = effectPlayer,
                 Before = before, After = after ?? (card == null ? null : Snapshot(card)), SummonMethod = card == null ? default : card.SummonMethod,
                 PresentCards = State.Cards.Select(Snapshot).ToList(), BattleAttacker = State.Attacker, BattleTarget = State.AttackTarget };
+            // 三份记录分别服务于本条命令返回、下一个诱发检查点和本回合累计条件。
             m_events.Add(fact);
             State.PendingFacts.Add(fact);
             State.TurnFacts.Add(fact);
@@ -115,6 +120,7 @@ namespace AChen.Duel.Core
 
         internal uint NextRandom(uint bound)
         {
+            // 所有规则随机数只推进 State.RandomState，同样的开局和命令序列才能得到相同结果。
             ulong value = unchecked(State.RandomState += 0x9e3779b97f4a7c15UL);
             value = unchecked((value ^ value >> 30) * 0xbf58476d1ce4e5b9UL);
             value = unchecked((value ^ value >> 27) * 0x94d049bb133111ebUL);
@@ -123,17 +129,21 @@ namespace AChen.Duel.Core
 
         internal void Shuffle(List<int> cards)
         {
+            // 从尾部依次与前面的随机位置交换，随机来源与回放共用同一状态。
             for (int i = cards.Count - 1; i > 0; i--)
             {
                 int index = (int)NextRandom((uint)(i + 1));
                 int value = cards[i]; cards[i] = cards[index]; cards[index] = value;
             }
+            // 洗牌后递增追踪批次，使投影不能沿用旧句柄追踪隐藏卡牌的位置。
             foreach (int id in cards) Card(id).TrackingEpoch++;
         }
 
+        /// <summary>执行一条规则命令；非法命令返回错误，合法命令完成状态推进后递增版本。</summary>
         public DuelStepResult Apply(DuelCommand command)
         {
             m_events.Clear();
+            // 先校验再改变规则状态，拒绝的命令不增加状态版本。
             string error = Validate(command);
             if (error.Length != 0) return new DuelStepResult { Error = error, Revision = State.Revision };
             State.CurrentEventGroupId = State.NextEventGroupId++;
@@ -156,6 +166,7 @@ namespace AChen.Duel.Core
                     State.PendingPhase = (int)command.Phase; State.Window = TimingWindow.FastResponse;
                     State.ConsecutivePasses = 1; State.WaitingSeat = 1 - command.Player; break;
             }
+            // 先更新连续效果供诱发条件读取；检查点可能继续推进流程，因此结束前还需重算特征。
             RefreshCharacteristics();
             ProcessCheckpoints();
             RefreshCharacteristics();
@@ -170,6 +181,7 @@ namespace AChen.Duel.Core
             if (command.Kind == DuelCommandKind.Surrender || command.Kind == DuelCommandKind.Timeout
                 || command.Kind == DuelCommandKind.DisconnectTimeout || command.Kind == DuelCommandKind.Abort) return "";
             if (State.WaitingSeat != command.Player) return "NOT_YOUR_WINDOW";
+            // 存在待回答选择时，普通操作不能越过它推进流程；投降等终止操作已在上面放行。
             if (State.PendingDecision != null) return command.Kind == DuelCommandKind.Answer ? ValidateAnswer(command) : "DECISION_REQUIRED";
             if (command.Kind == DuelCommandKind.Pass && State.Window != TimingWindow.Resolving) return "";
             if (command.Kind == DuelCommandKind.NormalSummon || command.Kind == DuelCommandKind.SetMonster)
@@ -194,6 +206,7 @@ namespace AChen.Duel.Core
                 State.PendingPhase = (int)NextPhase();
                 State.Window = TimingWindow.FastResponse;
             }
+            // 双方连续放弃响应后才推进；先结算连锁和待确认召唤，再考虑战斗或阶段切换。
             if (++State.ConsecutivePasses < 2) { State.WaitingSeat = 1 - State.WaitingSeat; return; }
             State.ConsecutivePasses = 0;
             if (State.Chain.Count > 0) { ResolveChain(); return; }
@@ -241,6 +254,7 @@ namespace AChen.Duel.Core
         {
             State.Turn++; State.TurnPlayer = 1 - State.TurnPlayer;
             RefreshCharacteristics();
+            // 普通召唤、攻击与效果使用次数按回合重置；回合事实也从此处重新累计。
             foreach (var player in State.Players) player.NormalSummonsThisTurn = 0;
             foreach (var card in State.Cards)
             { card.AttacksThisTurn = 0; card.AttackedTargetsThisTurn.Clear(); card.DirectAttackDeclaredThisTurn = false; }
@@ -253,6 +267,7 @@ namespace AChen.Duel.Core
 
         void FinishEndPhase()
         {
+            // 结束阶段义务及其衍生诱发先处理完，再执行手牌上限与换回合。
             ProcessEndObligations();
             if (State.PendingDecision != null) return;
             if (State.PendingFacts.Count > 0)
@@ -272,6 +287,7 @@ namespace AChen.Duel.Core
             Emit(DuelEventKind.DecisionOpened, State.TurnPlayer, mask: 1 << State.TurnPlayer);
         }
 
+        /// <summary>为指定席位生成当前可用操作候选；提交命令时仍由 Apply 按最新状态重新校验。</summary>
         public IReadOnlyList<DuelAction> QueryLegalActions(int player)
         {
             var actions = new List<DuelAction>();

@@ -46,6 +46,7 @@ namespace AChen.Player
                 return "err.password_length";
             }
 
+            // 密码强度与二次确认只约束注册；登录时仍允许提交已有账号的密码。
             if (mode == AuthMode.Register && IsWeakPassword(password))
             {
                 return "err.password_weak";
@@ -82,6 +83,7 @@ namespace AChen.Player
         {
             try
             {
+                // 会话建立、资料更新和登录事件统一由 PlayerSession 完成，此处只返回流程结果。
                 if (mode == AuthMode.Register)
                 {
                     await PlayerSession.Instance.RegisterAsync(username, password, cancellationToken);
@@ -95,6 +97,7 @@ namespace AChen.Player
 
                 return AuthResult.Success();
             }
+            // 只把后端业务错误转为提示；取消异常继续交给调用方结束当前流程。
             catch (BackendApiException exception)
             {
                 ALog.LogError(

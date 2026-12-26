@@ -6,6 +6,7 @@ namespace AChen.Duel.Core
 {
     public sealed partial class DuelEngine
     {
+        // 在允许开启新诱发连锁的边界集中处理事实，连锁响应、结算和玩家选择期间不插入检查点。
         void ProcessCheckpoints()
         {
             if (State.Finished || State.Window == TimingWindow.Resolving || State.Window == TimingWindow.ChainResponse
@@ -16,6 +17,7 @@ namespace AChen.Duel.Core
             State.PendingFacts.Clear();
             State.LastCheckpointEvents = facts.ToList();
             State.PendingTriggers.RemoveAll(t => !t.Public);
+            // “……时，可以”的可选诱发需发生在最后一个有效事件组，选择提示与规则移动不占该位置。
             long lastGroup = facts.Where(f => f.Kind != DuelEventKind.DecisionOpened
                 && !(f.Kind == DuelEventKind.Moved && f.Cause == MoveCause.Rule)).Select(f => f.GroupId).LastOrDefault();
             foreach (var card in State.Cards.OrderBy(c => c.InstanceId))
@@ -24,6 +26,7 @@ namespace AChen.Duel.Core
                 var triggerRule = (ITriggeredAbility)ability;
                 foreach (var fact in facts)
                 {
+                    // 用事件时的快照确认来源及公开性，避免事后场面变化改变当时的诱发身份。
                     var atEvent = fact.PresentCards.FirstOrDefault(c => c.Ref.Equals(card.Ref));
                     if (atEvent == null) continue;
                     var context = new EffectContext(this, card.Controller, card.InstanceId, card.Ref, fact);
@@ -38,6 +41,7 @@ namespace AChen.Duel.Core
             BuildTriggerChain();
         }
 
+        // 同时诱发按：回合玩家必发、对方必发、回合玩家选发、对方选发的顺序组织。
         int TriggerPriority(PendingTrigger trigger) => (trigger.Mandatory ? 0 : 2) + (trigger.Player == State.TurnPlayer ? 0 : 1);
 
         bool StillCanTrigger(PendingTrigger trigger)
@@ -51,12 +55,14 @@ namespace AChen.Duel.Core
 
         void BuildTriggerChain()
         {
+            // 收集事实之后仍可能发生场面变化，入连锁前重新排除已不满足条件或用尽次数的效果。
             State.PendingTriggers.RemoveAll(t => !StillCanTrigger(t));
             while (State.PendingTriggers.Any(t => t.Public))
             {
                 int priority = State.PendingTriggers.Where(t => t.Public).Min(TriggerPriority);
                 var group = State.PendingTriggers.Where(t => t.Public && TriggerPriority(t) == priority).ToArray();
                 var first = group[0];
+                // 单个必发直接处理；选发询问是否发动，同优先级多个效果由玩家决定入链顺序。
                 if (group.Length == 1 && first.Mandatory) { BeginTrigger(first); if (State.PendingDecision != null) return; continue; }
                 if (group.Length == 1)
                 {
@@ -75,6 +81,7 @@ namespace AChen.Duel.Core
                 return;
             }
             State.ActiveTrigger = null;
+            // 公开诱发的发动与顺序处理完后，才交出普通响应权，避免提前插入快速效果。
             if (State.Chain.Count > 0)
             {
                 State.Window = TimingWindow.ChainResponse;

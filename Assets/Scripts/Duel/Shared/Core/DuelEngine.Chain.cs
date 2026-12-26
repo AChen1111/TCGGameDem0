@@ -6,6 +6,7 @@ namespace AChen.Duel.Core
 {
     public sealed partial class DuelEngine
     {
+        // 通用发动时点检查；各张卡特有的发动条件最后交给对应的能力处理器判断。
         bool ActivationWindow(IAbilityHandler ability, DuelCardState source, int player)
         {
             var definition = m_catalog.Get(source.DefinitionId);
@@ -14,6 +15,7 @@ namespace AChen.Duel.Core
             if (definition.Kind != RuleCardKind.Monster && State.Chain.Any(link => link.IsCardActivation
                 && link.Source.Equals(source.Ref) && link.AbilityId == ability.AbilityId)) return false;
             var context = new EffectContext(this, player, source.InstanceId);
+            // 诱发效果必须来自当前检查点的队列；阶段效果通过自己的阶段条件单独获得发动机会。
             bool queuedTrigger = State.ActiveTrigger != null && State.ActiveTrigger.Source.Equals(source.Ref)
                 && State.ActiveTrigger.AbilityId == ability.AbilityId
                 || State.PendingTriggers.Any(t => !t.Public && t.Source.Equals(source.Ref) && t.Player == player && t.AbilityId == ability.AbilityId);
@@ -30,9 +32,11 @@ namespace AChen.Duel.Core
                 if (top.IsCardActivation && top.ActivationKind == RuleCardKind.Spell
                     && HasEffect(EffectRecordKind.SpellResponsesBlocked, player)) return false;
             }
+            // 待确认召唤的首个响应只允许召唤无效类效果；伤害步骤另按效果声明的允许时点过滤。
             if (State.PendingSummonId != 0 && State.Chain.Count == 0 && !(ability is ISummonNegation)) return false;
             if (!queuedTrigger && State.BattleStep != BattleStep.None && State.BattleStep != BattleStep.Declaration
                 && !(ability is IDamageStepAbility damage && damage.AllowsDamageStep(State.BattleStep))) return false;
+            // 通常的一速效果要求主要阶段开放时点；连锁中的响应还必须满足当前链节的速度要求。
             if (ability.Speed == 1 && !queuedTrigger && !phaseAbility && !MainOpen(player)) return false;
             if (State.Chain.Count > 0 && !queuedTrigger && (ability.Speed < 2 || ability.Speed < State.Chain[State.Chain.Count - 1].Speed)) return false;
             if (queuedTrigger && State.PrivateTriggerPlayers.Contains(player)
@@ -72,6 +76,7 @@ namespace AChen.Duel.Core
         internal bool FreeSpellSlot(int player, int slot) => slot >= 0 && slot < 5 && !State.Cards.Any(x => x.Controller == player
             && x.Zone == DuelZone.SpellTrap && x.Slot == slot);
 
+        // 客户端给出的模式、目标和位置仍需在当前状态下重新检查，不能仅信任先前展示的候选。
         string ValidateActivation(DuelCommand command)
         {
             var source = State.Cards.FirstOrDefault(x => x.InstanceId == command.CardId);
@@ -147,6 +152,7 @@ namespace AChen.Duel.Core
             // 不公开其他手牌；来源离开当前区域时 Move 会清除公开标记。
             if (source.Zone == DuelZone.Hand && (source.RevealedToMask & 3) != 3)
             { source.RevealedToMask |= 3; Emit(DuelEventKind.Revealed, command.Player, source); }
+            // 固定发动时的来源世代、区域和卡牌状态，离场后的同一卡牌不能冒充原发动来源。
             var link = new DuelChainLink { Number = State.Chain.Count + 1, Player = command.Player,
                 Source = source.Ref, DefinitionId = source.DefinitionId, AbilityId = ability.AbilityId, Speed = ability.Speed,
                 ActivationKind = definition.Kind == RuleCardKind.Monster && source.Zone == DuelZone.SpellTrap ? RuleCardKind.Spell : definition.Kind,
@@ -168,6 +174,7 @@ namespace AChen.Duel.Core
                 if (!trigger.Public) State.PrivateTriggerPlayers.Add(command.Player);
             }
             if (command.TargetId != 0) link.Targets.Add(Card(command.TargetId).Ref);
+            // 代价与使用次数在入连锁时处理，随后才开放对方响应；它们不推迟到效果结算时执行。
             ability.PayCost(new EffectContext(this, command.Player, source.InstanceId), command, link);
             if (ability is IActivationUsageLimit usage)
             {
@@ -183,12 +190,14 @@ namespace AChen.Duel.Core
             if (ability is IActivationNameDeclaration) m_events[m_events.Count - 1].DeclaredNameId = command.NameId;
         }
 
+        // 连锁后发先结算；需要玩家选择时保留当前链节，收到 Answer 后再继续。
         void ResolveChain()
         {
             State.Window = TimingWindow.Resolving;
             while (State.Chain.Count > 0 && !State.Finished)
             {
                 var link = State.Chain[State.Chain.Count - 1];
+                // 同一链节跨多个选择仍共用事件组，使诱发时点能够识别同一次结算产生的事实。
                 if (link.ResolutionGroupId == 0) link.ResolutionGroupId = State.NextEventGroupId++;
                 State.CurrentEventGroupId = link.ResolutionGroupId;
                 if (link.ActivationNegated)
@@ -200,6 +209,7 @@ namespace AChen.Duel.Core
                     if (link.ReplacementCardId.Length != 0)
                         m_rules.Get(link.ReplacementCardId).ResolveReplacement(context, link, link.ReplacementProgram);
                     else m_abilities.Get(link.AbilityId).Resolve(context, link);
+                    // 效果尚未完成，不能提前发出结算完成事件或移除该链节。
                     if (State.PendingDecision != null) return;
                 }
                 RecoverAfterSpellResolution(link);
@@ -227,6 +237,7 @@ namespace AChen.Duel.Core
             }
             if (!State.Finished)
             {
+                // 需要清理的魔陷等整条连锁结束后统一送墓，并检查来源仍是原来的实体。
                 foreach (var reference in State.ChainCleanup)
                 {
                     var card = State.Cards.FirstOrDefault(c => c.Ref.Equals(reference) && c.Zone == DuelZone.SpellTrap);
@@ -253,6 +264,7 @@ namespace AChen.Duel.Core
             }
         }
 
+        // 在场发动的永续、装备和场地魔陷，结算时仍需保持同一来源表侧在场。
         bool PersistentSourcePresent(DuelChainLink link)
         {
             var definition = m_catalog.Get(link.DefinitionId);
@@ -263,16 +275,19 @@ namespace AChen.Duel.Core
             return !persistent || State.Cards.Any(c => c.Ref.Equals(link.Source) && OnField(c) && IsPublic(c));
         }
 
+        // 通常按玩家与效果键限次；声明按实体限次的效果，再用来源引用区分副本与世代。
         static string UsageKey(int player, IActivationUsageLimit usage, CardRef source) => player + ":" + usage.UsageKey
             + (usage is IActivationInstanceUsageLimit ? ":" + source : "");
 
         string ValidateAnswer(DuelCommand command)
         {
             var decision = State.PendingDecision;
+            // 选择 ID 与回答席位必须对应当前问题，拒绝旧弹窗或重复点击发来的过期答案。
             if (command.DecisionId != decision.Id || command.Player != decision.Player) return "STALE_DECISION";
             if (command.Options.Length < decision.Min || command.Options.Length > decision.Max
                 || command.Options.Distinct(StringComparer.Ordinal).Count() != command.Options.Length
                 || command.Options.Any(id => !decision.Options.Any(option => option.Id == id))) return "INVALID_DECISION_OPTIONS";
+            // 每张卡单独可选，不代表组合一定合法；材料、原名唯一性与区域容量继续分别检查。
             if (decision.AllowedCardGroups.Count > 0 && decision.Kind == DecisionKind.ChooseCards)
             {
                 var chosen = command.Options.Select(id => decision.Options.First(o => o.Id == id).Card).ToArray();
@@ -314,6 +329,7 @@ namespace AChen.Duel.Core
         void Answer(DuelCommand command)
         {
             var decision = State.PendingDecision;
+            // 根据选择的续接标识恢复对应流程，战斗重放和诱发代价等选择不直接进入普通连锁结算。
             if (decision.Continuation == "destruction.replace") { AnswerDestruction(command); return; }
             if (decision.Continuation.StartsWith("obligation.", StringComparison.Ordinal)) { ResolveObligationDecision(command); return; }
             if (decision.Continuation.StartsWith("trigger.", StringComparison.Ordinal)) { AnswerTrigger(command); return; }
@@ -326,6 +342,7 @@ namespace AChen.Duel.Core
                 State.ContinuationAfterTriggers = "end.turn";
                 OpenResponse(); return;
             }
+            // 普通效果选择写回尚未完成的栈顶链节，由能力处理器继续读取答案并结算。
             var link = State.Chain[State.Chain.Count - 1];
             var choices = command.Options.Select(id => decision.Options.First(option => option.Id == id)).ToArray();
             link.AnswerKind = decision.Kind;

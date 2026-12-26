@@ -24,12 +24,15 @@ namespace AChen.Duel.Client
         static DuelClientSession s_instance;
         public static DuelClientSession Instance => s_instance ??= new DuelClientSession();
         readonly SemaphoreSlim m_mutations = new SemaphoreSlim(1, 1);
+        // 心跳、正常操作和重连补发共用发送锁，避免同一 WebSocket 并发发送。
         readonly SemaphoreSlim m_sends = new SemaphoreSlim(1, 1);
+        // 保存完整请求正文，重连时复用原 RequestId，收到服务器对应结果后移除。
         readonly ConcurrentDictionary<Guid, string> m_pending = new ConcurrentDictionary<Guid, string>();
         CancellationTokenSource m_roomLife;
         ClientWebSocket m_socket;
         NetworkDuelSession m_live;
         ReplayDuelSession m_replay;
+        // 房间连接生命周期变更时递增，旧循环即使稍后收到消息也不能更新当前房间。
         int m_connectionGeneration;
         bool m_enteringBattle;
         bool m_returning;
@@ -69,6 +72,7 @@ namespace AChen.Duel.Client
         async UniTask Request(string method, string path, object body, CancellationToken token) =>
             await PlayerSession.Instance.DuelAuthenticatedAsync(async (access, ct) =>
             { await Http.SendAsync(method, path, body, access, ct); return true; }, token);
+        // 房间管理操作串行执行，同时把忙碌状态与错误消息发布给大厅界面。
         async UniTask Run(Func<CancellationToken, UniTask> operation, CancellationToken token)
         {
             await m_mutations.WaitAsync(token);
@@ -97,6 +101,7 @@ namespace AChen.Duel.Client
         void AdoptRoom(DuelRoomDto room)
         {
             Room = room;
+            // 连接跟随房间会话而非某个窗口，关闭大厅窗口不会结束已加入的房间。
             if (m_roomLife == null)
             {
                 m_roomLife = CancellationTokenSource.CreateLinkedTokenSource(SingletonManager.Instance.GetCancellationTokenOnDestroy());
@@ -107,6 +112,7 @@ namespace AChen.Duel.Client
         public UniTask SelectDeckAsync(Guid deckId, CancellationToken token = default) => Run(async ct =>
         {
             var deck = await PlayerSession.Instance.GetDeckAsync(deckId, ct);
+            // 卡组条目带数量和稀有度；决斗规则需要展开为逐张卡牌 ID 的主卡组与额外卡组。
             var body = new DuelDeckDto
             {
                 MainDeck = deck.MainDeck.SelectMany(e => Enumerable.Repeat(e.CardId, e.Count)).ToArray(),
@@ -162,6 +168,7 @@ namespace AChen.Duel.Client
                             await socket.ConnectAsync(uri.Uri, ct);
                             return true;
                         }, token);
+                        // 建连期间房间可能已经退出，只有仍属于当前代的连接才能接管消息发送。
                         if (generation != m_connectionGeneration || token.IsCancellationRequested) return;
                         m_socket = socket; StatusMessage = "已连接房间"; Changed(); disconnectedAt = null;
                         using var connected = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -172,6 +179,7 @@ namespace AChen.Duel.Client
                         {
                         while (socket.State == WebSocketState.Open)
                         {
+                            // 一条通知可能拆成多个 WebSocket 分片，收齐后才能解析完整 JSON。
                             using var body = new MemoryStream();
                             WebSocketReceiveResult received;
                             do
@@ -182,15 +190,18 @@ namespace AChen.Duel.Client
                             } while (!received.EndOfMessage);
                             if (received.MessageType == WebSocketMessageType.Close) break;
                             var notice = BackendJson.DeserializeResponse<DuelNoticeDto>(Encoding.UTF8.GetString(body.ToArray()));
+                            // 房间通知会触发界面和场景更新，统一回到 Unity 主线程处理。
                             await UniTask.SwitchToMainThread(token);
                             if (generation != m_connectionGeneration) return;
                             if (notice.Room.Id != roomId) throw new InvalidDataException("房间通知与连接不匹配");
+                            // 重连首条通知先恢复服务器快照；仍有未确认命令时保持恢复等待状态。
                             if (firstNotice && reconnecting && m_live != null)
                                 m_live.SetRecoveryPending(!m_pending.IsEmpty);
                             if (notice.Result != null) m_pending.TryRemove(notice.Result.RequestId, out _);
                             ApplyNotice(notice, firstNotice && reconnecting);
                             if (notice.Result != null && m_pending.IsEmpty && m_live != null)
                                 m_live.SetRecoveryPending(false);
+                            // 确认新连接的房间状态后，再补发未收到结果的原始请求。
                             if (firstNotice)
                                 foreach (var pending in m_pending.Values) await SendTextAsync(socket, pending, token);
                             firstNotice = false;
@@ -212,6 +223,7 @@ namespace AChen.Duel.Client
                     StatusMessage = "连接中断，正在重连"; Changed();
                     if ((DateTime.UtcNow - disconnectedAt.Value).TotalSeconds >= 60)
                     {
+                        // 长时间断线后通过 HTTP 同步结局，房间已结束时停止继续重连。
                         var final = await Request<DuelRoomDto>("GET", $"/api/duel/rooms/{roomId}", null, token);
                         if (generation != m_connectionGeneration || token.IsCancellationRequested) return;
                         ApplyNotice(new DuelNoticeDto { Room = final });
@@ -242,6 +254,7 @@ namespace AChen.Duel.Client
         {
             var requestId = Guid.NewGuid();
             var text = BackendJson.Serialize(new { Kind = "command", RequestId = requestId, Input = input });
+            // 先登记再发送，发送过程中断线也能在下一次连接时恢复该请求。
             m_pending.TryAdd(requestId, text);
             SendCommandAsync(text).Forget();
         }
@@ -253,6 +266,7 @@ namespace AChen.Duel.Client
         }
         void ApplyNotice(DuelNoticeDto notice, bool resynchronizing = false)
         {
+            // HTTP 操作结果与实时通知可能交错抵达，序号较小的通知不能回退当前房间状态。
             if (Room != null && notice.Room.Sequence < Room.Sequence) return;
             Room = notice.Room;
             if (Room.Status is "Running" or "Finished")
@@ -272,6 +286,7 @@ namespace AChen.Duel.Client
         }
         void StopConnection()
         {
+            // 先使旧循环失效，再取消接收和清空待确认命令，避免退出后继续补发。
             m_connectionGeneration++;
             if (m_roomLife != null) { m_roomLife.Cancel(); m_roomLife.Dispose(); m_roomLife = null; }
             if (m_socket != null) { m_socket.Abort(); m_socket = null; }
