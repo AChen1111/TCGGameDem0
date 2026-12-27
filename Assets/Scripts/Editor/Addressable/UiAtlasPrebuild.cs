@@ -68,6 +68,23 @@ public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
         AddressableCatalogSetup.SyncAddressKeys();
     }
 
+    // 编辑器只改数值或卡文时保留现有图集，增删原画、异画或更换图源目录时同步分组。
+    public static void SyncCardArtIfChanged()
+    {
+        var settings = AddressableAssetSettingsDefaultObject.Settings;
+        var group = settings.FindGroup("Remote_Card_Originals");
+        var originals = GameConfigTables.Map<AllCardEntry>(BinaryTable.Decode(
+            File.ReadAllBytes("Assets/GameConfiguration/all-cards.bytes")));
+        var variants = GameConfigTables.Map<CardArtVariant>(BinaryTable.Decode(
+            File.ReadAllBytes("Assets/GameConfiguration/card-art-variants.bytes")));
+        var keys = originals.Select(c => (Pool: c.SourcePool, Id: c.CardId))
+            .Concat(variants.Select(c => (Pool: c.SourcePool, Id: c.ArtId)))
+            .SelectMany(c => new[] { GameLanguage.SimplifiedChinese, GameLanguage.English }
+                .Select(language => CardPoolAddress.OriginalAddress(language, c.Pool, c.Id)));
+        if (!new HashSet<string>(keys, StringComparer.Ordinal).SetEquals(group.entries.Select(entry => entry.address)))
+            PrepareCardArt();
+    }
+
     static void BuildCardArt(AtlasAddressableCatalog catalog, List<AddressableEntry<AssetReferenceT<SpriteAtlas>>> entries)
     {
         // 同一原画可能曾放在多个卡包中。只读取两张配置表明确指定的图源。

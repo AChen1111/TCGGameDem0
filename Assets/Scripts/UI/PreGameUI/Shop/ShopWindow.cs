@@ -262,7 +262,7 @@ public class ShopWindow : AWindowController
     {
         for (int i = 0; i < m_ChooseButtons.Length; i++)
         {
-            Image image = m_ChooseButtons[i].GetComponent<Image>();
+            Image image = m_ChooseButtons[i].image;
             image.color = i == selectedIndex ? s_tabSelectedColor : s_tabNormalColor;
         }
     }

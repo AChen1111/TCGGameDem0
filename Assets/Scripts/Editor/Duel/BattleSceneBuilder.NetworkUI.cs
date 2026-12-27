@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using AChen.Duel.Presentation;
-using Spine;
 using Spine.Unity;
 using TMPro;
 using UnityEditor;
@@ -84,29 +83,8 @@ public static partial class BattleSceneBuilder
         graphic.material = Store(uiMaterial, Art + "BattleCutinUI.mat");
         graphic.raycastTarget = false;
         Ref(cutin, "m_overlay", cutinRoot.gameObject); Ref(cutin, "m_viewport", cutinRoot); Ref(cutin, "m_graphic", graphic);
-        var cutinSo = new SerializedObject(cutin); var entries = cutinSo.FindProperty("m_entries");
-        string[] ids = { "01948619", "19324993", "22908820", "23204029", "32828466", "40044918", "50954680", "55063751", "55171412", "56733747", "58004362", "58481572", "60461804", "63288574", "63767246", "75147529", "89631139", "89943723", "90673289", "93347961" };
-        entries.arraySize = ids.Length;
-        for (int i = 0; i < ids.Length; i++)
-        {
-            string folder = "Assets/Art/Spine/BattleCutins/" + ids[i];
-            var data = AssetDatabase.LoadAssetAtPath<SkeletonDataAsset>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:SkeletonDataAsset", new[] { folder }).Single()));
-            var skeleton = new Skeleton(data.GetSkeletonData(false)); var state = new Spine.AnimationState(new AnimationStateData(data.GetSkeletonData(false)));
-            var track = state.SetAnimation(0, "animation", false); var bounds = new Bounds(); bool first = true; float[] vertices = null;
-            for (float time = 0; time <= track.Animation.Duration + .02f; time += 1f / 60)
-            {
-                state.Update(1f / 60); state.Apply(skeleton); skeleton.UpdateWorldTransform(Skeleton.Physics.Update);
-                skeleton.GetBounds(out float x, out float y, out float width, out float height, ref vertices);
-                if (width <= 0 || height <= 0) continue;
-                var frameBounds = new Bounds(new Vector3(x + width / 2, y + height / 2, 0), new Vector3(width, height, 0));
-                if (first) { bounds = frameBounds; first = false; } else bounds.Encapsulate(frameBounds);
-            }
-            var entry = entries.GetArrayElementAtIndex(i); entry.FindPropertyRelative("CardId").stringValue = ids[i];
-            entry.FindPropertyRelative("Address").stringValue = "Spine/" + ids[i];
-            entry.FindPropertyRelative("Animation").stringValue = "animation"; entry.FindPropertyRelative("SkeletonData").objectReferenceValue = data;
-            entry.FindPropertyRelative("Center").vector2Value = bounds.center; entry.FindPropertyRelative("Size").vector2Value = bounds.size;
-        }
-        cutinSo.ApplyModifiedPropertiesWithoutUndo(); cutinRoot.gameObject.SetActive(false); Ref(hudScreen, "m_cutin", cutin);
+        CardCutinCatalog.Bind(cutin);
+        cutinRoot.gameObject.SetActive(false); Ref(hudScreen, "m_cutin", cutin);
         PrefabUtility.SaveAsPrefabAsset(hud, Prefabs + "BattleHudPanel.prefab"); PrefabUtility.UnloadPrefabContents(hud);
         AssetDatabase.SaveAssets(); return "已配置滑动底栏、召唤演出及对战/回放控制";
     }

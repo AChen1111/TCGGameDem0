@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1424" width="1760" height="1424"
+ role="img" aria-labelledby="title desc"><title id="title">原子程序与结算现场</title>
+ <desc id="desc">策划源文件经统一导出与规则装配，进入发动、永续和召唤三个执行路径。行为经决斗引擎修改状态，按席位投影到对战和回放。</desc>
+ <defs><style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif}.code{font-family:Consolas,"DejaVu Sans Mono",monospace}</style>
+<marker id="a142D41" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#142D41"/></marker>
+<marker id="a465F73" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#465F73"/></marker>
+<marker id="a006C64" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006C64"/></marker>
+<marker id="a234EB1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#234EB1"/></marker>
+<marker id="a994809" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#994809"/></marker>
+<marker id="a68429C" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#68429C"/></marker>
+</defs>
+<rect x="0" y="0" width="1760" height="1424" rx="0" fill="#F6F8FB" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1760" height="124" rx="0" fill="#142D41" stroke="none" stroke-width="1.5"/>
+<text x="56" y="52" font-size="37" font-weight="700" text-anchor="start" fill="white">原子程序怎样结算一张卡</text>
+<text x="56" y="94" font-size="20" font-weight="400" text-anchor="start" fill="#B8D4E7">读图示例    闪刀起动-交闪  63166096.1    /    灰流丽  14558127.1    /    元素英雄 日出侠  22908820.2</text>
+<text x="1704" y="52" font-size="22" font-weight="700" text-anchor="end" fill="#8FE4D2" class="code">TCG   /   ATOM PROGRAM</text>
+<text x="56" y="168" font-size="25" font-weight="700" text-anchor="start" fill="#006C64">01    装配阶段   ·   规则按版本共享</text>
+<rect x="56" y="191" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="76" y="226" font-size="23" font-weight="700" text-anchor="start" fill="#006C64">时机与限制</text>
+<text x="76" y="260" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">来源区域、速度、诱发事件、次数</text>
+<text x="76" y="290" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Zones / Trigger / Limit</text>
+<rect x="478" y="191" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="498" y="226" font-size="23" font-weight="700" text-anchor="start" fill="#006C64">节点参数</text>
+<text x="498" y="260" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">对象范围、筛选规则、数值和期限</text>
+<text x="498" y="290" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Subject / Filter / Value / Duration</text>
+<rect x="900" y="191" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="920" y="226" font-size="23" font-weight="700" text-anchor="start" fill="#006C64">步骤间依赖</text>
+<text x="920" y="260" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">先写入结果，再允许后续步骤引用</text>
+<text x="920" y="290" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Condition / ValueFrom</text>
+<rect x="1322" y="191" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="1342" y="226" font-size="23" font-weight="700" text-anchor="start" fill="#006C64">编译后的能力</text>
+<text x="1342" y="260" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">对引擎暴露发动、诱发或永续接口</text>
+<text x="1342" y="290" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">AtomCompiler / ActivationPlan</text>
+<path d="M247 312V335H1513V316" stroke="#006C64" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a006C64)"/>
+<path d="M669 312V335H1513V316" stroke="#006C64" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a006C64)"/>
+<path d="M1091 312V335H1513V316" stroke="#006C64" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a006C64)"/>
+<text x="56" y="384" font-size="25" font-weight="700" text-anchor="start" fill="#234EB1">02    发动阶段   ·   一个能力占一个链节</text>
+<rect x="56" y="408" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="76" y="443" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">判断能否发动</text>
+<text x="76" y="477" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">主要怪兽区为空，存在可检索卡</text>
+<text x="76" y="507" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Empty / OwnMainMonsters</text>
+<rect x="478" y="408" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="498" y="443" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">锁定对象与支付代价</text>
+<text x="498" y="477" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">本例没有发动对象，也没有代价</text>
+<text x="498" y="507" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Targets / PayCost</text>
+<rect x="900" y="408" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="920" y="443" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">建立链节</text>
+<text x="920" y="477" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">检索行为标明可能从卡组加入手牌</text>
+<text x="920" y="507" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Categories.AddFromDeckToHand</text>
+<rect x="1322" y="408" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="1342" y="443" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">响应窗口</text>
+<text x="1342" y="477" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">灰流丽可丢弃自身，使该效果无效</text>
+<text x="1342" y="507" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">ChainAny / NegateEffect</text>
+<path d="M440 468H472" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M862 468H894" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M1284 468H1316" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M1513 528V562H247V637" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<rect x="513" y="546" width="688" height="32" rx="15" fill="#F6F8FB" stroke="none" stroke-width="1.5"/>
+<text x="857" y="569" font-size="19" font-weight="600" text-anchor="middle" fill="#234EB1">逆序结算。若该效果已被无效，跳过下面三个步骤。</text>
+<text x="56" y="611" font-size="25" font-weight="700" text-anchor="start" fill="#234EB1">03    结算阶段</text>
+<text x="350" y="611" font-size="20" font-weight="400" text-anchor="start" fill="#465F73">一条 DuelChainLink 持有外层 Step 和当前 Values，选择应答后继续当前步骤。</text>
+<rect x="34" y="641" width="1692" height="411" rx="20" fill="#E8EFFC" stroke="#C4D5FA" stroke-width="1.5"/>
+<rect x="56" y="665" width="503" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="76" y="700" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">Step 0   ·   SearchToHand</text>
+<text x="76" y="734" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">从自己卡组选择本卡以外的闪刀卡</text>
+<text x="76" y="764" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">OwnDeck / Set=277;ExcludeOwnName</text>
+<rect x="627" y="665" width="503" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="647" y="700" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">Step 1   ·   AskIfCount</text>
+<text x="647" y="734" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">检索成功且墓地魔法卡至少三张，询问玩家</text>
+<text x="647" y="764" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Moved / OwnGraveyard / Spell / 3</text>
+<rect x="1198" y="665" width="506" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="1218" y="700" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">Step 2   ·   Draw</text>
+<text x="1218" y="734" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">只有接受了抽卡选择，才从自己卡组抽一张</text>
+<text x="1218" y="764" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Condition=Accepted / Self / 1</text>
+<path d="M561 726H621" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M1132 726H1192" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M171 786V887" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M443 893V790" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" stroke-dasharray="7 7" marker-end="url(#a234EB1)"/>
+<text x="307" y="830" font-size="19" font-weight="600" text-anchor="middle" fill="#234EB1">打开选卡决定</text>
+<text x="307" y="859" font-size="17" font-weight="400" text-anchor="middle" fill="#465F73">应答后执行移动与公开</text>
+<path d="M742 786V887" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<path d="M1014 893V790" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" stroke-dasharray="7 7" marker-end="url(#a234EB1)"/>
+<text x="878" y="830" font-size="19" font-weight="600" text-anchor="middle" fill="#234EB1">打开是否抽卡的决定</text>
+<text x="878" y="859" font-size="17" font-weight="400" text-anchor="middle" fill="#465F73">玩家选择同意或拒绝</text>
+<rect x="56" y="895" width="503" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="76" y="930" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">选择结果</text>
+<text x="76" y="964" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">等待期间不推进 Step，完成后写入实到数量</text>
+<text x="76" y="994" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">link.Values[&quot;atom.move.success&quot;]</text>
+<rect x="627" y="895" width="503" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="647" y="930" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">分支结果</text>
+<text x="647" y="964" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">未满足条件或拒绝时，后续抽卡跳过</text>
+<text x="647" y="994" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">link.Values[&quot;atom.accepted&quot;]</text>
+<rect x="1198" y="895" width="506" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="1218" y="930" font-size="23" font-weight="700" text-anchor="start" fill="#234EB1">完成此链节</text>
+<text x="1218" y="964" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">记录抽卡、移动与结算事件，继续下一链节</text>
+<text x="1218" y="994" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">DuelState / DuelEvent</text>
+<path d="M1451 786V889" stroke="#234EB1" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a234EB1)"/>
+<text x="1469" y="848" font-size="18" font-weight="600" text-anchor="start" fill="#234EB1">无待处理的决定</text>
+<text x="56" y="1105" font-size="25" font-weight="700" text-anchor="start" fill="#68429C">04    永续与动态能力   ·   两种不同的生命周期</text>
+<rect x="56" y="1131" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="76" y="1166" font-size="23" font-weight="700" text-anchor="start" fill="#68429C">永续规则</text>
+<text x="76" y="1200" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">日出侠按己方属性种类数计算加攻</text>
+<text x="76" y="1230" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">OwnAttributeCount × 200</text>
+<rect x="478" y="1131" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="498" y="1166" font-size="23" font-weight="700" text-anchor="start" fill="#68429C">场面刷新</text>
+<text x="498" y="1200" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">重新收集适用记录，条件消失即停用</text>
+<text x="498" y="1230" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">Collect / AddAttack</text>
+<rect x="900" y="1131" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="920" y="1166" font-size="23" font-weight="700" text-anchor="start" fill="#994809">授予或复制</text>
+<text x="920" y="1200" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">将指定程序绑定到目标的本次在场实例</text>
+<text x="920" y="1230" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">GrantEffect / CopyEffect</text>
+<rect x="1322" y="1131" width="382" height="119" rx="15" fill="#FFFFFF" stroke="#CDDBE2" stroke-width="1.5"/>
+<text x="1342" y="1166" font-size="23" font-weight="700" text-anchor="start" fill="#994809">撤销或到期</text>
+<text x="1342" y="1200" font-size="19" font-weight="400" text-anchor="start" fill="#142D41">移除对应记录，已入链的效果仍可恢复</text>
+<text x="1342" y="1230" font-size="17" font-weight="400" text-anchor="start" fill="#465F73" class="code">RemoveEffect / ExpiresTurn</text>
+<path d="M440 1190H472" stroke="#68429C" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a68429C)"/>
+<path d="M1284 1190H1316" stroke="#994809" stroke-width="2.6" stroke-linejoin="round" fill="none" marker-end="url(#a994809)"/>
+<rect x="56" y="1280" width="1648" height="101" rx="15" fill="#142D41" stroke="none" stroke-width="1.5"/>
+<text x="78" y="1320" font-size="22" font-weight="700" text-anchor="start" fill="white">三个不同的标识</text>
+<text x="78" y="1355" font-size="20" font-weight="400" text-anchor="start" fill="#B8D4E7">AbilityId 识别规则    /    CardRef 绑定实例与世代    /    ArtId 和 Rarity 只参与外观展示，不决定规则和结算</text>
+</svg>

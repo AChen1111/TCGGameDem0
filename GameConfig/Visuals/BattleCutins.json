@@ -1,0 +1,124 @@
+{
+  "entries": [
+    {
+      "cardId": "01948619",
+      "skeleton": "Assets/Art/Spine/BattleCutins/01948619/1948619_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "1948619/MonsterCutin2"
+    },
+    {
+      "cardId": "19324993",
+      "skeleton": "Assets/Art/Spine/BattleCutins/19324993/19324993_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "19324993/MonsterCutin2"
+    },
+    {
+      "cardId": "22908820",
+      "skeleton": "Assets/Art/Spine/BattleCutins/22908820/22908820_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "22908820/MonsterCutin2"
+    },
+    {
+      "cardId": "23204029",
+      "skeleton": "Assets/Art/Spine/BattleCutins/23204029/23204029_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "23204029/MonsterCutin2"
+    },
+    {
+      "cardId": "32828466",
+      "skeleton": "Assets/Art/Spine/BattleCutins/32828466/32828466_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "32828466/MonsterCutin2"
+    },
+    {
+      "cardId": "40044918",
+      "skeleton": "Assets/Art/Spine/BattleCutins/40044918/40044918_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "40044918/MonsterCutin2"
+    },
+    {
+      "cardId": "50954680",
+      "skeleton": "Assets/Art/Spine/BattleCutins/50954680/50954680_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "50954680/MonsterCutin2"
+    },
+    {
+      "cardId": "55063751",
+      "skeleton": "Assets/Art/Spine/BattleCutins/55063751/P12106JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "55063751/MonsterCutin/highend_hd/1"
+    },
+    {
+      "cardId": "55171412",
+      "skeleton": "Assets/Art/Spine/BattleCutins/55171412/55171412_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "55171412/MonsterCutin2"
+    },
+    {
+      "cardId": "56733747",
+      "skeleton": "Assets/Art/Spine/BattleCutins/56733747/P17443JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "56733747/MonsterCutin/highend_hd/0.88"
+    },
+    {
+      "cardId": "58004362",
+      "skeleton": "Assets/Art/Spine/BattleCutins/58004362/58004362_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "58004362/MonsterCutin2"
+    },
+    {
+      "cardId": "58481572",
+      "skeleton": "Assets/Art/Spine/BattleCutins/58481572/P11313JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "58481572/MonsterCutin/highend_hd/0.611"
+    },
+    {
+      "cardId": "60461804",
+      "skeleton": "Assets/Art/Spine/BattleCutins/60461804/P16524JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "60461804/MonsterCutin/highend_hd/0.91"
+    },
+    {
+      "cardId": "63288574",
+      "skeleton": "Assets/Art/Spine/BattleCutins/63288574/P3899JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "63288574/MonsterCutin/p3899/highend_hd/0.87"
+    },
+    {
+      "cardId": "63767246",
+      "skeleton": "Assets/Art/Spine/BattleCutins/63767246/P12260JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "63767246/MonsterCutin/highend_hd/0.88"
+    },
+    {
+      "cardId": "75147529",
+      "skeleton": "Assets/Art/Spine/BattleCutins/75147529/P14947JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "75147529/MonsterCutin/highend_hd/1"
+    },
+    {
+      "cardId": "89631139",
+      "skeleton": "Assets/Art/Spine/BattleCutins/89631139/P3801JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "89631139/MonsterCutin/p3801/highend_hd/0.87"
+    },
+    {
+      "cardId": "89943723",
+      "skeleton": "Assets/Art/Spine/BattleCutins/89943723/89943723_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "89943723/MonsterCutin2"
+    },
+    {
+      "cardId": "90673289",
+      "skeleton": "Assets/Art/Spine/BattleCutins/90673289/P3433JS_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "90673289/MonsterCutin/p3433/highend_hd/0.545"
+    },
+    {
+      "cardId": "93347961",
+      "skeleton": "Assets/Art/Spine/BattleCutins/93347961/93347961_SkeletonData.asset",
+      "animation": "animation",
+      "sourceFolder": "93347961/MonsterCutin2"
+    }
+  ]
+}

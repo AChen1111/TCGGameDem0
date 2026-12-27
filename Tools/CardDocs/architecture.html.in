@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡牌架构与原子程序索引</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d41;background:#f5f8f9;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1480px;margin:auto}nav,header,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+nav{background:white;padding:14px 3.2%;border-bottom:1px solid #dee6ea;position:sticky;top:0;z-index:1}
+a{color:#075856;text-underline-offset:4px}nav strong{margin-right:auto}svg{display:block;width:100%;height:auto}
+#programs{padding:30px 3.2% 70px;scroll-margin-top:52px}h1,h2,p{margin:0}h1{font-size:26px}
+header{margin-bottom:18px}header span,small{color:#465f73}header span{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(260px,29%) 1fr;gap:24px}
+.grid>section,.grid>aside{min-width:0}button,input{font:inherit;color:inherit;background:white;border:1px solid #d7e2e7;padding:9px 14px;border-radius:8px}
+button{cursor:pointer}button:hover{border-color:#006c64}button[aria-pressed=true]{color:white;background:#006c64;border-color:#006c64}
+input{width:100%;margin-bottom:10px}#list{max-height:650px;overflow:auto;display:grid;gap:5px}
+#list button{text-align:left;line-height:1.4}#list code{display:block;font-size:13px;opacity:.8}
+.tabs{margin:12px 0}#flow{display:grid;grid-template-columns:1fr;gap:9px;margin:18px 0}
+article{background:#fff;border-left:5px solid #2753b2;padding:10px 18px;overflow-wrap:anywhere}
+article.passive{border-color:#68429c}article.action{border-color:#006c64}article small{display:block}
+article b{display:inline-block;min-width:118px}article code{color:#075856;font-size:17px}
+pre{font:14px/1.65 Consolas,monospace;margin:8px 0;padding:20px;background:#142d41;color:#e2fbf5;overflow:auto;border-radius:10px}
+summary{cursor:pointer;color:#185647}#origin{font-size:14px;margin-top:15px;overflow-wrap:anywhere}
+@media(max-width:780px){.grid{grid-template-columns:1fr}#list{max-height:150px}nav strong{width:100%}nav{gap:7px;font-size:14px}.map{overflow:auto}svg{min-width:1080px}}
+</style></head>
+<body><main>
+<nav><strong>TCG　/　决斗规则</strong><a href="#overview">架构总览</a><a href="#programs">逐卡查看</a><a href="atoms.svg" target="_blank">原子执行详图 ↗</a><a href="architecture.svg" target="_blank">总览矢量图 ↗</a></nav>
+<div class="map" id="overview"><!--MAP--></div>
+<section id="programs">
+<header><h1>逐卡查看原子程序</h1><span id="total"></span></header>
+<div class="grid">
+<aside><input type="search" id="search" placeholder="搜索卡名、卡号或原子名" aria-label="搜索卡名、卡号或原子名"><div id="list"></div></aside>
+<section id="detail" aria-live="polite"><h2 id="name"></h2><div class="tabs" id="tabs"></div>
+<p id="intro"></p><div id="flow"></div>
+<details><summary>展开所选程序的 JSON</summary><pre id="raw"></pre></details>
+<div id="origin"></div></section>
+</div>
+</section>
+</main>
+<script>
+const cards=/*CONFIG*/;
+const el=id=>document.getElementById(id);
+const labels={Activated:'发动',Triggered:'诱发',Continuous:'永续'};
+const total=cards.flatMap(c=>c.programs);
+el('total').textContent=[cards.length+' 张卡',...Object.entries(labels).map(([k,v])=>v+' '+total.filter(p=>p.Kind===k).length),'素材配方 '+cards.filter(c=>c.recipe).length].join('　·　');
+let current=cards.find(c=>c.id==='63166096');
+function make(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n}
+function show(card,i=0){
+ current=card;
+ for(const entry of el('list').children)entry.setAttribute('aria-pressed',entry.dataset.id===card.id);
+ el('name').textContent=card.name+'　'+card.id;
+ el('tabs').replaceChildren();el('flow').replaceChildren();el('origin').replaceChildren();
+ let items=card.programs.map(p=>[labels[p.Kind]+' · '+p.Id.split('.')[1],p,'Effects']);
+ for(const proc of card.procedures||[])items.push(['召唤 · '+proc.Id.split('.')[1],proc,'Effects']);
+ if(card.policy)items.push(['召唤限制',card.policy,'Effects']);
+ if(card.recipe)items.push(['素材配方',card.recipe,'Summon']);
+ if(!items.length)items.push(['基础定义',{},'Cards']);
+ items.forEach(([title],j)=>{let b=make('button',title);b.setAttribute('aria-pressed',j===i);b.onclick=()=>show(card,j);el('tabs').append(b)});
+ const [,p,folder]=items[i];
+ const path='GameConfig/'+folder+'/'+card.id+'.json';
+ const source=make('a',path);source.href='../../'+path;source.target='_blank';el('origin').append('源文件　',source);
+ el('raw').textContent=JSON.stringify(p,null,2);
+ const passive=p.Kind==='Continuous';
+ el('intro').textContent=passive?'持续检查适用条件，按当前场面重算，不进入连锁。':p.Kind?'同一能力的所有结算步骤共用一个链节。发生选择时由当前链节保留进度。':p.Op?'特殊召唤手续由引擎查询、校验并执行。':card.recipe===p?'满足任意一组合法配方即可使用对应素材。':card.policy===p?'召唤与素材限制由规则引擎统一判定。':'此卡没有独立效果程序。';
+ function block(title,op,body,cls){const a=make('article',''); a.className=cls||'';a.append(make('b',title),make('code',op));if(body)a.append(make('small',body));el('flow').append(a)}
+ function params(n){return Object.entries(n).filter(([k,v])=>k!=='Op'&&v!==''&&v!==false).map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join('　·　')}
+ if(p.Kind){
+  block('来源与时机',p.Trigger||p.Kind,[p.Zones.join(' / '),passive?'':'速度 '+p.Speed,p.Limit?'每回合 '+p.Limit+' 次':'',p.Mandatory?'强制发动':''].filter(Boolean).join('　·　'),passive?'passive':'');
+  for(const [k,title] of [['Conditions','条件'],['Targets','发动对象'],['Costs','入链代价'],['Actions',passive?'适用记录':'结算步骤']])
+   (p[k]||[]).forEach((n,j)=>block(title+' '+(j+1),n.Op,params(n),passive?'passive':k==='Actions'?'action':''));
+ }else if(p.Op){block('召唤手续',p.Op,params(p),'action')}
+ else if(p===card.recipe){p.alternatives.forEach((r,j)=>block('素材方案 '+(j+1),'MatchesSummonMaterials',params(r),'passive'))}
+ else if(card.policy===p){block('限制','SummonPolicy',params(p),'passive')}
+}
+function search(){
+ const q=el('search').value.trim().toLowerCase();
+ const found=cards.filter(c=>JSON.stringify(c).toLowerCase().includes(q));el('list').replaceChildren();
+ for(const c of found){const b=make('button',c.name);b.dataset.id=c.id;b.append(make('code',c.id));b.onclick=()=>show(c);el('list').append(b)}
+ el('detail').hidden=!found.length;
+ if(!found.length){el('list').textContent='没有匹配的卡牌';return}
+ show(found.includes(current)?current:found[0]);
+ el('list').scrollTop=el('list').querySelector('[aria-pressed=true]').offsetTop-el('list').firstElementChild.offsetTop;
+}
+el('search').oninput=search;search();
+</script>
+</body></html>
