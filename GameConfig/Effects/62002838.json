@@ -1,0 +1,90 @@
+{
+  "programs": [
+    {
+      "Id": "62002838.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "HasSummonZone"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "BanishCost",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Monster;Dragon;Level=8",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "OnlySummonRace",
+          "Subject": "Self",
+          "Value": 8192,
+          "Duration": "Turn"
+        },
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "62002838.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Mode",
+          "Program": "fusion",
+          "Prompt": "融合召唤"
+        },
+        {
+          "Op": "FusionSummon",
+          "Subject": "OwnHand",
+          "Filter": "Fusion"
+        },
+        {
+          "Op": "Mode",
+          "Subject": "Field",
+          "Filter": "ExcludeSource;AttackPosition;Targetable",
+          "Program": "destroy",
+          "Prompt": "攻击力守备力下降并破坏",
+          "Value": 500
+        },
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "ExcludeSource;AttackPosition;Targetable",
+          "Prompt": "选择破坏的攻击表示怪兽"
+        },
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Duration": "UntilLeaves",
+          "Value": -500
+        },
+        {
+          "Op": "AddDefense",
+          "Subject": "Source",
+          "Duration": "UntilLeaves",
+          "Value": -500
+        },
+        {
+          "Op": "Destroy",
+          "Subject": "Selected"
+        }
+      ]
+    }
+  ]
+}

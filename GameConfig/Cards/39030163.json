@@ -1,0 +1,25 @@
+{
+  "cardId": "39030163",
+  "kind": "Monster",
+  "frame": "Xyz",
+  "level": 8,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 4000,
+  "defense": 3500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    4219,
+    85
+  ],
+  "originalNameId": "39030163",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ギャラクシーアイズ ＦＡ・フォトン・ドラゴン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%82%AE%E3%83%A3%E3%83%A9%E3%82%AF%E3%82%B7%E3%83%BC%E3%82%A2%E3%82%A4%E3%82%BA%20%EF%BC%A6%EF%BC%A1%E3%83%BB%E3%83%95%E3%82%A9%E3%83%88%E3%83%B3%E3%83%BB%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

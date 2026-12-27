@@ -15,8 +15,43 @@ MonoBehaviour:
   m_GroupName: Remote_Atlas_Cards_CN
   m_GUID: 522bc8d900485f14897701191ac8cf07
   m_SerializeEntries:
-  - m_GUID: 3459998464915284eb5941f79d38bb5c
-    m_Address: Atlas/Cards_CN
+  - m_GUID: 270f072a2c79ec544adbeee5f9169689
+    m_Address: Atlas/Cards_CN_Card04_Thumbnail
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 380af6ba8f8cba749859428abb41c26a
+    m_Address: Atlas/Cards_CN_Card01_Thumbnail
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 462ec5598cc215e41acd14f1b55a48f6
+    m_Address: Atlas/Cards_CN_Card02_Thumbnail
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90fd34bd88bf6c940b5ea929127e8ee0
+    m_Address: Atlas/Cards_CN_Card03_Standard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 935a609038d05a64bae5623719451108
+    m_Address: Atlas/Cards_CN_Card02_Standard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c78765de44f93844d95ce66639ccb128
+    m_Address: Atlas/Cards_CN_Card01_Standard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eaa312b0b42ef4e459bd1a2c1e708f85
+    m_Address: Atlas/Cards_CN_Card04_Standard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fca94e22d45afce40b83c3e0d82ca80b
+    m_Address: Atlas/Cards_CN_Card03_Thumbnail
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

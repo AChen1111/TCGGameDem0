@@ -1,0 +1,54 @@
+{
+  "programs": [
+    {
+      "Id": "26077389.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Costs": [
+        {
+          "Op": "ReleaseSelf"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SummonExtraZone",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Set=4373",
+          "Prompt": "选择特殊召唤的闪刀姬"
+        }
+      ]
+    },
+    {
+      "Id": "26077389.2",
+      "Kind": "Triggered",
+      "Trigger": "OwnLinkRemovedByOpponent",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Conditions": [
+        {
+          "Op": "TriggeredSet",
+          "Value": 4373
+        },
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "CanSpecialSummon"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    }
+  ]
+}

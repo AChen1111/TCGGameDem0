@@ -1,0 +1,23 @@
+{
+  "programs": [
+    {
+      "Id": "79814787.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfMovedToGraveyard",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "OriginalNameId=89631139",
+          "Condition": "ResolveOnly",
+          "Prompt": "加入青眼白龙"
+        }
+      ]
+    }
+  ]
+}

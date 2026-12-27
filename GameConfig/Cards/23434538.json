@@ -1,0 +1,22 @@
+{
+  "cardId": "23434538",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 2,
+  "attribute": "Earth",
+  "race": "Insect",
+  "attack": 500,
+  "defense": 200,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "23434538",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "増殖するＧ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%A2%97%E6%AE%96%E3%81%99%E3%82%8B%EF%BC%A7",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

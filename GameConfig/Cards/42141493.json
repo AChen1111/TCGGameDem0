@@ -1,0 +1,24 @@
+{
+  "cardId": "42141493",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 4,
+  "attribute": "Wind",
+  "race": "WingedBeast",
+  "attack": 100,
+  "defense": 600,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    434
+  ],
+  "originalNameId": "42141493",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "マルチャミー・フワロス",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%9E%E3%83%AB%E3%83%81%E3%83%A3%E3%83%9F%E3%83%BC%E3%83%BB%E3%83%95%E3%83%AF%E3%83%AD%E3%82%B9",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

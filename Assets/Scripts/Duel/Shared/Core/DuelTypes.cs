@@ -25,12 +25,22 @@ namespace AChen.Duel.Core
         public override string ToString() => InstanceId + ":" + Generation;
     }
 
+    /// <summary>一张副本的外观，按开局卡组下标绑定，不参与规则身份和逻辑摘要。</summary>
+    public sealed class DuelAppearance
+    {
+        public string ArtId { get; }
+        public int Rarity { get; }
+        public DuelAppearance(string artId, int rarity) { ArtId = artId; Rarity = rarity; }
+    }
+
     public sealed class DuelCardState
     {
         public int InstanceId;
         public int Generation;
         public CardRef Ref => new CardRef(InstanceId, Generation);
         public string DefinitionId = "";
+        public string ArtId = "";
+        public int Rarity;
         public int Owner;
         public int Controller;
         public DuelZone Zone;
@@ -278,11 +288,14 @@ namespace AChen.Duel.Core
     {
         public string[][] MainDecks = { Array.Empty<string>(), Array.Empty<string>() };
         public string[][] ExtraDecks = { Array.Empty<string>(), Array.Empty<string>() };
+        // 空数组是旧对局或离线预设，使用原画普通版。非空时与同席位对应卡组逐张对齐。
+        public DuelAppearance[][] MainAppearances = { Array.Empty<DuelAppearance>(), Array.Empty<DuelAppearance>() };
+        public DuelAppearance[][] ExtraAppearances = { Array.Empty<DuelAppearance>(), Array.Empty<DuelAppearance>() };
         public ulong Seed = 1;
         public int FirstPlayer;
         public bool Shuffle = true;
         public int OpeningHand = 5;
-        public string RuleVersion = "ocg-2026-10-02-v1";
+        public string RuleVersion = DuelRulePackage.CurrentRuleVersion;
         public string CatalogHash = "";
         public int ProtocolVersion = 1;
         public string RulePackageHash = "";
@@ -297,6 +310,8 @@ namespace AChen.Duel.Core
         public int MaterialCount;
         public CardRef Ref;
         public string DefinitionId = "";
+        public string ArtId = "";
+        public int Rarity;
         public int Owner;
         public int Controller;
         public DuelZone Zone;

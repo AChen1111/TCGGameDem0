@@ -1,0 +1,53 @@
+{
+  "programs": [
+    {
+      "Id": "49299410.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Costs": [
+        {
+          "Op": "DeclareName",
+          "Filter": "Monster"
+        }
+      ],
+      "UsageKey": "49299410.shared",
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "CannotSummonName",
+          "Subject": "Both",
+          "Duration": "Turn"
+        }
+      ]
+    },
+    {
+      "Id": "49299410.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Costs": [
+        {
+          "Op": "DeclareName",
+          "Filter": "Monster"
+        },
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "UsageKey": "49299410.shared",
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "CannotActivateName",
+          "Subject": "Both",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

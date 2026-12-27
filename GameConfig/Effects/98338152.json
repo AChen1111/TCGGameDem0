@@ -1,0 +1,49 @@
+{
+  "programs": [
+    {
+      "Id": "98338152.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Empty",
+          "Subject": "OwnMainMonsters"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "Public;MonsterZone;EffectMonster;NotNegated"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Filter": "Public;MonsterZone;EffectMonster",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "AskIfCount",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell",
+          "Value": 3,
+          "Prompt": "是否取得目标控制权？",
+          "ValueFrom": "ControllableTarget"
+        },
+        {
+          "Op": "TakeControl",
+          "Subject": "Target",
+          "Filter": "Public;MonsterZone;EffectMonster",
+          "Duration": "Turn",
+          "Condition": "Accepted"
+        }
+      ]
+    }
+  ]
+}

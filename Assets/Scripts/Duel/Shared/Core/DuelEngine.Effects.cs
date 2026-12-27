@@ -17,9 +17,22 @@ namespace AChen.Duel.Core
         internal IEnumerable<DuelEffectRecord> ApplicableEffects()
         {
             foreach (var record in State.Effects.OrderBy(x => x.Id))
+            {
+                if (record.Kind == EffectRecordKind.GrantedAbility)
+                {
+                    var host = Card(record.Target.InstanceId);
+                    if (ActiveGrant(record, host) && Binding(record, host).Continuous is ICardContinuousRule continuous)
+                    {
+                        var derived = new List<DuelEffectRecord>();
+                        continuous.Collect(new EffectContext(this, host.Controller, host.InstanceId), derived);
+                        foreach (var effect in derived) yield return effect;
+                    }
+                    continue;
+                }
                 if (record.ExpiresTurn == 0 || record.ExpiresTurn >= State.Turn)
                     if (!record.RequiresSource || State.Cards.Any(c => c.Ref.Equals(record.Source) && OnField(c) && !c.Negated))
                         yield return record;
+            }
             foreach (var card in State.Cards.OrderBy(c => c.InstanceId))
             foreach (var rule in m_rules.Get(card.DefinitionId).CreateContinuousRules())
             {
@@ -54,10 +67,11 @@ namespace AChen.Duel.Core
 
         internal void RefreshCharacteristics()
         {
-            State.Effects.RemoveAll(e => e.ExpiresTurn > 0 && e.ExpiresTurn < State.Turn
+            int removed = State.Effects.RemoveAll(e => e.ExpiresTurn > 0 && e.ExpiresTurn < State.Turn
                 || e.CalculationOnly && State.BattleStep != BattleStep.Calculation
                 || e.Target.InstanceId != 0 && !State.Cards.Any(c => c.Ref.Equals(e.Target))
                 || e.RequiresSource && !State.Cards.Any(c => c.Ref.Equals(e.Source) && OnField(c)));
+            if (removed != 0) PruneGrants();
             foreach (var card in State.Cards)
             {
                 var printed = m_catalog.Get(card.DefinitionId);

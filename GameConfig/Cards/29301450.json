@@ -1,0 +1,22 @@
+{
+  "cardId": "29301450",
+  "kind": "Monster",
+  "frame": "Link",
+  "level": 2,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 1600,
+  "defense": 0,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "29301450",
+  "linkArrows": 40,
+  "canNormalSummon": false,
+  "japaneseName": "Ｓ：Ｐリトルナイト",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%B3%EF%BC%9A%EF%BC%B0%E3%83%AA%E3%83%88%E3%83%AB%E3%83%8A%E3%82%A4%E3%83%88",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

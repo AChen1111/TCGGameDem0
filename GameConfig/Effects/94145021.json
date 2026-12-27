@@ -1,0 +1,36 @@
+{
+  "programs": [
+    {
+      "Id": "94145021.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "OutsideDraw"
+        },
+        {
+          "Op": "CanSendSelfToGrave"
+        },
+        {
+          "Op": "LastOpponentDeckToHand"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "PreventDeckToHand",
+          "Subject": "Both",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

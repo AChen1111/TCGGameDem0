@@ -418,6 +418,7 @@ MonoBehaviour:
   m_root: {fileID: 4972659694482187661}
   m_button: {fileID: 1204095681344674928}
   m_art: {fileID: 3792585940555245085}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
   m_background: {fileID: 8038578822765018760}
   m_name: {fileID: 9064449845865920687}
   m_info: {fileID: 6912664844019006207}

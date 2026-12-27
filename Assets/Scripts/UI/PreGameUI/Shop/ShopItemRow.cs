@@ -27,6 +27,10 @@ public static class ShopItemRow
             {
                 setData(item, allData[realIndex], onSelected);
             }
+            else if (item is IUIPoolItem pooled)
+            {
+                pooled.ResetForPool();
+            }
         }
     }
 }

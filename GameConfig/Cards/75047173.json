@@ -1,0 +1,22 @@
+{
+  "cardId": "75047173",
+  "kind": "Trap",
+  "frame": "Trap",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [
+    404
+  ],
+  "originalNameId": "75047173",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "フェイバリット・コンタクト",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%95%E3%82%A7%E3%82%A4%E3%83%90%E3%83%AA%E3%83%83%E3%83%88%E3%83%BB%E3%82%B3%E3%83%B3%E3%82%BF%E3%82%AF%E3%83%88",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

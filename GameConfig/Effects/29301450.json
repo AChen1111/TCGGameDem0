@@ -1,0 +1,72 @@
+{
+  "programs": [
+    {
+      "Id": "29301450.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "SelfSummonMethod",
+          "Filter": "Link"
+        },
+        {
+          "Op": "ExtraMaterialUsed"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "FieldOrGraveyard"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Banish",
+          "Subject": "Target"
+        },
+        {
+          "Op": "DisallowDirectAttack",
+          "Subject": "Self",
+          "Duration": "Turn"
+        }
+      ]
+    },
+    {
+      "Id": "29301450.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "BanishUntilEnd",
+          "Subject": "Target",
+          "Filter": "Public;MonsterZone",
+          "Duration": "Turn"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "SelectTargetPairs",
+          "Subject": "OwnMonsters",
+          "ValueFrom": "Field:Public;Monster",
+          "Value": 1
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "OpposingChain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "cardId": "93039339",
+  "kind": "Monster",
+  "frame": "Xyz",
+  "level": 12,
+  "attribute": "Dark",
+  "race": "Fiend",
+  "attack": 2900,
+  "defense": 2900,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "93039339",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "厄災の星ティ・フォン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%8E%84%E7%81%BD%E3%81%AE%E6%98%9F%E3%83%86%E3%82%A3%E3%83%BB%E3%83%95%E3%82%A9%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

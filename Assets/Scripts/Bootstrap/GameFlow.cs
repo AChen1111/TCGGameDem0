@@ -138,29 +138,14 @@ public static class GameFlow
         {
             if (await PlayerSession.Instance.TryRestoreSessionAsync(cancellationToken))
             {
-                await GameConfigManager.Instance.InitializeAsync(cancellationToken: cancellationToken);
-                await AChen.Activities.ActivityConfiguration.WaitUntilReadyAsync(cancellationToken);
-                ALog.Log("Init 恢复玩家会话成功, 进入 GameScene.", ALogCategories.Net);
+                await GameConfigManager.Instance.InitializeAsync(cancellationToken);
                 return AddressKeys.Scene.GameScene;
             }
-
-            ALog.Log("Init 未找到登录凭证, 进入 LogIn.", ALogCategories.Net);
         }
-        catch (OperationCanceledException)
+        catch (BackendApiException exception) when (exception.StatusCode == 401)
         {
-            throw;
-        }
-        catch (BackendApiException exception)
-        {
-            ALog.LogWarning(
-                $"Init 恢复玩家会话失败, 进入 LogIn. Code={exception.Code}; Status={exception.StatusCode}",
-                ALogCategories.Net);
-        }
-        catch (Exception exception)
-        {
-            ALog.LogWarning(
-                $"Init 读取或恢复登录凭证异常, 进入 LogIn. Type={exception.GetType().Name}",
-                ALogCategories.Net);
+            // RefreshAsync 已清理失效的登录凭证，其他错误交给启动界面重试。
+            ALog.LogWarning($"登录凭证已失效，返回登录。Code={exception.Code}", ALogCategories.Net);
         }
 
         return AddressKeys.Scene.LogIn;

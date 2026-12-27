@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading;
 using AChen.Configuration;
@@ -11,7 +10,7 @@ namespace AChen.Networking
         readonly GameConfigStore m_store = new GameConfigStore();
         public GameConfigStore Store => m_store;
         public bool IsReady => m_store.HasSnapshot;
-        public UniTask InitializeAsync(CancellationToken cancellationToken = default)
+        public override UniTask InitializeAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             LocalGameConfiguration.RequireCurrent();
@@ -26,17 +25,7 @@ namespace AChen.Networking
                 m_store.Replace(snapshot, ContentSession.ReleaseId, ContentSession.ServerTime, ContentSession.ServerTimeReceivedAt, false);
             }
             else m_store.MarkChecked(ContentSession.ServerTime, ContentSession.ServerTimeReceivedAt);
-            IsDone = true;
             return UniTask.CompletedTask;
-        }
-        protected override void OnInit()
-        {
-            try { InitializeAsync().GetAwaiter().GetResult(); }
-            catch (Exception exception)
-            {
-                IsDone = true;
-                ALog.LogError("配置初始化失败: " + exception.Message, ALogCategories.Net);
-            }
         }
     }
 }

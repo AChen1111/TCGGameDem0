@@ -1,0 +1,22 @@
+{
+  "cardId": "62002838",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 8,
+  "attribute": "Dark",
+  "race": "Dragon",
+  "attack": 2600,
+  "defense": 2100,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "62002838",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "闇と消滅の竜",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%97%87%E3%81%A8%E6%B6%88%E6%BB%85%E3%81%AE%E7%AB%9C",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -21,11 +21,13 @@ namespace AChen.Duel.Core
             long lastGroup = facts.Where(f => f.Kind != DuelEventKind.DecisionOpened
                 && !(f.Kind == DuelEventKind.Moved && f.Cause == MoveCause.Rule)).Select(f => f.GroupId).LastOrDefault();
             foreach (var card in State.Cards.OrderBy(c => c.InstanceId))
-            foreach (var ability in m_abilities.Handlers.Where(a => a.CardId == card.DefinitionId && a is ITriggeredAbility))
+            foreach (var (ability, since) in AbilitiesFor(card))
             {
-                var triggerRule = (ITriggeredAbility)ability;
+                if (!(ability is ITriggeredAbility triggerRule)) continue;
                 foreach (var fact in facts)
                 {
+                    // 赋予前已发生的事件不能补发诱发效果。
+                    if (fact.Id < since) continue;
                     // 用事件时的快照确认来源及公开性，避免事后场面变化改变当时的诱发身份。
                     var atEvent = fact.PresentCards.FirstOrDefault(c => c.Ref.Equals(card.Ref));
                     if (atEvent == null) continue;
@@ -47,7 +49,8 @@ namespace AChen.Duel.Core
         bool StillCanTrigger(PendingTrigger trigger)
         {
             var source = State.Cards.FirstOrDefault(c => c.Ref.Equals(trigger.Source));
-            if (source == null || !m_abilities.TryGet(trigger.AbilityId, out var ability)) return false;
+            if (source == null || !(ActiveAbility(source, trigger.AbilityId) is IAbilityHandler ability)) return false;
+            if (BlockedByDeclaredName(source)) return false;
             var fact = State.LastCheckpointEvents.FirstOrDefault(f => f.Id == trigger.EventId);
             if (fact == null || !ability.CanActivate(new EffectContext(this, trigger.Player, source.InstanceId, trigger.Source, fact))) return false;
             return !(ability is IActivationUsageLimit usage && State.UsedAbilities.TryGetValue(UsageKey(trigger.Player, usage, trigger.Source), out int used) && used >= usage.Limit);
@@ -100,7 +103,9 @@ namespace AChen.Duel.Core
         string TriggerDescription(PendingTrigger trigger)
         {
             var definition = m_catalog.Get(Card(trigger.Source.InstanceId).DefinitionId);
-            return "「" + definition.Name + "」\n" + definition.Abilities.Single(a => a.Id == trigger.AbilityId).Text;
+            string program = OriginalProgram(trigger.AbilityId);
+            var textOwner = program == trigger.AbilityId ? definition : m_catalog.Get(ProgramOwner(program));
+            return "「" + definition.Name + "」\n" + textOwner.Abilities.Single(a => a.Id == program).Text;
         }
 
         void SetTriggerDecision(PendingTrigger trigger, string continuation, DecisionKind kind, IEnumerable<DecisionOption> options, int min = 1, int max = 1)
@@ -120,7 +125,7 @@ namespace AChen.Duel.Core
         {
             State.ActiveTrigger = trigger;
             State.TriggerTargetId = 0; State.TriggerCostIds.Clear(); State.TriggerModeId = "";
-            var ability = m_abilities.Get(trigger.AbilityId);
+            var ability = TriggerAbility(trigger);
             if (ability is IActivationModeSelection modes)
             {
                 SetTriggerDecision(trigger, "trigger.mode", DecisionKind.ChooseMode,
@@ -133,7 +138,7 @@ namespace AChen.Duel.Core
 
         void PrepareTriggerCosts(PendingTrigger trigger)
         {
-            var ability = m_abilities.Get(trigger.AbilityId);
+            var ability = TriggerAbility(trigger);
             var context = new EffectContext(this, trigger.Player, trigger.Source.InstanceId, trigger.Source);
             if (ability is IActivationCostSelection cost && cost.MinCosts > 0)
             {
@@ -147,7 +152,7 @@ namespace AChen.Duel.Core
 
         void PrepareTriggerTarget(PendingTrigger trigger)
         {
-            var ability = m_abilities.Get(trigger.AbilityId);
+            var ability = TriggerAbility(trigger);
             var context = new EffectContext(this, trigger.Player, trigger.Source.InstanceId, trigger.Source);
             if (ability is IActivationModeSelection modes)
             {
@@ -179,7 +184,7 @@ namespace AChen.Duel.Core
                 CardId = trigger.Source.InstanceId, AbilityId = trigger.AbilityId,
                 TargetId = State.TriggerTargetId, Cards = State.TriggerCostIds.ToArray() };
             if (State.TriggerModeId.Length != 0) command.Options = new[] { State.TriggerModeId };
-            var ability = m_abilities.Get(trigger.AbilityId);
+            var ability = TriggerAbility(trigger);
             var context = new EffectContext(this, trigger.Player, trigger.Source.InstanceId, trigger.Source);
             if (ability.ValidateActivation(context, command).Length == 0) Activate(command);
             else State.PendingTriggers.Remove(trigger);

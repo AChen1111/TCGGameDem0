@@ -5,13 +5,13 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-/// <summary>由头像原图生成列表用缩略图，并以「原 key + _S」登记到 SpriteCatalog，打包进单页 AvatarThumbs 图集。</summary>
+/// <summary>为列表的 GPU 合成生成独立缩略图，沿用 SpriteCatalog 的「原 key + _S」。</summary>
 public static class AvatarThumbnailBuilder
 {
-    public const string SourceFolder = "Assets/UI/Sprite/ProfileCustomization/Avatars";
-    public const string ThumbFolder = "Assets/UI/Sprite/ProfileCustomization/AvatarThumbs";
+    public const string SourceFolder = AddressableCatalogSetup.ProfileFolder + "/Avatars";
+    public const string ThumbFolder = AddressableCatalogSetup.ProfileFolder + "/AvatarThumbs";
     public const string KeySuffix = "_S";
-    // 240 + 4 像素 padding 时 4096 图集每行 16 张，单页容纳 256 张。
+    // 动态图集每格 256 像素，边缘各留 8 像素。
     const int ThumbSize = 240;
 
     [MenuItem("Tools/Atlas/生成头像缩略图并重建图集")]

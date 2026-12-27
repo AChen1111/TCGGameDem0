@@ -73,7 +73,11 @@ public sealed class ProfileEditWindow : AWindowController<ProfileEditWindowPrope
         Show(Properties.Tab);
     }
     protected override void OnResume() => Refresh();
-    protected override void OnClose() => ClearCosmetics();
+    protected override void OnClose()
+    {
+        ClearCosmetics();
+        m_Preview.ResetForPool();
+    }
     void Unsubscribe()
     {
         EventCenter.RemoveListener(GameEvent.PlayerOwnedAvatarsChanged, InventoryChanged);

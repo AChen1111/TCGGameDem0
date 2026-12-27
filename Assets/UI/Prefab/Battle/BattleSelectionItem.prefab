@@ -491,6 +491,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotUpdate::AChen.Duel.Presentation.BattleSelectionItem
   m_button: {fileID: 3266825925516579381}
   m_art: {fileID: 6876040613445661916}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
   m_back: {fileID: 2800000, guid: cad2e7c95c71a994f9c75597b88e13c8, type: 3}
   m_label: {fileID: 2191727484642113902}
   m_order: {fileID: 3054398499366394120}

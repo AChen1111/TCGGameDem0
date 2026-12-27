@@ -1,0 +1,62 @@
+{
+  "programs": [
+    {
+      "Id": "56741506.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfNonNormalSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters",
+          "Filter": "CurrentAttack<=2500"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "BanishCost",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Spell",
+          "Value": 1
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "EquipToSource",
+          "Subject": "Target",
+          "Filter": "Public;MonsterZone"
+        }
+      ]
+    },
+    {
+      "Id": "56741506.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfBattleDestroyed",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard",
+        "Banished"
+      ],
+      "OptionalWhen": true,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "ExcludeSourceId;Monster;Set=277",
+          "Prompt": "选择手卡或墓地的闪刀怪兽"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "MethodsOnlyFromExtra": true,
+    "AllowedMethods": [
+      "Link"
+    ]
+  }
+}

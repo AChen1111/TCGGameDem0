@@ -36,7 +36,7 @@ public class GiftRewardRowItem : MonoBehaviour, IInboxRow
         OwnedCardData card = FirstCard(m_Data.Cards);
         if (card != null)
         {
-            m_Reward.SetCard(card.CardId, card.Count);
+            m_Reward.SetCard(card.CardId, card.Rarity, card.Count, () => m_action(m_Data, InboxRowAction.Inspect));
         }
         else
         {

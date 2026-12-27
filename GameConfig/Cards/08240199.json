@@ -1,0 +1,23 @@
+{
+  "cardId": "08240199",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 1,
+  "attribute": "Light",
+  "race": "Spellcaster",
+  "attack": 0,
+  "defense": 1500,
+  "flags": [
+    "Effect",
+    "Tuner"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "08240199",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "青き眼の賢士",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%9D%92%E3%81%8D%E7%9C%BC%E3%81%AE%E8%B3%A2%E5%A3%AB",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -1,0 +1,44 @@
+{
+  "programs": [
+    {
+      "Id": "01639384.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "MonsterZone;NotFaceDownDefense"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Duration": "Turn",
+          "Filter": "OnField"
+        },
+        {
+          "Op": "Unaffected",
+          "Subject": "Target",
+          "Duration": "Turn",
+          "Filter": "OnField"
+        }
+      ]
+    }
+  ]
+}

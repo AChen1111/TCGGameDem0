@@ -1,0 +1,61 @@
+{
+  "programs": [
+    {
+      "Id": "25072579.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OpposingChain"
+        },
+        {
+          "Op": "ChainMonsterAttackAtLeast",
+          "Value": 2000
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "RewriteChainToDestroy",
+          "Subject": "OpponentMonsterZones",
+          "Filter": "Set=4373;Link",
+          "Prompt": "选择破坏的对方闪刀姬连接怪兽"
+        }
+      ]
+    },
+    {
+      "Id": "25072579.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfBattleDeclared",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "SelectTargetPairs",
+          "Subject": "OwnMonsters",
+          "Filter": "Set=4373",
+          "ValueFrom": "OpponentField:",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true
+  }
+}

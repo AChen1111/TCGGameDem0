@@ -1,0 +1,68 @@
+{
+  "programs": [
+    {
+      "Id": "50954680.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "DamageStep": true,
+      "Conditions": [
+        {
+          "Op": "ChainResponse",
+          "Filter": "Monster;Other"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "Destroy",
+          "Subject": "ChainSource"
+        },
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Value": 1,
+          "ValueFrom": "DestroyedOriginalAttack",
+          "Condition": "Destroyed",
+          "Duration": "ResetOnNegate"
+        }
+      ]
+    },
+    {
+      "Id": "50954680.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfBattleCalculation",
+      "Conditions": [
+        {
+          "Op": "OpponentLevelAtCalculation",
+          "Value": 5
+        }
+      ],
+      "DamageStep": true,
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Value": 1,
+          "ValueFrom": "BattleOpponentAttack",
+          "Duration": "Calculation"
+        }
+      ]
+    }
+  ]
+}

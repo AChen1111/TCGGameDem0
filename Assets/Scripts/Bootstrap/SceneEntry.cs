@@ -19,11 +19,20 @@ public sealed class SceneEntry : MonoBehaviour
     [SerializeField] BattleSceneController m_battle;
 
     UIFrame m_uiFrame;
+    readonly ResourceLease m_settings = new(nameof(SceneEntry));
+
+    void OnDestroy() => m_settings.Dispose();
+
+    internal static string SettingsAddress(Kind kind) => kind == Kind.Battle
+        ? AddressKeys.UISettings.BattleUISetting
+        : kind == Kind.Lobby ? AddressKeys.UISettings.UISetting : AddressKeys.UISettings.LogInSetting;
 
     async UniTaskVoid Start()
     {
-        string settingsAddress = m_kind == Kind.Battle ? AddressKeys.UISettings.BattleUISetting : m_kind == Kind.Lobby ? AddressKeys.UISettings.UISetting : AddressKeys.UISettings.LogInSetting;
-        UISettings settings = await AddressableLoader.Instance.LoadUISettings(settingsAddress);
+        string settingsAddress = SettingsAddress(m_kind);
+        m_settings.Track(this);
+        UISettings settings = await AddressableLoader.Instance.LoadUISettings(settingsAddress, m_settings)
+            .AttachExternalCancellation(destroyCancellationToken);
         if (settings == null)
         {
             SceneTransitionOverlay.Hide();

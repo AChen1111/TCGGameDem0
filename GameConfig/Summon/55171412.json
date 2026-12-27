@@ -1,0 +1,21 @@
+{
+  "cardId": "55171412",
+  "namedFusionMaterials": [
+    "89943723",
+    "17955766"
+  ],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "anyOfEach": [
+        {
+          "currentNameId": "89943723"
+        },
+        {
+          "currentNameId": "17955766"
+        }
+      ]
+    }
+  ]
+}

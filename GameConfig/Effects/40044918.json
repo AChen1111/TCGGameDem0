@@ -1,0 +1,42 @@
+{
+  "programs": [
+    {
+      "Id": "40044918.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfSummonedExceptFlip",
+      "OptionalWhen": true,
+      "Actions": [
+        {
+          "Op": "Mode",
+          "Program": "search",
+          "Prompt": "检索英雄"
+        },
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=8"
+        },
+        {
+          "Op": "Mode",
+          "Subject": "OwnMonsters",
+          "Filter": "ExcludeSource;Set=8",
+          "Program": "destroy",
+          "Prompt": "破坏魔法陷阱"
+        },
+        {
+          "Op": "DestroyUpTo",
+          "Subject": "Field",
+          "Value": 1,
+          "Filter": "SpellTrapZone",
+          "ValueFrom": "Count:OwnMonsters:ExcludeSource;Set=8",
+          "Prompt": "选择破坏的魔法陷阱"
+        }
+      ]
+    }
+  ]
+}

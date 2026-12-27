@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -7,70 +8,87 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
+public partial class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
 {
     [SerializeField] AssetReferenceT<SpriteAddressableCatalog> m_spriteCatalogRef;
     [SerializeField] AssetReferenceT<PrefabAddressableCatalog> m_prefabCatalogRef;
     [SerializeField] AssetReferenceT<SceneAddressableCatalog> m_sceneCatalogRef;
     [SerializeField] AssetReferenceT<UISettingsAddressableCatalog> m_uiSettingsCatalogRef;
     [SerializeField] AssetReferenceT<AtlasAddressableCatalog> m_atlasCatalogRef;
-    SpriteAtlasBinding m_atlases;
+    readonly AddressableResourceCache m_resources = new();
+    readonly ResourceLease m_catalogs = new(nameof(AddressableLoader), resident: true);
+    readonly SpriteAtlasBinding m_atlases = new();
+    AvatarAtlas m_avatarAtlas;
 
     SpriteAddressableCatalog m_spriteCatalog;
     PrefabAddressableCatalog m_prefabCatalog;
     SceneAddressableCatalog m_sceneCatalog;
     UISettingsAddressableCatalog m_uiSettingsCatalog;
 
-    AsyncOperationHandle<SpriteAddressableCatalog> m_spriteCatalogHandle;
-    AsyncOperationHandle<PrefabAddressableCatalog> m_prefabCatalogHandle;
-    AsyncOperationHandle<SceneAddressableCatalog> m_sceneCatalogHandle;
-    AsyncOperationHandle<UISettingsAddressableCatalog> m_uiSettingsCatalogHandle;
+    readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> m_sceneHandles = new();
 
-    readonly Dictionary<string, AsyncOperationHandle<Sprite>> m_spriteHandles = new Dictionary<string, AsyncOperationHandle<Sprite>>();
-    readonly Dictionary<string, AsyncOperationHandle<GameObject>> m_prefabHandles = new Dictionary<string, AsyncOperationHandle<GameObject>>();
-    readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> m_sceneHandles = new Dictionary<string, AsyncOperationHandle<SceneInstance>>();
-    readonly Dictionary<string, AsyncOperationHandle<UISettings>> m_uiSettingsHandles = new Dictionary<string, AsyncOperationHandle<UISettings>>();
-
-    protected override void OnInit()
+    public override async UniTask InitializeAsync(CancellationToken cancellationToken = default)
     {
-        m_atlases = new SpriteAtlasBinding(m_atlasCatalogRef);
-        LoadCatalogsAsync().Forget();
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            var catalogs = await UniTask.WhenAll(
+                LoadCatalog(m_spriteCatalogRef), LoadCatalog(m_prefabCatalogRef),
+                LoadCatalog(m_sceneCatalogRef), LoadCatalog(m_uiSettingsCatalogRef),
+                LoadCatalog(m_atlasCatalogRef)).AttachExternalCancellation(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            m_spriteCatalog = catalogs.Item1;
+            m_prefabCatalog = catalogs.Item2;
+            m_sceneCatalog = catalogs.Item3;
+            m_uiSettingsCatalog = catalogs.Item4;
+            m_spriteCatalog.BuildMap();
+            m_prefabCatalog.BuildMap();
+            m_sceneCatalog.BuildMap();
+            m_uiSettingsCatalog.BuildMap();
+            catalogs.Item5.BuildMap();
+            m_atlases.Bind(catalogs.Item5, m_resources);
+        }
+        catch
+        {
+            OnRelease();
+            throw;
+        }
     }
 
-    async UniTaskVoid LoadCatalogsAsync()
+    UniTask<T> LoadCatalog<T>(AssetReferenceT<T> reference) where T : UnityEngine.Object =>
+        m_resources.Load<T>(typeof(T).Name, reference, m_catalogs, 0);
+
+    internal AvatarAtlas Portraits(Shader shader) => m_avatarAtlas ??= new AvatarAtlas(shader, LoadSprite);
+
+    void Update()
     {
-        m_spriteCatalogHandle = Addressables.LoadAssetAsync<SpriteAddressableCatalog>(m_spriteCatalogRef);
-        m_prefabCatalogHandle = Addressables.LoadAssetAsync<PrefabAddressableCatalog>(m_prefabCatalogRef);
-        m_sceneCatalogHandle = Addressables.LoadAssetAsync<SceneAddressableCatalog>(m_sceneCatalogRef);
-        m_uiSettingsCatalogHandle = Addressables.LoadAssetAsync<UISettingsAddressableCatalog>(m_uiSettingsCatalogRef);
-        m_spriteCatalog = await m_spriteCatalogHandle.Task;
-        m_prefabCatalog = await m_prefabCatalogHandle.Task;
-        m_sceneCatalog = await m_sceneCatalogHandle.Task;
-        m_uiSettingsCatalog = await m_uiSettingsCatalogHandle.Task;
-        await m_atlases.ReadyAsync();
-        m_spriteCatalog.BuildMap();
-        m_prefabCatalog.BuildMap();
-        m_sceneCatalog.BuildMap();
-        m_uiSettingsCatalog.BuildMap();
-        IsDone = true;
+        var now = Time.unscaledTimeAsDouble;
+        if (m_avatarAtlas != null)
+        {
+            m_avatarAtlas.Tick(now);
+            if (m_avatarAtlas.PageCount == 0)
+            {
+                m_avatarAtlas.Dispose();
+                m_avatarAtlas = null;
+            }
+        }
+        m_resources.Sweep(now);
     }
 
-    public UniTask<Sprite> LoadSprite(string assetName)
-    {
-        return LoadAsset(m_spriteCatalog, m_spriteHandles, assetName);
-    }
+    public UniTask<Sprite> LoadSprite(string assetName, ResourceLease lease, int idleSeconds = 60) =>
+        m_resources.Load<Sprite>(assetName, m_spriteCatalog.Get(assetName), lease, idleSeconds);
 
-    public UniTask<UnityEngine.U2D.SpriteAtlas> LoadAtlas(string tag) => m_atlases.LoadAsync(tag);
+    public UniTask<CardArtwork> LoadCardArtwork(string tag, string pool, string id, ResourceLease lease) =>
+        m_atlases.LoadCardAsync(tag, pool, id, lease);
 
-    public UniTask<GameObject> LoadPrefab(string assetName)
-    {
-        return LoadAsset(m_prefabCatalog, m_prefabHandles, assetName);
-    }
+    internal UniTask<CardArtwork> LoadCardOriginal(string address, ResourceLease lease) =>
+        m_atlases.LoadOriginalAsync(address, lease);
 
-    public UniTask<UISettings> LoadUISettings(string assetName)
-    {
-        return LoadAsset(m_uiSettingsCatalog, m_uiSettingsHandles, assetName);
-    }
+    public UniTask<GameObject> LoadPrefab(string assetName, ResourceLease lease) =>
+        m_resources.Load<GameObject>(assetName, m_prefabCatalog.Get(assetName), lease, 60);
+
+    public UniTask<UISettings> LoadUISettings(string assetName, ResourceLease lease) =>
+        m_resources.Load<UISettings>(assetName, m_uiSettingsCatalog.Get(assetName), lease, 0);
 
     public async UniTask<SceneInstance> LoadScene(
         string assetName,
@@ -159,24 +177,6 @@ public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
         }
     }
 
-    public void ReleaseSprite(string assetName)
-    {
-        Addressables.Release(m_spriteHandles[assetName]);
-        m_spriteHandles.Remove(assetName);
-    }
-
-    public void ReleasePrefab(string assetName)
-    {
-        Addressables.Release(m_prefabHandles[assetName]);
-        m_prefabHandles.Remove(assetName);
-    }
-
-    public void ReleaseUISettings(string assetName)
-    {
-        Addressables.Release(m_uiSettingsHandles[assetName]);
-        m_uiSettingsHandles.Remove(assetName);
-    }
-
     public async UniTask UnloadScene(string assetName)
     {
         if (!m_sceneHandles.TryGetValue(assetName, out var handle) || !handle.IsValid())
@@ -190,56 +190,11 @@ public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
 
     protected override void OnRelease()
     {
+        m_avatarAtlas?.Dispose();
+        m_avatarAtlas = null;
         m_atlases.Dispose();
-        ReleaseAll(m_spriteHandles);
-        ReleaseAll(m_prefabHandles);
-        ReleaseAll(m_uiSettingsHandles);
-        if (m_spriteCatalogHandle.IsValid())
-        {
-            Addressables.Release(m_spriteCatalogHandle);
-        }
-        if (m_prefabCatalogHandle.IsValid())
-        {
-            Addressables.Release(m_prefabCatalogHandle);
-        }
-        if (m_sceneCatalogHandle.IsValid())
-        {
-            Addressables.Release(m_sceneCatalogHandle);
-        }
-        if (m_uiSettingsCatalogHandle.IsValid())
-        {
-            Addressables.Release(m_uiSettingsCatalogHandle);
-        }
-    }
-
-    static async UniTask<TAsset> LoadAsset<TAsset, TRef>(
-        AddressableCatalog<TRef> catalog,
-        Dictionary<string, AsyncOperationHandle<TAsset>> cache,
-        string assetName)
-        where TAsset : UnityEngine.Object
-        where TRef : AssetReference
-    {
-        if (cache.TryGetValue(assetName, out var existing) && existing.IsValid())
-        {
-            // 多个事件订阅者可能同时请求同一资源,等待共享句柄完成.
-            return await existing.Task;
-        }
-
-        var handle = Addressables.LoadAssetAsync<TAsset>(catalog.Get(assetName));
-        cache[assetName] = handle;
-        try
-        {
-            return await handle.Task;
-        }
-        catch
-        {
-            if (cache.TryGetValue(assetName, out var cached) && cached.Equals(handle))
-            {
-                cache.Remove(assetName);
-                if (handle.IsValid()) Addressables.Release(handle);
-            }
-            throw;
-        }
+        m_catalogs.Dispose();
+        m_resources.Dispose();
     }
 
     static async UniTask<SceneInstance> AwaitScene(
@@ -253,6 +208,7 @@ public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
         }
 
         SceneInstance scene = await handle.Task;
+        if (handle.Status != AsyncOperationStatus.Succeeded) throw handle.OperationException;
         progress?.Report(1f);
         return scene;
     }
@@ -262,8 +218,10 @@ public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
         var staleNames = new List<string>();
         foreach (var pair in m_sceneHandles)
         {
-            if (pair.Key == loadedAssetName || !pair.Value.IsValid())
+            if (pair.Key == loadedAssetName) continue;
+            if (!pair.Value.IsValid())
             {
+                staleNames.Add(pair.Key);
                 continue;
             }
 
@@ -280,14 +238,5 @@ public class AddressableLoader : PersistentMonoSingleton<AddressableLoader>
         {
             m_sceneHandles.Remove(staleNames[i]);
         }
-    }
-
-    static void ReleaseAll<T>(Dictionary<string, AsyncOperationHandle<T>> handles)
-    {
-        foreach (var handle in handles.Values)
-        {
-            Addressables.Release(handle);
-        }
-        handles.Clear();
     }
 }

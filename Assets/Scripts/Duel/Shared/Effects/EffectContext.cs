@@ -53,6 +53,9 @@ namespace AChen.Duel.Core
             Engine.TryMove(card, zone, card.Owner, position: position, cause: cause, effectSource: SourceRef, effectPlayer: Player);
         public void MoveAsCost(DuelCardState card, DuelZone zone, CardPosition position = CardPosition.FaceUp) =>
             Move(card, zone, position, MoveCause.Cost);
+        public void AttachMaterial(DuelCardState card) =>
+            Engine.TryMove(card, DuelZone.Material, card.Owner, cause: MoveCause.Effect,
+                effectSource: SourceRef, effectPlayer: Player, materialHost: Source);
         public bool CanSpecialSummon(DuelCardState card, int player, bool ignore = false, SummonMethod method = SummonMethod.Effect) =>
             Engine.CanSpecialSummonByEffect(card, player, ignore, method, Player);
         public bool SpecialSummon(DuelCardState card, int player, int slot, CardPosition position,
@@ -60,6 +63,15 @@ namespace AChen.Duel.Core
             Engine.SpecialSummonByEffect(card, player, slot, position, SourceRef, ignore, method, Player);
         public void AddEffect(DuelEffectRecord record)
         { record.Source = SourceRef; record.SourceDefinitionId = Source.DefinitionId; record.ActivationPlayer = Player; Engine.AddEffect(record); }
+        /// <summary>只给目标当前世代赋予已编排的能力。句柄可单独撤回同一程序的某次赋予。</summary>
+        public long GrantEffect(DuelCardState target, string programId, int expiresTurn = 0, bool requiresSource = false) =>
+            Engine.GrantProgram(this, target, programId, expiresTurn, requiresSource);
+
+        /// <summary>将供体已拥有的程序绑定到自身，供体移区不影响已完成的复制。</summary>
+        public long CopyEffect(DuelCardState donor, string programId, int expiresTurn = 0, bool requiresSource = false) =>
+            Source.Ref.Equals(SourceRef) && Engine.OwnsProgram(donor, programId)
+                ? GrantEffect(Source, programId, expiresTurn, requiresSource) : 0;
+        public bool RemoveEffect(long grantId) => Engine.RevokeProgram(SourceRef, grantId);
         public bool IsAffected(DuelCardState card) => Engine.IsAffectedBy(card, SourceRef);
         public bool CanTarget(DuelCardState card) => Engine.CanTargetBy(card, SourceRef);
         public bool Destroy(DuelCardState card) => Engine.DestroyByEffect(card, SourceRef, Player);

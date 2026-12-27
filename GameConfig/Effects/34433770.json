@@ -1,0 +1,60 @@
+{
+  "programs": [
+    {
+      "Id": "34433770.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "SelectTargetPairs",
+          "Subject": "OwnGraveyard",
+          "Filter": "Monster;Set=4373",
+          "ValueFrom": "OwnGraveyard:Spell;Set=277",
+          "Value": 60
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "RecycleAndBounce",
+          "Subject": "Target",
+          "Value": 3,
+          "Prompt": "选择返回手卡的场上卡（可不选）"
+        }
+      ]
+    },
+    {
+      "Id": "34433770.2",
+      "Kind": "Triggered",
+      "Trigger": "OwnSpecialSummon",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Conditions": [
+        {
+          "Op": "TriggeredSet",
+          "Value": 277
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "LinkByEffect",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Link;Set=4373",
+          "Prompt": "选择连接召唤的闪刀姬"
+        }
+      ]
+    }
+  ]
+}

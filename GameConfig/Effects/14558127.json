@@ -1,0 +1,32 @@
+{
+  "programs": [
+    {
+      "Id": "14558127.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Limit": 1,
+      "DamageStep": false,
+      "Conditions": [
+        {
+          "Op": "ChainAny",
+          "Filter": "AddFromDeckToHand;SpecialSummonFromDeck;SendDeckToGraveyard"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "NegateEffect",
+          "Subject": "ChainTop"
+        }
+      ]
+    }
+  ]
+}

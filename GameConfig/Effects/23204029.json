@@ -1,0 +1,51 @@
+{
+  "programs": [
+    {
+      "Id": "23204029.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "SetAttribute",
+          "Subject": "Source",
+          "Value": 48
+        }
+      ]
+    },
+    {
+      "Id": "23204029.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "Public"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Duration": "Turn",
+          "Filter": "OnField;Public"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

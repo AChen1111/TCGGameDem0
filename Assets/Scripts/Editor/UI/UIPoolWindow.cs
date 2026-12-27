@@ -84,30 +84,36 @@ public sealed partial class UIPoolWindow : EditorWindow
             if (!m_frozen) Sample();
         };
         CreateSettingsUI();
+        CreateResourceUI();
         EditorApplication.playModeStateChanged += ModeChanged;
-        ShowConfig(m_configuring || !EditorApplication.isPlaying);
+        ShowConfig(!m_showResources && (m_configuring || !EditorApplication.isPlaying), m_showResources);
         Sample();
         root.Q("poolRoot").schedule.Execute(Sample).Every(250);
     }
 
     void ModeChanged(PlayModeStateChange state)
     {
-        if (state == PlayModeStateChange.EnteredPlayMode) ShowConfig(false);
+        if (state == PlayModeStateChange.EnteredPlayMode) ShowConfig(false, m_showResources);
         if (state == PlayModeStateChange.EnteredEditMode)
         {
             m_frozen = false;
             rootVisualElement.Q<Button>("freeze").text = "暂停采样";
-            ShowConfig(true);
+            ShowConfig(!m_showResources, m_showResources);
         }
     }
 
-    void ShowConfig(bool configuring)
+    void ShowConfig(bool configuring, bool resources = false)
     {
+        m_showResources = resources;
+        rootVisualElement.Q("resources").EnableInClassList("hide", !resources);
+        rootVisualElement.Q("resourcesTab").EnableInClassList("chosen", resources);
+        if (resources) SampleResources();
+        else ClearResourceTable();
         m_configuring = configuring;
         rootVisualElement.Q("rules").EnableInClassList("hide", !configuring);
-        rootVisualElement.Q("monitor").EnableInClassList("hide", configuring);
+        rootVisualElement.Q("monitor").EnableInClassList("hide", configuring || resources);
         rootVisualElement.Q("rulesTab").EnableInClassList("chosen", configuring);
-        rootVisualElement.Q("monitorTab").EnableInClassList("chosen", !configuring);
+        rootVisualElement.Q("monitorTab").EnableInClassList("chosen", !configuring && !resources);
     }
 
     static string Title(string key) => Names.TryGetValue(key, out var title) ? title : key;
@@ -129,6 +135,11 @@ public sealed partial class UIPoolWindow : EditorWindow
 
     void Sample()
     {
+        if (m_showResources)
+        {
+            if (EditorApplication.timeSinceStartup >= m_nextResourceSample) SampleResources();
+            return;
+        }
         if (m_frozen) return;
         if (EditorApplication.isPlaying && !m_frame)
         {

@@ -1,0 +1,67 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="DuelDebugWindow.uss" />
+    <ui:VisualElement name="duelDebugger" class="duel-debug">
+        <ui:VisualElement class="row gap-bottom">
+            <ui:Label text="决斗调试" class="title" />
+            <ui:Button name="editTab" text="场面编辑" />
+            <ui:Button name="abilityTab" text="卡效监视" />
+            <ui:Button name="chainTab" text="连锁记录" />
+            <ui:Button name="replayTab" text="对局回放" />
+            <ui:VisualElement class="spacer" />
+            <ui:Label name="live" class="good" />
+        </ui:VisualElement>
+        <ui:VisualElement name="editPage" class="expand">
+            <ui:VisualElement class="row gap-bottom">
+                <ui:Button name="empty" text="新建" />
+                <ui:Button name="example" text="超量召唤示例" />
+                <ui:Button name="load" text="载入文件" />
+                <ui:Button name="save" text="保存场面" />
+                <ui:VisualElement class="spacer" />
+                <ui:Button name="capture" text="取当前场面" />
+                <ui:Button name="run" text="启动离线对局" class="primary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="globals" class="panel row gap-bottom" />
+            <ui:VisualElement class="body">
+                <ui:VisualElement class="panel picker gap-right">
+                    <ui:Label text="项目卡池" class="heading" />
+                    <ui:TextField name="search" label="搜索" class="gap-bottom" />
+                    <ui:VisualElement name="addFilters" />
+                    <ui:Label text="点击卡名添加，支持中日英或卡号" class="muted text" />
+                    <ui:ScrollView name="library" class="expand" />
+                </ui:VisualElement>
+                <ui:VisualElement class="panel expand gap-right">
+                    <ui:Label name="draftTitle" class="heading" />
+                    <ui:VisualElement name="summons" class="row gap-bottom" />
+                    <ui:Label text="主卡组按列表顺序抽取，最上方为牌顶" class="muted text" />
+                    <ui:ScrollView name="draft" class="expand" />
+                </ui:VisualElement>
+                <ui:VisualElement class="panel inspect">
+                    <ui:Label text="放置与状态" class="heading" />
+                    <ui:ScrollView name="properties" class="expand" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="abilityPage" class="body">
+            <ui:VisualElement class="panel inspect gap-right">
+                <ui:Label name="cardsTitle" class="heading" />
+                <ui:TextField name="filter" label="筛选" class="gap-bottom" />
+                <ui:ScrollView name="cards" class="expand" />
+            </ui:VisualElement>
+            <ui:ScrollView name="diagnosis" class="panel expand" />
+        </ui:VisualElement>
+        <ui:VisualElement name="chainPage" class="expand">
+            <ui:VisualElement class="row gap-bottom">
+                <ui:Label text="最近 500 条规则事件，最新在上" class="muted" />
+                <ui:VisualElement class="spacer" />
+                <ui:Toggle name="linksOnly" label="只看连锁" />
+                <ui:Button name="copy" text="复制记录" />
+            </ui:VisualElement>
+            <ui:VisualElement class="body">
+                <ui:ScrollView name="chain" class="panel inspect gap-right" />
+                <ui:ScrollView name="events" class="panel expand" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="replayPage" class="expand" />
+        <ui:Label name="status" class="muted footer" />
+    </ui:VisualElement>
+</ui:UXML>

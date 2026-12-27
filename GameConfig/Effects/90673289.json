@@ -1,0 +1,49 @@
+{
+  "programs": [
+    {
+      "Id": "90673289.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "OpponentMonsters",
+          "Value": -100,
+          "ValueFrom": "OwnGraveSpellCount"
+        },
+        {
+          "Op": "AddDefense",
+          "Subject": "OpponentMonsters",
+          "Value": -100,
+          "ValueFrom": "OwnGraveSpellCount"
+        }
+      ]
+    },
+    {
+      "Id": "90673289.2",
+      "Kind": "Triggered",
+      "Trigger": "OwnEndAfterSummon",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Spell;Set=277;NotInOwnGraveNames"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true
+  }
+}

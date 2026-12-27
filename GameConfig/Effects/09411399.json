@@ -1,0 +1,25 @@
+{
+  "programs": [
+    {
+      "Id": "09411399.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Id=09411399",
+          "Prompt": "选择特殊召唤的魔性人"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AChen.Decks;
 using AChen.Networking;
@@ -14,10 +13,10 @@ namespace AChen.Player
         DeckApi DecksApi => m_deckApi ??= new DeckApi(new BackendHttpClient(m_config));
 
         public UniTask<IReadOnlyList<DeckData>> GetDecksAsync(CancellationToken token = default) =>
-            SendAuthenticatedCallAsync((access, ct) => DecksApi.ListAsync(access, ct), token);
+            SendAuthenticatedCallAsync((access, ct) => DecksApi.ListAsync(access, ct, Inventory.PreferredArt), token);
 
         public UniTask<DeckData> GetDeckAsync(Guid id, CancellationToken token = default) =>
-            SendAuthenticatedCallAsync((access, ct) => DecksApi.GetAsync(access, id, ct), token);
+            SendAuthenticatedCallAsync((access, ct) => DecksApi.GetAsync(access, id, ct, Inventory.PreferredArt), token);
 
         public UniTask<DeckData> CreateDeckAsync(string name, CancellationToken token = default) =>
             ExecuteLockedAsync("CreateDeck", name, (_, ct) => SendAuthenticatedCallAsync((access, retryToken) =>
@@ -49,13 +48,10 @@ namespace AChen.Player
         /// <summary>按最新配置及当前收藏校验；不需要联网，也不会修改卡组或收藏。</summary>
         public DeckValidationResult ValidateDeck(DeckData deck, DeckValidationMode mode = DeckValidationMode.Playable) =>
             DeckValidator.Validate(deck, LocalGameConfiguration.IsReady ? LocalGameConfiguration.DeckRules : null,
-                DeckInventory(), mode);
+                Inventory, mode);
 
         // 在实际发送时按当前规则与收藏检查冻结的内容，卡组版本仍沿用草稿的来源版本。
         DeckData PrepareDeckSave(DeckData deck) => DeckValidator.PrepareSave(deck,
-            LocalGameConfiguration.IsReady ? LocalGameConfiguration.DeckRules : null, DeckInventory());
-
-        DeckCardEntry[] DeckInventory() => CurrentPlayer?.OwnedCards
-            .Select(x => new DeckCardEntry(x.CardId, x.Rarity, x.Count)).ToArray();
+            LocalGameConfiguration.IsReady ? LocalGameConfiguration.DeckRules : null, Inventory);
     }
 }

@@ -1,0 +1,20 @@
+{
+  "cardId": "08949584",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "08949584",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ヒーローアライブ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%92%E3%83%BC%E3%83%AD%E3%83%BC%E3%82%A2%E3%83%A9%E3%82%A4%E3%83%96",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

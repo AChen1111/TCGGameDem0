@@ -1,0 +1,54 @@
+{
+  "procedures": [
+    {
+      "Id": "55063751.1",
+      "Op": "TributeOpponent",
+      "SetCode": 211
+    },
+    {
+      "Id": "55063751.2",
+      "Op": "OpponentHasSet",
+      "SetCode": 211
+    }
+  ],
+  "policy": {
+    "UniqueMonsterSet": 211,
+    "UniqueMonsterSetId": "55063751.3"
+  },
+  "programs": [
+    {
+      "Id": "55063751.4",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "ChainResponse",
+          "Filter": "Opponent;OtherName"
+        }
+      ],
+      "DamageStep": true,
+      "Costs": [
+        {
+          "Op": "RemoveCounters",
+          "Subject": "Field",
+          "Value": 2,
+          "Filter": "kaiju"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "Banish",
+          "Subject": "ChainSource"
+        }
+      ]
+    }
+  ]
+}

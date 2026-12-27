@@ -21,9 +21,10 @@ public class CardPickWindow : AWindowController<CardPickWindowProperty>
     [SerializeField] TextMeshProUGUI m_TxtNum;
     [SerializeField] Button m_BtnNext;
     // --tag_end: 自动生成--
-    [SerializeField] GameObject _stagePrefab;
+    [SerializeField] CardPickStage m_Stage;
     [SerializeField] float _fadeDuration = 0.5f;
 
+    readonly ResourceLease m_art = new(nameof(CardPickWindow));
     GameObject _stage;
     CardPickController _controller;
     RenderTexture _rt;
@@ -57,6 +58,7 @@ public class CardPickWindow : AWindowController<CardPickWindowProperty>
             m_BtnNext.gameObject.SetActive(true);
         }
 
+        foreach (var card in Properties.Cards) card.cardTexture.Retain(m_art);
         _controller.Play(Properties.Cards, UI_Close);
         ALog.Log($"抽卡窗口展示. Count={Properties.Cards.Count}", ALogCategories.UI);
     }
@@ -103,23 +105,12 @@ public class CardPickWindow : AWindowController<CardPickWindowProperty>
     bool TrySpawnStage()
     {
         ReleaseStage();
-        if (_stagePrefab == null)
-        {
-            ALog.LogError("抽卡窗口打开失败. 原因=未指定舞台预制体", ALogCategories.UI);
-            return false;
-        }
-
-        _stage = Instantiate(_stagePrefab);
+        var stage = Instantiate(m_Stage);
+        _stage = stage.gameObject;
         _stage.name = "CardPickStage";
         _stage.transform.position = new Vector3(0f, -500f, 0f);
-        _controller = _stage.GetComponentInChildren<CardPickController>(true);
-        Camera pickCamera = _controller != null ? _controller.PickCamera : null;
-        if (_controller == null || pickCamera == null || m_RawCardPick == null)
-        {
-            ALog.LogError("抽卡窗口打开失败. 原因=舞台或RawImage缺失", ALogCategories.UI);
-            ReleaseStage();
-            return false;
-        }
+        _controller = stage.Controller;
+        Camera pickCamera = _controller.PickCamera;
 
         BindRenderTexture(pickCamera);
         Camera uiCamera = m_UIFrame != null ? m_UIFrame.UICamera : null;
@@ -147,8 +138,7 @@ public class CardPickWindow : AWindowController<CardPickWindowProperty>
         for (int i = 0; i < cards.Count; i++)
         {
             CardPickViewData card = cards[i];
-            entries[i] = new CardDetailEntry(card.cardId, string.Empty, card.cardTexture,
-                (int)card.cardShaderType, card.artId);
+            entries[i] = new CardDetailEntry(card.cardId, card.artId, (int)card.cardShaderType);
         }
 
         RequestOpenWindow(
@@ -228,6 +218,7 @@ public class CardPickWindow : AWindowController<CardPickWindowProperty>
 
     void ReleaseStage()
     {
+        m_art.Dispose();
         if (_controller != null)
         {
             _controller.NextVisibleChanged -= OnNextVisible;

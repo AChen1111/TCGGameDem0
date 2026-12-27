@@ -9,6 +9,7 @@ using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.Initialization;
+using UnityEngine.ResourceManagement.ResourceProviders;
 
 public class AddressableCatalogTests
 {
@@ -147,6 +148,72 @@ public class AddressableCatalogTests
             AddressableCatalogSetup.UiGroupForPath(AddressableCatalogSetup.SpriteFolder + "/Event/LoginBonus"));
         Assert.AreEqual(AddressableCatalogSetup.RemoteAvatarAtlasGroup,
             AddressableCatalogSetup.UiGroupForPath(AddressableCatalogSetup.SpriteFolder + "/ProfileCustomization"));
+        Assert.AreEqual(AddressableCatalogSetup.RemoteAvatarAtlasGroup,
+            AddressableCatalogSetup.UiGroupForPath(AddressableCatalogSetup.ProfileCommonFolder + "/GUI_CommonWindowS.png"));
+    }
+
+    [TestCase("Avatars/ProfileIcon1010010_L.png", "portrait_101000")]
+    [TestCase("Avatars/ProfileIcon1010011_L.png", "portrait_101001")]
+    [TestCase("AvatarThumbs/ProfileIcon1010010_S.png", "thumb_101000")]
+    [TestCase("Frames/ProfileFrame1030005_L.png", "border_206000")]
+    [TestCase("Masks/af_1030005_Mask.png", "border_206000")]
+    [TestCase("Masks/af_1030006_Mask.png", "border_206001")]
+    public void PortraitLabels_UseStableIdRangesAndKeepFrameWithMask(string relativePath, string expected)
+    {
+        Assert.AreEqual(expected, AddressableCatalogSetup.AvatarBundleLabel(AddressableCatalogSetup.ProfileFolder + "/" + relativePath));
+    }
+
+    [Test]
+    public void PortraitSources_AreIndependentEntriesOutsideAllStaticAtlases()
+    {
+        var settings = AddressableAssetSettingsDefaultObject.GetSettings(false);
+        var group = settings.FindGroup(AddressableCatalogSetup.RemoteAvatarSpritesGroup);
+        var schema = group.GetSchema<BundledAssetGroupSchema>();
+        Assert.AreEqual(BundledAssetGroupSchema.BundlePackingMode.PackTogetherByLabel, schema.BundleMode);
+        Assert.AreEqual(AssetLoadMode.RequestedAssetAndDependencies, schema.AssetLoadMode);
+        var atlases = AssetDatabase.LoadAssetAtPath<AtlasAddressableCatalog>(UiAtlasPrebuild.CatalogPath);
+        Assert.IsFalse(atlases.Entries.Exists(e => e.assetName == "AvatarThumbs"));
+
+        var packed = new HashSet<string>();
+        foreach (var file in Directory.GetFiles(UiAtlasPrebuild.Folder, "*.spriteatlasv2"))
+            packed.UnionWith(AssetDatabase.GetDependencies(file.Replace('\\', '/')));
+
+        var catalog = AssetDatabase.LoadAssetAtPath<SpriteAddressableCatalog>(AddressableCatalogSetup.SpritePath);
+        var indexed = new HashSet<string>();
+        catalog.BuildMap();
+        foreach (var entry in catalog.Entries)
+        {
+            indexed.Add(entry.reference.AssetGUID);
+            if (!entry.assetName.StartsWith("a_", StringComparison.Ordinal)
+                || entry.assetName.EndsWith(AvatarThumbnailBuilder.KeySuffix, StringComparison.Ordinal)) continue;
+            var thumbnail = catalog.Get(entry.assetName + AvatarThumbnailBuilder.KeySuffix);
+            StringAssert.StartsWith(AvatarThumbnailBuilder.ThumbFolder + "/", AssetDatabase.GUIDToAssetPath(thumbnail.AssetGUID));
+            Assert.AreEqual(entry.reference.SubObjectName.Replace("_L", "_S"), thumbnail.SubObjectName);
+        }
+        var labels = new HashSet<string>(settings.GetLabels());
+        var counts = new Dictionary<string, int>();
+        foreach (var folder in new[] { "Avatars", "AvatarThumbs", "Frames", "Masks" })
+        {
+            var root = AddressableCatalogSetup.ProfileFolder + "/" + folder;
+            var guids = AssetDatabase.FindAssets("t:Texture2D", new[] { root });
+            Assert.IsNotEmpty(guids, root);
+            Assert.IsNull(group.GetAssetEntry(AssetDatabase.AssetPathToGUID(root)), root);
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                Assert.AreEqual(group.Name, AddressableCatalogSetup.UiGroupForPath(path), path);
+                Assert.IsTrue(indexed.Contains(guid), path);
+                Assert.IsFalse(packed.Contains(path), path);
+                var entry = group.GetAssetEntry(guid);
+                Assert.AreEqual(path, entry.address);
+                string label = AddressableCatalogSetup.AvatarBundleLabel(path);
+                Assert.IsTrue(labels.Contains(label), path);
+                CollectionAssert.AreEquivalent(new[] { label }, entry.labels, path);
+                counts.TryGetValue(label, out int count);
+                counts[label] = count + 1;
+                Assert.LessOrEqual(counts[label], 10, label);
+            }
+        }
     }
 
     [Test]

@@ -1,0 +1,21 @@
+{
+  "cardId": "56733747",
+  "namedFusionMaterials": [
+    "89943723"
+  ],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "anyOfEach": [
+        {
+          "currentNameId": "89943723"
+        },
+        {
+          "monsterType": "Fusion",
+          "setCode": 388
+        }
+      ]
+    }
+  ]
+}

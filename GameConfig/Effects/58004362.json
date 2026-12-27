@@ -1,0 +1,77 @@
+{
+  "programs": [
+    {
+      "Id": "58004362.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfLinkSummoned",
+      "Conditions": [
+        {
+          "Op": "OnlySummonedSet",
+          "Value": 8
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "OnlySpecialSummonSet",
+          "Subject": "Self",
+          "Value": 8
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "Set=49160;CanSpecialSummon"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonTarget",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "58004362.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "ReleaseFromField",
+          "Subject": "OwnMonsters",
+          "Value": 8,
+          "Filter": "Set=49160"
+        },
+        {
+          "Op": "OnlySpecialSummonSet",
+          "Subject": "Self",
+          "Value": 8
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "OnlySummonedSet",
+          "Value": 8
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchDifferentName",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=8"
+        }
+      ]
+    }
+  ]
+}

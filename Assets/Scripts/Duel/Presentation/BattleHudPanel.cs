@@ -76,6 +76,11 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
     [SerializeField] RectTransform m_detailBounds;
     [SerializeField] UnityEngine.UI.Button m_replaySpeed;
     [SerializeField] TextMeshProUGUI m_replaySpeedLabel;
+    [SerializeField] RectTransform m_replayTimeline;
+    [SerializeField] Slider m_replaySlider;
+    [SerializeField] TextMeshProUGUI m_replayProgress;
+    [SerializeField] Button m_stepBack, m_stepForward, m_turnBack, m_turnForward;
+    ReplayDuelSession Replay => (ReplayDuelSession)Scene.Source;
     readonly int[] m_avatarIds = { -1, -1 };
     readonly int[] m_frameIds = { -1, -1 };
     readonly MotionHandle[] m_lpMotions = new MotionHandle[2];
@@ -84,13 +89,13 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
     readonly DuelZone[] m_sources = { DuelZone.Hand, DuelZone.MainDeck, DuelZone.ExtraDeck, DuelZone.Monster,
         DuelZone.SpellTrap, DuelZone.Field, DuelZone.Graveyard, DuelZone.Banished, DuelZone.ExtraMonster };
     int m_player, m_sourceIndex;
-    CardDetailEntry m_inspectedCard;
+    int m_inspectedInstance;
     BattleSceneController Scene => Properties.Scene;
     DuelZone SourceZone => m_sources[m_sourceIndex];
     UnityEngine.UI.Button[] Buttons => new[] { m_BtnPlayer, m_BtnSource, m_BtnCard, m_BtnView, m_BtnDraw,
         m_BtnPlace, m_BtnGrave, m_BtnBanished, m_BtnHand, m_BtnDeck, m_BtnExtra, m_BtnPosition,
         m_BtnHighlight, m_BtnPile, m_BtnPhase, m_BtnTurn, m_BtnPause, m_BtnClock, m_BtnReset,
-        m_skipAnimation, m_cancelAction, m_surrender, m_return, m_replayPlay, m_replayView, m_replayExit, m_replaySpeed };
+        m_skipAnimation, m_cancelAction, m_surrender, m_return, m_replayPlay, m_replayView, m_replayExit, m_replaySpeed, m_stepBack, m_stepForward, m_turnBack, m_turnForward };
     List<CardView> Candidates() => Scene.Source.Current.Cards.Where(x => x.Owner == m_player && x.Zone.Kind == SourceZone).ToList();
 
     protected override void OnOpen()
@@ -100,9 +105,22 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
         m_cutin.Initialize(m_UIFrame.MainCanvas.transform); Scene.BindCutin(m_cutin);
         m_surrender.onClick.AddListener(ConfirmSurrender);
         m_return.onClick.AddListener(()=>DuelClientSession.Instance.ReturnToLobbyAsync().Forget());
-        m_replayPlay.onClick.AddListener(()=>{DuelClientSession.Instance.ToggleReplayPause();Refresh();});
+        bool replay = Scene.Source.Mode == DuelSessionMode.Replay;
+        m_replayTimeline.gameObject.SetActive(replay);
+        if(replay)
+        {
+            m_stepBack.gameObject.SetActive(true);m_stepForward.gameObject.SetActive(true);
+            m_turnBack.gameObject.SetActive(true);m_turnForward.gameObject.SetActive(true);
+            m_replaySlider.maxValue=Replay.Length;
+            m_replaySlider.onValueChanged.AddListener(value=>Replay.Seek(Mathf.RoundToInt(value)));
+            m_stepBack.onClick.AddListener(()=>Replay.StepBy(-1));
+            m_stepForward.onClick.AddListener(()=>Replay.StepBy(1));
+            m_turnBack.onClick.AddListener(()=>Replay.JumpTurn(-1));
+            m_turnForward.onClick.AddListener(()=>Replay.JumpTurn(1));
+        }
+        m_replayPlay.onClick.AddListener(()=>DuelClientSession.Instance.ToggleReplayPause());
         m_replayView.onClick.AddListener(()=>DuelClientSession.Instance.SwitchReplayView());
-        m_replaySpeed.onClick.AddListener(()=>{DuelClientSession.Instance.CycleReplayPlaybackSpeed();Refresh();});
+        m_replaySpeed.onClick.AddListener(()=>DuelClientSession.Instance.CycleReplayPlaybackSpeed());
         m_replayExit.onClick.AddListener(()=>DuelClientSession.Instance.ExitReplayAsync().Forget());
         m_BtnReset.onClick.AddListener(()=>Scene.Source.Submit(new ResetDuel()));
         m_cancelAction.onClick.AddListener(Scene.CancelAction);
@@ -115,19 +133,37 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
     }
     void OnChanged(DuelViewChange change)
     {
+        if(change.Kind==DuelChangeKind.Timer)return;
+        if(change.Kind is DuelChangeKind.ReplayControl or DuelChangeKind.Connection)
+        {
+            m_operationHint.text=Scene.Source.OperationHint;
+            if(change.Kind==DuelChangeKind.ReplayControl)RefreshReplay();
+            return;
+        }
+        if(change.Kind==DuelChangeKind.LifePoints)
+        {
+            for(int i=0;i<change.View.Players.Count;i++)RefreshLifePoints(i,change.View.Players[i].LP,false);
+            return;
+        }
+        if(change.Kind==DuelChangeKind.Move)m_TxtHint.text="";
         if(change.Kind==DuelChangeKind.Rejected)m_TxtHint.text=change.Message;
-        if(change.Kind!=DuelChangeKind.Timer && !change.View.CanInteract)HideDetail();
-        if(change.Kind==DuelChangeKind.Reset)HideDetail();
+        if(!change.View.CanInteract || change.Kind==DuelChangeKind.Reset ||
+           (m_inspectedInstance != 0 && (!change.View.TryCard(m_inspectedInstance, out var card) || !card.Known)))
+            HideDetail();
         Refresh(change.Kind==DuelChangeKind.Reset);
     }
     void OnSelection(int id)
     {
         var card=Scene.Source.Current.Card(id);
         if(!Scene.CanInspect(card))return;
-        ShowDetail(new CardDetailEntry(card.Definition.CardId,card.Definition.SourcePool,Scene.CardObject(id).Art));
+        ShowDetail(new CardDetailEntry(card.Definition.CardId,card.ArtId,card.Rarity), id);
         Refresh();
     }
-    void HideDetail() => m_detail.gameObject.SetActive(false);
+    void HideDetail()
+    {
+        m_inspectedInstance = 0;
+        m_detail.gameObject.SetActive(false);
+    }
     void Update()
     {
         foreach(var motion in m_lpMotions)if(motion.IsActive())motion.PlaybackSpeed=Scene.PlaybackSpeed;
@@ -144,14 +180,18 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
     {
         if(!RectTransformUtility.RectangleContainsScreenPoint(m_detailBounds,position,m_UIFrame.UICamera))HideDetail();
     }
-    void OnChoiceInspection(string id)
-    { var definition=Scene.ChoiceDefinition(id);ShowDetail(new CardDetailEntry(id,definition.SourcePool,Scene.ArtworkForDefinition(id))); }
-    void ShowDetail(CardDetailEntry card)
-    { m_inspectedCard=card;m_detail.Show(new[]{card},0); }
+    void OnChoiceInspection(DuelSelectionOption option) =>
+        ShowDetail(new CardDetailEntry(option.DefinitionId, option.ArtId, option.Rarity), 0);
+    void ShowDetail(CardDetailEntry card, int instance)
+    {
+        if (!Scene.AllowDetail) return;
+        m_inspectedInstance = instance;
+        m_detail.Show(new[]{card},0);
+    }
     void OpenLargeDetail(CardArtwork artwork, int rarity)
     {
         m_actions.Hide();
-        RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(new[]{m_inspectedCard},0));
+        RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(new[]{m_detail.Current},0));
     }
     public void ConfirmSurrender()
     {
@@ -161,6 +201,18 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
     }
     void OnNotice(string notice) => m_TxtHint.text = notice;
     protected override void OnResume() => Refresh(true);
+    void RefreshReplay()
+    {
+        var replay=Replay;
+        m_replaySpeedLabel.text=replay.PlaybackSpeed+"×";
+        m_replayPlayLabel.text=replay.AtEnd?"重播":replay.Paused?"播放":"暂停";
+        m_replaySlider.SetValueWithoutNotify(replay.Position);
+        m_replayProgress.text=replay.Progress;
+        m_stepBack.interactable=replay.Position>0;
+        m_stepForward.interactable=!replay.AtEnd;
+        m_turnBack.interactable=replay.TurnStarts.Count>1 && replay.Position>=replay.TurnStarts[1];
+        m_turnForward.interactable=replay.Position<replay.TurnStarts[replay.TurnStarts.Count-1];
+    }
     void Refresh(bool immediateLifePoints=false)
     {
         var view=Scene.Source.Current;
@@ -171,8 +223,7 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
         m_return.gameObject.SetActive(Scene.Source.Mode == DuelSessionMode.Online && view.Finished);
         m_replayPlay.gameObject.SetActive(replay); m_replayView.gameObject.SetActive(replay); m_replayExit.gameObject.SetActive(replay);
         m_replaySpeed.gameObject.SetActive(replay);
-        if(replay)m_replaySpeedLabel.text = DuelClientSession.Instance.ReplayPlaybackSpeed + "×";
-        m_replayPlayLabel.text = DuelClientSession.Instance.ReplayPaused ? "播放" : "暂停";
+        if(replay)RefreshReplay();
         m_targetHint.SetActive(view.HasPendingAction);
         m_cancelAction.interactable=view.HasPendingAction;
         if(view.HasPendingAction)m_TxtHint.text="请选择黄色边框标示的位置";
@@ -205,6 +256,7 @@ public sealed class BattleHudPanel : APanelController<BattleHudProperties>
         foreach(var motion in m_lpMotions)motion.TryCancel();
         Scene.Source.Changed -= OnChanged; Scene.SelectionChanged -= OnSelection; Scene.Notice -= OnNotice;
         Scene.ChoiceInspectionRequested -= OnChoiceInspection;
+        m_replaySlider.onValueChanged.RemoveAllListeners();
         m_actions.Dispose(); HideDetail(); m_cutin.RestoreParent();
         m_detail.SetCallbacks(delegate { }, delegate { }, delegate { });
         foreach (var button in Buttons) button.onClick.RemoveAllListeners();

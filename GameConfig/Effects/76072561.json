@@ -1,0 +1,72 @@
+{
+  "programs": [
+    {
+      "Id": "76072561.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "76072561.shared",
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeckOrGraveyard",
+          "Filter": "Set=277;Spell"
+        }
+      ]
+    },
+    {
+      "Id": "76072561.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "76072561.shared",
+      "Costs": [
+        {
+          "Op": "ReleaseSelf"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SummonPair",
+          "Subject": "OwnDeckOrGraveyard",
+          "Filter": "CurrentName=26077387",
+          "ValueFrom": "CurrentName=37351133",
+          "Prompt": "选择同时召唤的零衣与露世"
+        },
+        {
+          "Op": "AskIfCount",
+          "Subject": "Field",
+          "Value": 1,
+          "Condition": "Moved",
+          "Prompt": "是否破坏一张场上卡？"
+        },
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Condition": "Accepted",
+          "Prompt": "选择破坏的场上卡"
+        },
+        {
+          "Op": "Destroy",
+          "Subject": "Selected",
+          "Condition": "Accepted"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true,
+    "ForbiddenMaterialFor": [
+      "Link"
+    ]
+  }
+}

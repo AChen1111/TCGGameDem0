@@ -1,0 +1,24 @@
+{
+  "cardId": "27780618",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 4,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 1000,
+  "defense": 1200,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    20488
+  ],
+  "originalNameId": "27780618",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｖ・ＨＥＲＯ ヴァイオン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%B6%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%B4%E3%82%A1%E3%82%A4%E3%82%AA%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

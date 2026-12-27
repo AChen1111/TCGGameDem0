@@ -1,0 +1,23 @@
+{
+  "cardId": "73642296",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 3,
+  "attribute": "Earth",
+  "race": "Zombie",
+  "attack": 0,
+  "defense": 1800,
+  "flags": [
+    "Effect",
+    "Tuner"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "73642296",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "屋敷わらし",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%B1%8B%E6%95%B7%E3%82%8F%E3%82%89%E3%81%97",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

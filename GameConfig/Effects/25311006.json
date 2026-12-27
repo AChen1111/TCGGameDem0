@@ -1,0 +1,60 @@
+{
+  "programs": [
+    {
+      "Id": "25311006.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "OpponentActivatedInMain"
+        }
+      ],
+      "Limit": 1,
+      "RefundOnNegate": true,
+      "UsageKey": "25311006",
+      "Actions": [
+        {
+          "Op": "Mode",
+          "Program": "draw",
+          "Prompt": "抽两张卡"
+        },
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 2
+        },
+        {
+          "Op": "Mode",
+          "Subject": "OpponentMonsterZones",
+          "Program": "control",
+          "Prompt": "获得控制权",
+          "ValueFrom": "HasOpenMonsterSlot"
+        },
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsterZones",
+          "Prompt": "选择获得控制权的怪兽"
+        },
+        {
+          "Op": "TakeControl",
+          "Subject": "Selected",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "Mode",
+          "Program": "hand",
+          "Prompt": "确认手卡并返回一张"
+        },
+        {
+          "Op": "ReturnFromHand",
+          "Subject": "OpponentHand",
+          "Prompt": "选择返回卡组的对方手卡"
+        }
+      ]
+    }
+  ]
+}

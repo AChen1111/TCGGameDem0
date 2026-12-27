@@ -15,6 +15,7 @@ namespace AChen.Networking
         public static PublishedGameConfig Data { get; private set; }
         public static DeckRulesConfiguration DeckRules { get; private set; }
         public static CardEconomyConfiguration CardEconomy { get; private set; }
+        public static CardNameSearch CardSearch { get; private set; }
         public static bool IsReady => Data != null && DeckRules != null && CardEconomy != null;
         static AsyncOperationHandle<LocalizationSettings> s_settings;
         static AsyncOperationHandle<ALogSettings> s_logSettings;
@@ -27,13 +28,18 @@ namespace AChen.Networking
             s_logSettings = default;
             ALogSettings.ResetState();
             Data = null; DeckRules = null; CardEconomy = null; s_settings = default;
+            LocalizationService.LanguageChanged -= RefreshSearch;
+            CardSearch = null;
             LocalizationService.Uninstall();
             CardCatalog.Uninstall();
             Application.quitting -= ResetState; Application.quitting += ResetState;
         }
 
-        public static async UniTask InitializeAsync(Action<float> onProgress = null)
+        static void RefreshSearch() => CardSearch.RefreshLanguage();
+
+        public static async UniTask InitializeAsync(Action<float> onProgress = null, CancellationToken token = default)
         {
+            token.ThrowIfCancellationRequested();
             if (IsReady) { onProgress?.Invoke(1f); return; }
             var locations = Addressables.LoadResourceLocationsAsync(GameConfigTables.Label, typeof(TextAsset));
             var handles = new System.Collections.Generic.List<AsyncOperationHandle<TextAsset>>();
@@ -41,7 +47,7 @@ namespace AChen.Networking
             s_logSettings = Addressables.LoadAssetAsync<ALogSettings>(ALogSettings.Address);
             try
             {
-                var found = await locations.Task;
+                var found = await locations.Task.AsUniTask().AttachExternalCancellation(token);
                 if (locations.Status != AsyncOperationStatus.Succeeded) throw new FormatException("配置目录加载失败");
                 var ordered = found.OrderBy(x => x.PrimaryKey, StringComparer.Ordinal).ToArray();
                 foreach (var location in ordered) handles.Add(Addressables.LoadAssetAsync<TextAsset>(location));
@@ -50,7 +56,8 @@ namespace AChen.Networking
                 {
                     string address = ordered[i].PrimaryKey;
                     TextAsset asset;
-                    try { asset = await handles[i].Task; }
+                    try { asset = await handles[i].Task.AsUniTask().AttachExternalCancellation(token); }
+                    catch (OperationCanceledException) { throw; }
                     catch (Exception ex) { throw new FormatException("配置加载失败: " + address, ex); }
                     if (asset == null || !address.StartsWith("GameConfig/", StringComparison.Ordinal)) throw new FormatException("配置地址或资产无效: " + address);
                     string name = address.Substring("GameConfig/".Length);
@@ -58,8 +65,9 @@ namespace AChen.Networking
                     files.Add(name, asset.bytes);
                     onProgress?.Invoke((i + 1f) / (handles.Count + 2f));
                 }
-                var settings = await s_settings.Task;
-                var logging = await s_logSettings.Task;
+                var settings = await s_settings.Task.AsUniTask().AttachExternalCancellation(token);
+                var logging = await s_logSettings.Task.AsUniTask().AttachExternalCancellation(token);
+                token.ThrowIfCancellationRequested();
                 if (logging == null) throw new FormatException("ALogSettings: 日志配置缺失");
                 ALogSettings.SetEditorInstance(logging);
                 if (settings == null || settings.chineseFont == null || settings.englishFont == null) throw new FormatException("LocalizationSettings: 字体映射缺失");
@@ -71,6 +79,7 @@ namespace AChen.Networking
                     ConfigArtifacts.Verify(files, ContentSession.Configs);
                 }
                 var data = GameConfigTables.Assemble(files);
+                var duel = AChen.Duel.Core.DuelCardCatalog.FromTables(files);
                 var deckRules = DeckRulesConfiguration.Load(files);
                 var economy = CardEconomyConfiguration.Load(files);
                 if (ContentSession.UseLocalAssets)
@@ -96,6 +105,9 @@ namespace AChen.Networking
                 {
                     LocalizationService.Install(translations, settings);
                     CardCatalog.Install(cards);
+                    AChen.Duel.Core.DuelCardCatalog.Install(duel);
+                    CardSearch = new CardNameSearch(data);
+                    LocalizationService.LanguageChanged += RefreshSearch;
                     DeckRules = deckRules;
                     CardEconomy = economy;
                     Data = data;
@@ -112,7 +124,8 @@ namespace AChen.Networking
             }
             catch (Exception ex)
             {
-                ALog.LogError("配置加载或校验失败. Error=" + ex.Message, ALogCategories.Net);
+                if (!(ex is OperationCanceledException))
+                    ALog.LogError("配置加载或校验失败. Error=" + ex.Message, ALogCategories.Net);
                 if (s_settings.IsValid()) Addressables.Release(s_settings);
                 if (s_logSettings.IsValid()) Addressables.Release(s_logSettings);
                 s_logSettings = default;

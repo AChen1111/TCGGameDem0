@@ -1,0 +1,66 @@
+{
+  "programs": [
+    {
+      "Id": "57416183.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Limit": 1,
+      "UsageKey": "57416183",
+      "Conditions": [
+        {
+          "Op": "SourceFaceDown"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentFieldOrGraveyard"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "SelectSecondTarget",
+          "Subject": "OwnMonsters",
+          "Filter": "CurrentDragon",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "57416183.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "57416183",
+      "Actions": [
+        {
+          "Op": "SummonDefenseChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307",
+          "Prompt": "选择特殊召唤的半龙女仆"
+        },
+        {
+          "Op": "ReturnAtEnd",
+          "Subject": "Selected"
+        }
+      ]
+    }
+  ]
+}

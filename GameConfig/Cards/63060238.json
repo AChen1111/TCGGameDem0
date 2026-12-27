@@ -1,0 +1,24 @@
+{
+  "cardId": "63060238",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 4,
+  "attribute": "Fire",
+  "race": "Warrior",
+  "attack": 1200,
+  "defense": 1800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296
+  ],
+  "originalNameId": "63060238",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｅ・ＨＥＲＯ ブレイズマン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%96%E3%83%AC%E3%82%A4%E3%82%BA%E3%83%9E%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -2135,12 +2135,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::DeckCardView
   m_Art: {fileID: 3894370154514473015}
-  m_Versions:
-  - {fileID: 2100000, guid: 5bc5e18be570db94ca79952a7d5b234f, type: 2}
-  - {fileID: 2100000, guid: 8c508bc93b437ba49ace2bef87dd5615, type: 2}
-  - {fileID: 2100000, guid: c5cc29e866aab374e86789714cee3667, type: 2}
-  - {fileID: 2100000, guid: e0acf6e226c821e4eab08a29e8774ddd, type: 2}
-  - {fileID: 2100000, guid: 40a20d7a16004954e950a0ebcc3cfcb4, type: 2}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
 --- !u!222 &4908363951414954109
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3078,14 +3073,6 @@ MonoBehaviour:
   m_CanvasRect: {fileID: 7300070412544243780}
   m_Controls: {fileID: 8994531104769998115}
   m_Attribute: {fileID: 5054825538453130523}
-  m_Attributes:
-  - {fileID: 21300000, guid: 2f2edecb6ff6147603c65e40f701cd95, type: 3}
-  - {fileID: 21300000, guid: 10994e138b0a4ff40a774fd59daf55d4, type: 3}
-  - {fileID: 21300000, guid: b0483042edf74c5ccd4a517e317dc47a, type: 3}
-  - {fileID: 21300000, guid: f2a96ce0bb7ebfde6c2c017736c4a8cd, type: 3}
-  - {fileID: 21300000, guid: c751803be544e5bf20ec73f394a73ece, type: 3}
-  - {fileID: 21300000, guid: ecae28858d6185a301c07a94d14d3ec8, type: 3}
-  - {fileID: 21300000, guid: 6524b0a82a6b72e506cea45b23fe9c9a, type: 3}
   m_DetailHeader: {fileID: 3896402201889960401}
   m_DropHighlights:
   - {fileID: 3926518685001430770}
@@ -3431,12 +3418,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::DeckCardView
   m_Art: {fileID: 1876506222662522580}
-  m_Versions:
-  - {fileID: 2100000, guid: 5bc5e18be570db94ca79952a7d5b234f, type: 2}
-  - {fileID: 2100000, guid: 8c508bc93b437ba49ace2bef87dd5615, type: 2}
-  - {fileID: 2100000, guid: c5cc29e866aab374e86789714cee3667, type: 2}
-  - {fileID: 2100000, guid: e0acf6e226c821e4eab08a29e8774ddd, type: 2}
-  - {fileID: 2100000, guid: 40a20d7a16004954e950a0ebcc3cfcb4, type: 2}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
 --- !u!222 &1962463835937902082
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -5,27 +5,27 @@ using System.Linq;
 
 namespace AChen.Duel.Core
 {
-    internal sealed class HeroFusionSpellAbility : IAbilityHandler, IEffectCategoryProvider
+    /// <summary>融合选择的公共流程。素材是否合法仍由目标卡的召唤规则和决斗引擎判断。</summary>
+    internal sealed class FusionChoiceFlow
     {
-        readonly bool m_miracle;
-        public string CardId { get; }
-        public string AbilityId => CardId + ".1";
-        public int Speed => 1;
-        public EffectCategories Categories => m_miracle ? EffectCategories.BanishFromGraveyard : EffectCategories.None;
-        public HeroFusionSpellAbility(string cardId, bool miracle = false) { CardId = cardId; m_miracle = miracle; }
+        readonly bool m_banish;
+        readonly Func<EffectContext, DuelCardState, bool> m_filter;
+        public EffectCategories Categories => m_banish ? EffectCategories.BanishFromGraveyard : EffectCategories.None;
+        public FusionChoiceFlow(bool banish, Func<EffectContext, DuelCardState, bool> filter)
+        {
+            m_banish = banish;
+            m_filter = filter;
+        }
         IEnumerable<DuelCardState> Materials(EffectContext context) => context.State.Cards.Where(card =>
             context.Catalog.Get(card.DefinitionId).Kind == RuleCardKind.Monster
             && (card.Controller == context.Player && (card.Zone == DuelZone.Monster || card.Zone == DuelZone.ExtraMonster)
-                || card.Owner == context.Player && card.Zone == (m_miracle ? DuelZone.Graveyard : DuelZone.Hand)));
+                || card.Owner == context.Player && card.Zone == (m_banish ? DuelZone.Graveyard : DuelZone.Hand)));
         IReadOnlyList<DuelCardState[]> Groups(EffectContext context, DuelCardState target) =>
             context.Engine.GetFusionMaterialGroups(target, context.Player, Materials(context), maxMaterials: 2);
         IEnumerable<DuelCardState> Targets(EffectContext context) => context.State.Cards.Where(card => card.Owner == context.Player
             && card.Zone == DuelZone.ExtraDeck && context.Catalog.Get(card.DefinitionId).MonsterType == RuleMonsterType.Fusion
-            && (!m_miracle || context.Catalog.Get(card.DefinitionId).BelongsTo(0x3008)) && Groups(context, card).Count > 0);
+            && m_filter(context, card) && Groups(context, card).Count > 0);
         public bool CanActivate(EffectContext context) => Targets(context).Any();
-        public string ValidateActivation(EffectContext context, DuelCommand command) =>
-            command.Cards.Length == 0 && command.TargetId == 0 ? "" : "NO_ACTIVATION_TARGET";
-        public void PayCost(EffectContext context, DuelCommand command, DuelChainLink link) { }
         public void Resolve(EffectContext context, DuelChainLink link)
         {
             if (link.Step == 0)
@@ -44,7 +44,7 @@ namespace AChen.Duel.Core
                 var candidates = groups.SelectMany(group => group).Distinct().ToArray();
                 link.Step = 2;
                 context.SelectCards(link, candidates, "选择融合素材", rules.MinSummonMaterials,
-                    System.Math.Min(rules.MaxSummonMaterials, candidates.Length));
+                    Math.Min(rules.MaxSummonMaterials, candidates.Length));
                 context.State.PendingDecision.MaterialRecipeId = rules.CardId;
                 return;
             }
@@ -78,7 +78,7 @@ namespace AChen.Duel.Core
             {
                 var materials = Enumerable.Range(0, link.Values["material-count"]).Select(index => context.Card(link.Values["material-" + index])).ToArray();
                 context.Engine.FusionSummonByEffect(context.Card(link.Values["fusion-target"]), materials, context.Player,
-                    link.Values["fusion-slot"], (CardPosition)int.Parse(link.Answers[0], CultureInfo.InvariantCulture), context.SourceRef, m_miracle);
+                    link.Values["fusion-slot"], (CardPosition)int.Parse(link.Answers[0], CultureInfo.InvariantCulture), context.SourceRef, m_banish);
                 link.Step = 5;
             }
         }

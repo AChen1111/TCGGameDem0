@@ -1,0 +1,36 @@
+{
+  "programs": [
+    {
+      "Id": "17955766.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "InspectHand",
+          "Subject": "OpponentHand",
+          "Filter": "Monster",
+          "Prompt": "选择确认手卡中的怪兽"
+        },
+        {
+          "Op": "CompareHandAttack",
+          "Subject": "OwnMonsters",
+          "Value": 500
+        }
+      ]
+    }
+  ]
+}

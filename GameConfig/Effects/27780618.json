@@ -1,0 +1,49 @@
+{
+  "programs": [
+    {
+      "Id": "27780618.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SendChoiceToGrave",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=8"
+        }
+      ]
+    },
+    {
+      "Id": "27780618.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Costs": [
+        {
+          "Op": "BanishCost",
+          "Subject": "OwnGraveyard",
+          "Filter": "Monster;Set=8",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Id=24094653"
+        }
+      ]
+    }
+  ]
+}

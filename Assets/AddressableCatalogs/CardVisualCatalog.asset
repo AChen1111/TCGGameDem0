@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2614d6b49a7f47f2b758023f4bd40b0c, type: 3}
+  m_Name: CardVisualCatalog
+  m_EditorClassIdentifier: HotUpdate::CardVisualCatalog
+  m_Materials:
+  - {fileID: 2100000, guid: 5bc5e18be570db94ca79952a7d5b234f, type: 2}
+  - {fileID: 2100000, guid: 8c508bc93b437ba49ace2bef87dd5615, type: 2}
+  - {fileID: 2100000, guid: c5cc29e866aab374e86789714cee3667, type: 2}
+  - {fileID: 2100000, guid: e0acf6e226c821e4eab08a29e8774ddd, type: 2}
+  - {fileID: 2100000, guid: 40a20d7a16004954e950a0ebcc3cfcb4, type: 2}
+  m_Limits:
+  - {fileID: 21300000, guid: 7fa7be80fec647b4b99fb7579606a916, type: 3}
+  - {fileID: 21300000, guid: ce1d3925ac695304d9c84570cdfdafaf, type: 3}
+  - {fileID: 21300000, guid: 77ca93cdb873d86459ea3f44b870de2d, type: 3}
+  m_Attributes:
+  - {fileID: 21300000, guid: 2f2edecb6ff6147603c65e40f701cd95, type: 3}
+  - {fileID: 21300000, guid: 10994e138b0a4ff40a774fd59daf55d4, type: 3}
+  - {fileID: 21300000, guid: b0483042edf74c5ccd4a517e317dc47a, type: 3}
+  - {fileID: 21300000, guid: f2a96ce0bb7ebfde6c2c017736c4a8cd, type: 3}
+  - {fileID: 21300000, guid: c751803be544e5bf20ec73f394a73ece, type: 3}
+  - {fileID: 21300000, guid: ecae28858d6185a301c07a94d14d3ec8, type: 3}
+  - {fileID: 21300000, guid: 6524b0a82a6b72e506cea45b23fe9c9a, type: 3}
+  m_FrameColors:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.82, g: 0.68, b: 0.22, a: 1}
+  - {r: 0.76, g: 0.48, b: 0.22, a: 1}
+  - {r: 0.32, g: 0.45, b: 0.78, a: 1}
+  - {r: 0.55, g: 0.28, b: 0.62, a: 1}
+  - {r: 0.86, g: 0.86, b: 0.86, a: 1}
+  - {r: 0.12, g: 0.12, b: 0.14, a: 1}
+  - {r: 0.12, g: 0.38, b: 0.58, a: 1}
+  - {r: 0.12, g: 0.52, b: 0.32, a: 1}
+  - {r: 0.66, g: 0.24, b: 0.48, a: 1}
+  m_Profiles:
+  - Context: 0
+    Quality: 0
+    Count: 0
+    ShowLimit: 1
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 1
+    Quality: 1
+    Count: 0
+    ShowLimit: 0
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 2
+    Quality: 0
+    Count: 1
+    ShowLimit: 1
+    ShowSelection: 1
+    DimUnavailable: 1
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 3
+    Quality: 0
+    Count: 0
+    ShowLimit: 1
+    ShowSelection: 1
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 4
+    Quality: 0
+    Count: 1
+    ShowLimit: 1
+    ShowSelection: 1
+    DimUnavailable: 0
+    ShowName: 1
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 5
+    Quality: 0
+    Count: 2
+    ShowLimit: 1
+    ShowSelection: 1
+    DimUnavailable: 1
+    ShowName: 1
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 6
+    Quality: 1
+    Count: 1
+    ShowLimit: 1
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 1
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 7
+    Quality: 0
+    Count: 3
+    ShowLimit: 0
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 8
+    Quality: 2
+    Count: 0
+    ShowLimit: 1
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 1
+    ShowStats: 1
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 9
+    Quality: 2
+    Count: 0
+    ShowLimit: 0
+    ShowSelection: 0
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 0
+    ShowVersion: 0
+    AllowInspect: 1
+  - Context: 10
+    Quality: 1
+    Count: 0
+    ShowLimit: 0
+    ShowSelection: 1
+    DimUnavailable: 0
+    ShowName: 0
+    ShowStats: 1
+    ShowVersion: 0
+    AllowInspect: 1

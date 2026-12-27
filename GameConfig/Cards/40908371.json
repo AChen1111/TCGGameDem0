@@ -1,0 +1,22 @@
+{
+  "cardId": "40908371",
+  "kind": "Monster",
+  "frame": "Synchro",
+  "level": 9,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 2500,
+  "defense": 3000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "40908371",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "蒼眼の銀龍",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E8%92%BC%E7%9C%BC%E3%81%AE%E9%8A%80%E9%BE%8D",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

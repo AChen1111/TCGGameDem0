@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 /// <summary>
@@ -6,10 +8,11 @@ using UnityEngine;
 /// </summary>
 public abstract class MonoSingleton : MonoBehaviour
 {
-    public bool IsDone { get; protected set; }
-
-    //由 SingletonManager 按 list 顺序调用,内部启动初始化;完成后置 IsDone=true
-    public abstract void BeginInit();
+    public virtual UniTask InitializeAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return UniTask.CompletedTask;
+    }
 }
 
 /// <summary>
@@ -47,11 +50,6 @@ public abstract class MonoSingleton<T> : MonoSingleton where T : MonoSingleton<T
         }
     }
 
-    public override void BeginInit()
-    {
-        OnInit();
-    }
-
     private void OnDestroy()
     {
         if (s_instance != this)
@@ -62,9 +60,6 @@ public abstract class MonoSingleton<T> : MonoSingleton where T : MonoSingleton<T
         s_instance = null;
         OnRelease();
     }
-
-    //子类在此写初始化逻辑;完成时置 IsDone=true(异步则在完成回调里置)
-    protected virtual void OnInit() { IsDone = true; }
 
     protected virtual void OnRelease() { }
 }

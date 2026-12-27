@@ -69,8 +69,17 @@ public static class AddressableCatalogMenu
     public static void AddSprite(string path)
     {
         var catalog = AssetDatabase.LoadAssetAtPath<SpriteAddressableCatalog>(AddressableCatalogSetup.SpritePath);
-        string folder = Path.GetDirectoryName(path).Replace('\\', '/');
-        AddressableCatalogSetup.MarkFolderInGroup(AddressableCatalogSetup.UiGroupForPath(folder), folder);
+        path = path.Replace('\\', '/');
+        string group = AddressableCatalogSetup.UiGroupForPath(path);
+        if (group == AddressableCatalogSetup.RemoteAvatarSpritesGroup || group == AddressableCatalogSetup.RemoteAvatarAtlasGroup)
+        {
+            // 保留每张图片的独立地址及分包标签。
+            AddressableCatalogSetup.MarkInGroup(group, path, path);
+        }
+        else
+        {
+            AddressableCatalogSetup.MarkFolderInGroup(group, Path.GetDirectoryName(path));
+        }
         Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
         for (int i = 0; i < assets.Length; i++)
         {

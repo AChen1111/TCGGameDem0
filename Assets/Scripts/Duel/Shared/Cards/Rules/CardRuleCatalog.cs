@@ -23,6 +23,9 @@ namespace AChen.Duel.Core
                     throw new InvalidOperationException("Duplicate rule requirement: " + card.CardId);
                 var abilities = card.CreateAbilities().ToArray();
                 var continuous = card.CreateContinuousRules().ToArray();
+                if (abilities.Select(a => a.AbilityId).Distinct(StringComparer.Ordinal).Count() != abilities.Length
+                    || continuous.Select(r => r.RuleId).Distinct(StringComparer.Ordinal).Count() != continuous.Length)
+                    throw new InvalidOperationException("Duplicate compiled handler: " + card.CardId);
                 foreach (var ability in abilities)
                     if (ability.CardId != card.CardId || !card.Support.Requirements.Any(rule => rule.Id == ability.AbilityId
                         && rule.Kind == CardRuleKind.ActivatedAbility && rule.IsImplemented))
@@ -43,127 +46,54 @@ namespace AChen.Duel.Core
                 .OrderBy(id => id, StringComparer.Ordinal)
                 .SelectMany(id => Get(id).Support.Requirements.Where(rule => !rule.IsImplemented)
                     .Select(rule => new MissingCardRule(id, rule))).ToArray());
-        public static CardRuleCatalog CreateDefault(DuelCardCatalog printed) => new CardRuleCatalog(printed,
-            new CardRules[]
+        public static CardRuleCatalog CreateDefault(DuelCardCatalog printed) => printed.Rules;
+
+        internal static CardRuleCatalog Compile(DuelCardCatalog printed, IReadOnlyDictionary<string, string> source,
+            out string fingerprint)
+        {
+            if (source.Count != printed.Cards.Count)
+                throw new FormatException("Each card must have exactly one GameConfig/Effects definition");
+            var rules = new List<CardRules>(source.Count);
+            var identity = new System.Text.StringBuilder();
+            identity.Append(printed.Recipes.Fingerprint).Append('\n');
+            var compiled = new HashSet<string>(StringComparer.Ordinal);
+            var references = new List<(string Owner, string Program)>();
+            foreach (var card in printed.Cards.OrderBy(c => c.CardId, StringComparer.Ordinal))
             {
-                new EEmergencyCallCard(),
-                new DivineDragonKnightFelgrandCard(),
-                new XtraHEROWonderDriverCard(),
-                new BlueEyesTwinBurstDragonCard(),
-                new GalaxyEyesCipherBladeDragonCard(),
-                new ReturnOfTheDragonLordsCard(),
-                new Number90GalaxyEyesPhotonLordCard(),
-                new SageWithEyesOfBlueCard(),
-                new SkyStrikerAceHayateCard(),
-                new AHeroLivesCard(),
-                new DestinyHEROMaliciousCard(),
-                new SkyStrikerMobilizeLinkageCard(),
-                new ENShuffleCard(),
-                new SkyStrikerAceKainaCard(),
-                new AshBlossomJoyousSpringCard(),
-                new CombinedManeuverEngageZeroCard(),
-                new NeoSpacianAquaDolphinCard(),
-                new GalaxyEyesCipherDragonCard(),
-                new XtraHEROInfernalDevicerCard(),
-                new PillarOfTheFutureCyanosCard(),
-                new MaskChangeCard(),
-                new ElementalHEROSunriseCard(),
-                new ContrastHEROChaosCard(),
-                new MaxxCCard(),
-                new SkyStrikerMechaModulesMultiroleCard(),
-                new PolymerizationCard(),
-                new CalledByTheGraveCard(),
-                new ForbiddenDropletCard(),
-                new PrototypeSkyStrikerAceAmatsuCard(),
-                new TripleTacticsTalentCard(),
-                new SkyStrikerAceRayeCard(),
-                new VisionHEROVyonCard(),
-                new ReinforcementOfTheArmyCard(),
-                new WakeUpYourElementalHEROCard(),
-                new BlackRoseMoonlightDragonCard(),
-                new SkyStrikerAlternativeLemnisGateCard(),
-                new PotOfDesiresCard(),
-                new TripleTacticsThrustCard(),
-                new SkyStrikerAceRozeCard(),
-                new TradeInCard(),
-                new BlueEyesAlternativeWhiteDragonCard(),
-                new GalaxyEyesFullArmorPhotonDragonCard(),
-                new CardsOfConsonanceCard(),
-                new ElementalHEROStratosCard(),
-                new AzureEyesSilverDragonCard(),
-                new DragonShrineCard(),
-                new MulcharmyFuwalosCard(),
-                new DragonSpiritOfWhiteCard(),
-                new MiracleFusionCard(),
-                new TheMelodyOfAwakeningDragonCard(),
-                new TheBlackGoatLaughsCard(),
-                new SkyStrikerAirspaceAreaZeroCard(),
-                new ElementalHEROShadowMistCard(),
-                new CrystalWingSynchroDragonCard(),
-                new GamecielTheSeaTurtleKaijuCard(),
-                new ElementalHEROAquaNeosCard(),
-                new ElementalHEROShiningNeosWingmanCard(),
-                new SkyStrikerAceAzaleaTemperanceCard(),
-                new XtraHEROCrossCrusaderCard(),
-                new MaskedHERODarkLawCard(),
-                new BlueEyesSpiritDragonCard(),
-                new DestinyHERODestroyerPhoenixEnforcerCard(),
-                new SkyStrikerAceCamelliaCard(),
-                new ElementalHEROBlazemanCard(),
-                new SkyStrikerMobilizeEngageCard(),
-                new SkyStrikerAceKagariCard(),
-                new PhoenixWingWindBlastCard(),
-                new Number38HopeHarbingerDragonTitanicGalaxyCard(),
-                new HieraticSunDragonOverlordOfHeliopolisCard(),
-                new CrossoutDesignatorCard(),
-                new Number60DugaresTheTimelessCard(),
-                new UpstartGoblinCard(),
-                new TheWhiteStoneOfAncientsCard(),
-                new KarmaCutCard(),
-                new TerraformingCard(),
-                new GhostBelleHauntedMansionCard(),
-                new FavoriteContactCard(),
-                new SkyStrikerAceZekeCard(),
-                new SkyStrikerAceZeroCard(),
-                new TheWhiteStoneOfLegendCard(),
-                new FoolishBurialCard(),
-                new DrawbreadCard(),
-                new StardustSparkDragonCard(),
-                new BlueEyesWhiteDragonCard(),
-                new ElementalHERONeosCard(),
-                new SkyStrikerAceShizukuCard(),
-                new ElementalHEROFlameWingmanInfernalRageCard(),
-                new DrollLockBirdCard(),
-                new EffectVeilerCard(),
-                new SkyStrikerMechaWidowAnchorCard(),
-                new SkyStrikerAceAzaleaCard(),
-                new BystialDruiswurmCard(),
-                new DragonmaidCehrmbaCard(),
-                new DragonmaidLorparCard(),
-                new KitchenDragonmaidCard(),
-                new HarpiesFeatherDusterCard(),
-                new LightAndDarknessDragonlordCard(),
-                new HieraticSealCard(),
-                new DragonmaidSheouCard(),
-                new NibiruCard(),
-                new SPLittleKnightCard(),
-                new ChamberDragonmaidCard(),
-                new BystialMagnamhutCard(),
-                new DragonmaidChangeoverCard(),
-                new HouseDragonmaidCard(),
-                new SolemnJudgmentCard(),
-                new DragonmaidTinkhecCard(),
-                new LadysDragonmaidCard(),
-                new PotOfGreedCard(),
-                new DragonmaidTidyingCard(),
-                new DarkEndEvaporationDragonCard(),
-                new PredaplantDragostapeliaCard(),
-                new FiliaRegisCard(),
-                new StrikerDragonCard(),
-                new DragonmaidHospitalityCard(),
-                new ParlorDragonmaidCard(),
-                new BorreloadFuriousDragonCard(),
-                new TyphonSkyCrisisCard(),
-            });
+                if (!source.TryGetValue(card.CardId, out string json))
+                    throw new FormatException("Missing rules for " + card.CardId);
+                try
+                {
+                    var definition = ConfiguredCardRules.Parse(json);
+                    if (card.IsNormal && definition.programs.Length != 0 || card.Kind != RuleCardKind.Monster && definition.procedures.Length != 0)
+                        throw new FormatException("Ability or summon procedure is incompatible with this card type");
+                    rules.Add(new ConfiguredCardRules(card.CardId, definition, printed.Recipes));
+                    foreach (var program in definition.programs)
+                    {
+                        compiled.Add(program.Id);
+                        if (program.Kind == "Triggered" && !card.Abilities.Any(a => a.Id == program.Id))
+                            throw new FormatException("Missing trigger prompt for " + program.Id);
+                        foreach (var action in program.Actions)
+                            if (action.Op == "GrantEffect" || action.Op == "CopyEffect" || action.Op == "RemoveEffect")
+                                references.Add((program.Id, action.Program));
+                    }
+                    // Canonicalize field defaults and whitespace before calculating the package identity.
+                    identity.Append(card.CardId).Append('\n')
+                        .Append(Newtonsoft.Json.JsonConvert.SerializeObject(definition)).Append('\n');
+                }
+                catch (Exception error) when (error is ArgumentException || error is FormatException
+                    || error is InvalidOperationException || error is Newtonsoft.Json.JsonException)
+                {
+                    throw new FormatException("GameConfig/Effects/" + card.CardId + ".json: " + error.Message, error);
+                }
+            }
+            foreach (var reference in references)
+                if (!compiled.Contains(reference.Program))
+                    throw new FormatException(reference.Owner + ": unknown atom program " + reference.Program);
+            using var hash = System.Security.Cryptography.SHA256.Create();
+            fingerprint = BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(identity.ToString())))
+                .Replace("-", "").ToLowerInvariant();
+            return new CardRuleCatalog(printed, rules);
+        }
     }
 }

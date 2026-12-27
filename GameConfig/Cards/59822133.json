@@ -1,0 +1,24 @@
+{
+  "cardId": "59822133",
+  "kind": "Monster",
+  "frame": "Synchro",
+  "level": 9,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 2500,
+  "defense": 3000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    221
+  ],
+  "originalNameId": "59822133",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "青眼の精霊龍",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%9D%92%E7%9C%BC%E3%81%AE%E7%B2%BE%E9%9C%8A%E9%BE%8D",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

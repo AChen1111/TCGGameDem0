@@ -12,14 +12,25 @@ namespace AChen.Duel.Presentation
         public int Count(int player) => m_seats[player].Count;
         public int[][] Capture() => m_seats.Select(seat => seat.ToArray()).ToArray();
         public void Clear() { foreach (var seat in m_seats) seat.Clear(); }
+        readonly HashSet<int> m_members = new();
+        readonly List<int>[] m_previous = { new(), new() };
+        public IReadOnlyList<int> Previous(int player) => m_previous[player];
         public void Update(IReadOnlyList<CardView> cards)
         {
             for (int player = 0; player < m_seats.Length; player++)
             {
-                var hand = cards.Where(c => c.Owner == player && c.Zone.Kind == DuelZone.Hand).Select(c => c.InstanceId).ToArray();
-                var members = new HashSet<int>(hand);
-                m_seats[player].RemoveAll(id => !members.Contains(id));
-                foreach (int id in hand) if (!m_seats[player].Contains(id)) m_seats[player].Add(id);
+                var hand = m_seats[player];
+                var previous = m_previous[player];
+                previous.Clear();
+                previous.AddRange(hand);
+                m_members.Clear();
+                for (int i = 0; i < cards.Count; ++i)
+                    if (cards[i].Owner == player && cards[i].Zone.Kind == DuelZone.Hand)
+                        m_members.Add(cards[i].InstanceId);
+                for (int i = hand.Count - 1; i >= 0; --i)
+                    if (!m_members.Remove(hand[i])) hand.RemoveAt(i);
+                for (int i = 0; i < cards.Count; ++i)
+                    if (m_members.Remove(cards[i].InstanceId)) hand.Add(cards[i].InstanceId);
             }
         }
     }

@@ -1,0 +1,30 @@
+{
+  "programs": [
+    {
+      "Id": "35261759.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "BanishTopFaceDown",
+          "Subject": "OwnDeck",
+          "Value": 10
+        }
+      ],
+      "UsageKey": "35261759",
+      "Limit": 1,
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 2
+        }
+      ]
+    }
+  ]
+}

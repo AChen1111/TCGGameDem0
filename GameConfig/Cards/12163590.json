@@ -1,0 +1,24 @@
+{
+  "cardId": "12163590",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 9,
+  "attribute": "Dark",
+  "race": "Dragon",
+  "attack": 2800,
+  "defense": 1800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    307
+  ],
+  "originalNameId": "12163590",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "ドラゴンメイド・シュテルン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3%E3%83%A1%E3%82%A4%E3%83%89%E3%83%BB%E3%82%B7%E3%83%A5%E3%83%86%E3%83%AB%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

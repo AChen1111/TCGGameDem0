@@ -1,0 +1,22 @@
+{
+  "cardId": "50005218",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Field",
+  "setCodes": [
+    277
+  ],
+  "originalNameId": "50005218",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "閃刀空域－エリアゼロ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%96%83%E5%88%80%E7%A9%BA%E5%9F%9F%EF%BC%8D%E3%82%A8%E3%83%AA%E3%82%A2%E3%82%BC%E3%83%AD",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

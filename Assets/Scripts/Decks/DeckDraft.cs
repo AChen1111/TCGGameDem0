@@ -21,9 +21,11 @@ namespace AChen.Decks
             m_extra = source.ExtraDeck.ToList();
         }
         /// <summary>设置该版本的总张数；0 可移除已下架卡，便于修复旧卡组。保存时统一校验规则。</summary>
-        public void SetCardCount(string cardId, int rarity, int count, DeckRulesConfiguration rules)
+        public void SetCardCount(string cardId, int rarity, int count, DeckRulesConfiguration rules, string artId = null)
         {
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+            artId ??= cardId;
+            string canonical = rules?.ResolveCardId(cardId) ?? cardId;
             DeckSection section = default;
             if (count > 0)
             {
@@ -31,11 +33,12 @@ namespace AChen.Decks
                 if (rules == null) throw new InvalidOperationException("组卡配置未就绪");
                 if (!rules.TryGetSection(cardId, out section)) throw new ArgumentException("未知卡牌: " + cardId, nameof(cardId));
             }
-            // 先从两个分区移除同一版本，再按当前规则放回，避免旧分区或重复条目残留。
+            // 只替换同画、同材质的记录。其他画共用库存，但数量不能被本次编辑覆盖。
             // count 为 0 时只做移除，不要求该卡仍存在于当前配置中。
-            m_main.RemoveAll(x => x != null && x.CardId == cardId && x.Rarity == rarity);
-            m_extra.RemoveAll(x => x != null && x.CardId == cardId && x.Rarity == rarity);
-            if (count > 0) (section == DeckSection.Main ? m_main : m_extra).Add(new DeckCardEntry(cardId, rarity, count));
+            bool Match(DeckCardEntry x) => x != null && x.CardId == canonical && x.ArtId == artId && x.Rarity == rarity;
+            m_main.RemoveAll(Match);
+            m_extra.RemoveAll(Match);
+            if (count > 0) (section == DeckSection.Main ? m_main : m_extra).Add(new DeckCardEntry(canonical, rarity, count, artId));
         }
 
         /// <summary>导出当前内容，并保留来源卡组的版本供服务器检查并发保存冲突。</summary>

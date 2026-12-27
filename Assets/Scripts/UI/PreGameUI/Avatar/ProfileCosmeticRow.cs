@@ -19,6 +19,7 @@ public sealed class ProfileCosmeticRow : MonoBehaviour, IRowItem<ProfileCosmetic
             int index = rowIndex * m_Items.Length + i;
             m_Items[i].gameObject.SetActive(index < allData.Count);
             if (index < allData.Count) m_Items[i].Bind(allData[index], index, index == selectedIndex, onSelected);
+            else m_Items[i].ResetForPool();
         }
     }
 }

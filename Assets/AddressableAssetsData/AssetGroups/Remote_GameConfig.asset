@@ -71,6 +71,13 @@ MonoBehaviour:
     - GameConfig
     - GameConfigGenerated
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74435e2625d941e4cb764d777c492d37
+    m_Address: GameConfig/duel-summon
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    - GameConfigGenerated
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 749246588097ca74a9d547dfc9dbf597
     m_Address: GameConfig/wallpapers
     m_ReadOnly: 0
@@ -92,6 +99,13 @@ MonoBehaviour:
     - GameConfig
     - GameConfigGenerated
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8dd9e2e599b1e42418c5f24b4809a38b
+    m_Address: GameConfig/duel-effects
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    - GameConfigGenerated
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 926a35f00a1b47744b8f79918673dc81
     m_Address: GameConfig/avatars
     m_ReadOnly: 0
@@ -101,6 +115,13 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b1f683385260647499c2b9139287d512
     m_Address: GameConfig/Cards
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - GameConfig
+    - GameConfigGenerated
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b68ea7554d4da8344a422bbb283ebad4
+    m_Address: GameConfig/duel-catalog
     m_ReadOnly: 0
     m_SerializedLabels:
     - GameConfig
@@ -128,13 +149,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e591b79a114e16f41b080d849ae0eb76
     m_Address: GameConfig/card-crafting
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - GameConfig
-    - GameConfigGenerated
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e6b7c3be17686494ab2dcde148502a59
-    m_Address: GameConfig/card-name-catalog
     m_ReadOnly: 0
     m_SerializedLabels:
     - GameConfig

@@ -66,7 +66,8 @@ public class ActivityWindow : AWindowController
             row.Bind(item, id == m_selected, () => { m_selected = id; Render(); });
         }
         var selected = items.Single(x => x.Definition.Id == m_selected);
-        m_Detail.Bind(m_UIFrame.Pools, selected, Manager, Claim, id => { m_selected = id; Render(); }, ScreenToken);
+        m_Detail.Bind(m_UIFrame.Pools, selected, Manager, Claim, id => { m_selected = id; Render(); }, ScreenToken,
+            entries => RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(entries, 0)));
     }
     void Claim(string entry)
     {

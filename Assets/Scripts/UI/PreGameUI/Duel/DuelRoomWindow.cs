@@ -67,6 +67,7 @@ public sealed class DuelRoomWindow : AWindowController
         Session.Changed -= Render;
         m_busy = false;
         m_rows.Clear();
+        foreach (var portrait in m_Portraits) portrait.ResetForPool();
     }
 
     void Refresh() => Execute(Session.RefreshRoomsAsync, "读取决斗房间", "err.duel.rooms");
@@ -119,7 +120,11 @@ public sealed class DuelRoomWindow : AWindowController
         var hasRoom = session.Room != null;
         m_GoRoom.SetActive(hasRoom); m_TxtNoRoom.gameObject.SetActive(!hasRoom);
         m_BtnCreate.interactable = m_BtnJoin.interactable = m_InpCode.interactable = !busy && !hasRoom;
-        if (!hasRoom) return;
+        if (!hasRoom)
+        {
+            foreach (var portrait in m_Portraits) portrait.ResetForPool();
+            return;
+        }
 
         var current = session.Room;
         m_TxtRoom.text = current.Players.First(p => p.Seat == 0).Nickname + "的房间\n" + current.Code;
@@ -131,6 +136,7 @@ public sealed class DuelRoomWindow : AWindowController
             m_Names[seat].text = player == null ? "等待加入" : player.Nickname;
             m_Readies[seat].text = player == null ? "空闲席位" : player.Ready ? "已准备" : "未准备";
             if (player != null) m_Portraits[seat].SetPortrait(player.AvatarId, player.AvatarFrameId);
+            else m_Portraits[seat].ResetForPool();
         }
         var localPlayer = current.Players.First(p => p.Seat == current.LocalSeat);
         m_DropDeck.ClearOptions();

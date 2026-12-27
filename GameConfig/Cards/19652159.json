@@ -1,0 +1,22 @@
+{
+  "cardId": "19652159",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 10,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 3400,
+  "defense": 3000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "19652159",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "光と闇の竜王",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%85%89%E3%81%A8%E9%97%87%E3%81%AE%E7%AB%9C%E7%8E%8B",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

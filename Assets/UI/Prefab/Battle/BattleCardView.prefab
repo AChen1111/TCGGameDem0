@@ -539,6 +539,7 @@ MonoBehaviour:
   m_turn: {fileID: 3804732112337013568}
   m_back: {fileID: 2800000, guid: cad2e7c95c71a994f9c75597b88e13c8, type: 3}
   m_stats: {fileID: 3802405379818332813}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
 --- !u!1 &1167609890770523012
 GameObject:
   m_ObjectHideFlags: 0

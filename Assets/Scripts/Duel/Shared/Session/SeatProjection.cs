@@ -26,8 +26,13 @@ namespace AChen.Duel.Core
         public string OptionToken { get; }
         public string Label { get; }
         public string DefinitionId { get; }
-        internal ProjectedDecisionOption(string token, string label, string definition, CardRef card)
-        { OptionToken = token; Label = label; DefinitionId = definition; CardReference = card; }
+        public string ArtId { get; }
+        public int Rarity { get; }
+        internal ProjectedDecisionOption(string token, string label, CardRef card, string definition, string artId, int rarity)
+        {
+            OptionToken = token; Label = label; CardReference = card;
+            DefinitionId = definition; ArtId = artId; Rarity = rarity;
+        }
     }
 
     public sealed class ProjectedAction
@@ -83,6 +88,8 @@ namespace AChen.Duel.Core
         public int Player { get; }
         public string ViewCardId { get; }
         public string DefinitionId { get; }
+        public string ArtId { get; }
+        public int Rarity { get; }
         public DuelZone From { get; }
         public DuelZone To { get; }
         public int Amount { get; }
@@ -97,6 +104,8 @@ namespace AChen.Duel.Core
             EventId = fact.Id; Kind = fact.Kind; Player = fact.Player; From = fact.From; To = fact.To;
             Amount = fact.Amount; ViewCardId = visible ? viewId : "";
             DefinitionId = visible ? fact.DefinitionId : "";
+            ArtId = visible && fact.After != null ? fact.After.ArtId : DefinitionId;
+            Rarity = visible && fact.After != null ? fact.After.Rarity : 0;
             Attack = visible && fact.HasCard ? fact.Attack : (int?)null;
             Defense = visible && fact.HasCard ? fact.Defense : null;
             DeclaredNameId = fact.DeclaredNameId;
@@ -141,6 +150,8 @@ namespace AChen.Duel.Core
         public int MaterialCount { get; set; }
         public string ViewCardId { get; }
         public string DefinitionId { get; }
+        public string ArtId { get; }
+        public int Rarity { get; }
         public int Owner { get; }
         public int Controller { get; }
         public DuelZone Zone { get; }
@@ -152,6 +163,8 @@ namespace AChen.Duel.Core
         {
             Negated = known && card.Negated; Level = known ? card.CurrentLevel : 0;
             ViewCardId = viewId; DefinitionId = known ? card.DefinitionId : "";
+            ArtId = known ? card.ArtId : "";
+            Rarity = known ? card.Rarity : 0;
             Owner = card.Owner; Controller = card.Controller; Zone = card.Zone;
             Slot = card.Slot; Position = card.Position; Attack = known ? card.CurrentAtk : (int?)null;
             Defense = known ? card.CurrentDef : null;
@@ -172,6 +185,7 @@ namespace AChen.Duel.Core
         public string EndReason { get; }
         public IReadOnlyList<DuelPlayerSnapshot> Players { get; }
         public IReadOnlyList<string> MainDeckDefinitions { get; }
+        public IReadOnlyList<DuelAppearance> MainDeckAppearances { get; }
         public IReadOnlyList<ProjectedCard> Cards { get; }
         public IReadOnlyList<ProjectedChainLink> Chain { get; }
         public ProjectedDecision Decision { get; }
@@ -183,8 +197,14 @@ namespace AChen.Duel.Core
             Turn = state.Turn; TurnPlayer = state.TurnPlayer; Phase = state.Phase; Window = state.Window;
             WaitingSeat = state.WaitingSeat; Finished = state.Finished; Winner = state.Winner; EndReason = state.EndReason;
             Players = Array.AsReadOnly(new[] { new DuelPlayerSnapshot(state, 0), new DuelPlayerSnapshot(state, 1) });
-            MainDeckDefinitions = Array.AsReadOnly(state.Cards.Where(c => c.Owner == seat && c.Zone == DuelZone.Deck)
-                .Select(c => c.DefinitionId).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+            // 只返回本席位主卡组构成。按卡名和外观排序，不透露牌序、卡牌实例号或牌库句柄。
+            var deck = state.Cards.Where(c => c.Owner == seat && c.Zone == DuelZone.Deck)
+                .OrderBy(c => c.DefinitionId, StringComparer.Ordinal).ThenBy(c => c.ArtId, StringComparer.Ordinal)
+                .ThenBy(c => c.Rarity).ToArray();
+            MainDeckDefinitions = Array.AsReadOnly(deck.Select(c => c.DefinitionId).ToArray());
+            MainDeckAppearances = deck.Any(c => c.ArtId != c.DefinitionId || c.Rarity != 0)
+                ? Array.AsReadOnly(deck.Select(c => new DuelAppearance(c.ArtId, c.Rarity)).ToArray())
+                : Array.Empty<DuelAppearance>();
             Cards = Array.AsReadOnly(cards.ToArray());
             Decision = decision;
             Actions = Array.AsReadOnly(actions.ToArray());
@@ -232,17 +252,21 @@ namespace AChen.Duel.Core
             foreach (var fact in events)
             {
                 bool visible = (fact.VisibleToMask & (1 << m_seat)) != 0;
+                // 移动事件的掩码合并了前后区域。公开牌重新盖放后不可用来源事件关联新暗牌。
+                if (fact.Kind == DuelEventKind.Moved && fact.After != null)
+                    visible &= (fact.After.VisibleToMask & (1 << m_seat)) != 0;
                 string handle = "";
                 if (visible && fact.HasCard)
                     handle = ExistingHandle(fact.Card);
                 var projected = new ProjectedDuelEvent(fact, visible, handle);
-                if (fact.Before != null && (fact.Before.VisibleToMask & (1 << m_seat)) != 0)
+                if (visible && fact.Before != null && (fact.Before.VisibleToMask & (1 << m_seat)) != 0)
                     projected.PreviousViewCardId = ExistingHandle(fact.Before.Ref);
                 projected.AttackerViewCardId = ExistingHandle(fact.BattleAttacker);
                 projected.TargetViewCardId = ExistingHandle(fact.BattleTarget);
                 if (visible && fact.After != null)
                     projected.Origin = new ProjectedCard(handle, new DuelCardState {
                         DefinitionId = fact.After.DefinitionId, Owner = fact.After.Owner, Controller = fact.After.Controller,
+                        ArtId = fact.After.ArtId, Rarity = fact.After.Rarity,
                         Zone = fact.After.Zone, Slot = fact.After.Slot, Position = fact.After.Position,
                         CurrentAtk = fact.After.Attack, CurrentDef = fact.After.Defense, CurrentLevel = fact.After.Level,
                         Negated = fact.After.Negated }, true) { MaterialCount = fact.After.MaterialCount };
@@ -314,21 +338,27 @@ namespace AChen.Duel.Core
                 string token = Guid.NewGuid().ToString("N");
                 m_options.Add(token, new DecisionOption { Id = option.Id, Label = option.Label, Card = option.Card,
                     HasCard = option.HasCard, Value = option.Value, DestinationZone = option.DestinationZone });
-                string definition = "", label = option.Label;
+                string definition = "", artId = "", label = option.Label, viewCardId = "";
+                int rarity = 0;
                 if (option.HasCard)
                 {
                     var card = state.Cards.Single(c => c.Ref.Equals(option.Card));
-                    bool known = Known(card);
-                    definition = known ? card.DefinitionId : "";
-                    if (!known) label = "未知卡牌";
+                    viewCardId = Handle(card);
+                    if (Known(card))
+                    {
+                        definition = card.DefinitionId;
+                        artId = card.ArtId;
+                        rarity = card.Rarity;
+                    }
+                    else label = "未知卡牌";
                 }
-                var projected = new ProjectedDecisionOption(token, label, definition, option.HasCard ? option.Card : default);
+                var projected = new ProjectedDecisionOption(token, label, option.HasCard ? option.Card : default,
+                    definition, artId, rarity) { ViewCardId = viewCardId };
                 if (decision.Kind == DecisionKind.ChooseZone)
                 {
                     projected.DestinationZone = option.DestinationZone;
                     projected.Slot = int.Parse(option.Value, System.Globalization.CultureInfo.InvariantCulture);
                 }
-                if (option.HasCard) projected.ViewCardId = Handle(state.Cards.Single(c => c.Ref.Equals(option.Card)));
                 options.Add(projected);
             }
             m_decision = new ProjectedDecision(decision, options.OrderBy(x => x.DefinitionId, StringComparer.Ordinal)

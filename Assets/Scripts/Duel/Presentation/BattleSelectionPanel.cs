@@ -40,6 +40,10 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     [SerializeField] UnityEngine.UI.ScrollRect m_scroll;
     readonly List<string> m_selected = new List<string>();
     readonly UIPooledList<BattleSelectionItem> m_items = new();
+    const int NamesPerPage = 5;
+    const int ServerPageSize = 100;
+    int m_firstName;
+    float m_queryAt = -1;
     DuelSelectionView m_choice = DuelSelectionView.Empty;
     DuelSelectionOption[] m_filtered = Array.Empty<DuelSelectionOption>();
     bool Browsing => Properties.BrowseZone.HasValue;
@@ -53,7 +57,11 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
         m_confirm.gameObject.SetActive(!Browsing);
         m_cancel.gameObject.SetActive(true);
         m_TxtCancel.text = Browsing ? "关闭" : "取消";
-        m_search.onValueChanged.AddListener(Filter);
+        m_previous.onClick.AddListener(PreviousPage);
+        m_next.onClick.AddListener(NextPage);
+        m_search.characterLimit = 128;
+        ((TMP_Text)m_search.placeholder).text = LocalizationService.GetText("ui.workshop.search");
+        m_search.onValueChanged.AddListener(SearchChanged);
         Properties.Scene.Source.Changed += Changed;
         if (Browsing)
         {
@@ -61,7 +69,9 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
             m_title.text = (zone.Player == 0 ? "我方 · " : "对方 · ") + BattleLabels.Zone(zone.Kind) + " · " + Properties.Cards.Sum(c => c.Count);
             m_cancel.interactable = true; m_search.gameObject.SetActive(false);
             ((RectTransform)m_scroll.transform).anchoredPosition = new Vector2(0, -50);
-            m_filtered = Properties.Cards.SelectMany(c => Enumerable.Range(0, c.Count).Select(i => new DuelSelectionOption(c.CardId + ":" + i, c.Known ? "" : "隐藏卡牌", c.Known ? c.DefinitionId : "", c.CardId))).ToArray();
+            m_filtered = Properties.Cards.SelectMany(c => Enumerable.Range(0, c.Count).Select(i =>
+                new DuelSelectionOption(c.CardId + ":" + i, c.Known ? "" : "隐藏卡牌",
+                    c.Known ? c.DefinitionId : "", c.CardId, c.ArtId, c.Rarity))).ToArray();
             Draw();
         }
         else Refresh();
@@ -76,15 +86,74 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     {
         var choice = Properties.Scene.Source.Current.Choice;
         if (choice.Id == m_choice.Id) return;
+        bool continuing = m_choice.RemoteNames && choice.RemoteNames;
         m_choice = choice; m_selected.Clear();
         m_title.text = choice.Prompt; m_cancel.interactable = choice.CanCancel;
-        m_search.gameObject.SetActive(choice.Searchable); m_search.SetTextWithoutNotify("");
+        m_search.gameObject.SetActive(choice.Searchable);
+        m_previous.gameObject.SetActive(choice.Searchable);
+        m_next.gameObject.SetActive(choice.Searchable);
+        m_page.gameObject.SetActive(choice.Searchable);
+        if (!continuing)
+        {
+            m_queryAt = -1;
+            m_firstName = 0;
+            m_search.SetTextWithoutNotify("");
+        }
         ((RectTransform)m_scroll.transform).anchoredPosition = new Vector2(0, choice.Searchable ? -80 : -50);
-        Filter("");
+        Filter(m_search.text.Trim());
+    }
+    void SearchChanged(string text)
+    {
+        m_firstName = 0;
+        m_selected.Clear();
+        if (!m_choice.RemoteNames) { Filter(text.Trim()); return; }
+        m_queryAt = Time.unscaledTime + .15f;
+        WaitForNames();
+    }
+    void Update()
+    {
+        if (m_queryAt < 0 || Time.unscaledTime < m_queryAt) return;
+        m_queryAt = -1;
+        Properties.Scene.Source.Submit(new QueryDuelNames(m_search.text.Trim(), 0));
+    }
+    void WaitForNames()
+    {
+        m_items.Clear();
+        m_page.text = "查询中";
+        m_next.interactable = m_previous.interactable = m_confirm.interactable = false;
+    }
+    void PreviousPage() => TurnPage(-NamesPerPage);
+    void NextPage() => TurnPage(NamesPerPage);
+    void TurnPage(int change)
+    {
+        m_selected.Clear();
+        m_firstName += change;
+        int offset = m_firstName / ServerPageSize * ServerPageSize;
+        if (m_choice.RemoteNames && offset != m_choice.NameOffset)
+        {
+            WaitForNames();
+            Properties.Scene.Source.Submit(new QueryDuelNames(m_search.text.Trim(), offset));
+            return;
+        }
+        Filter(m_search.text.Trim());
     }
     void Filter(string query)
     {
-        m_filtered = m_choice.Options.Where(o => o.Label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToArray(); Draw();
+        if (!m_choice.Searchable)
+        {
+            m_filtered = m_choice.Options.ToArray();
+            Draw();
+            return;
+        }
+        if (m_choice.RemoteNames && (m_choice.NameQuery != query || m_queryAt >= 0)) return;
+        var matches = m_choice.RemoteNames ? m_choice.Options : m_choice.Options
+            .Where(o => o.SearchText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
+        int total = m_choice.RemoteNames ? m_choice.NameTotal : matches.Count;
+        m_filtered = matches.Skip(m_firstName - m_choice.NameOffset).Take(NamesPerPage).ToArray();
+        m_previous.interactable = m_firstName > 0;
+        m_next.interactable = m_firstName + NamesPerPage < total;
+        m_page.text = total == 0 ? "无结果" : $"{1 + m_firstName / NamesPerPage} / {(total + NamesPerPage - 1) / NamesPerPage}";
+        Draw();
     }
     void Draw()
     {
@@ -93,7 +162,7 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
         {
             var option = m_filtered[i];
             var item = m_items[i];
-            item.Bind(Properties.Scene, option, Select);
+            item.Bind(option, Select);
             item.SetSelected(m_selected.IndexOf(option.Key) + 1);
         }
         UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(m_content);
@@ -105,7 +174,7 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
         if (Browsing)
         {
             if (option.DefinitionId.Length == 0) return;
-            Properties.Scene.InspectChoice(option.DefinitionId);
+            Properties.Scene.InspectChoice(option);
             if (option.CardId != 0 && Properties.Scene.Source.Mode != DuelSessionMode.Replay)
                 Properties.Scene.ShowCardActions(option.CardId, item.ScreenAnchor(Properties.Scene.BattleUICamera));
             return;
@@ -118,7 +187,7 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
             m_selected.Add(option.Key);
         }
         if (m_choice.PreviewAttack) Properties.Scene.Source.Submit(new PreviewDuelTarget(m_selected.Count == 0 ? -1 : option.CardId));
-        if (option.DefinitionId.Length > 0) Properties.Scene.InspectChoice(option.DefinitionId);
+        if (option.DefinitionId.Length > 0) Properties.Scene.InspectChoice(option);
         for (int i = 0; i < m_items.Count; i++) m_items[i].SetSelected(m_selected.IndexOf(m_filtered[i].Key) + 1);
         Count();
     }
@@ -135,6 +204,9 @@ public sealed class BattleSelectionPanel : APanelController<BattleSelectionPrope
     void Unbind()
     {
         Properties.Scene.Source.Changed -= Changed;
+        m_previous.onClick.RemoveListener(PreviousPage);
+        m_next.onClick.RemoveListener(NextPage);
+        m_queryAt = -1;
         m_confirm.onClick.RemoveAllListeners(); m_cancel.onClick.RemoveAllListeners(); m_search.onValueChanged.RemoveAllListeners();
         m_items.Clear();
         m_selected.Clear();

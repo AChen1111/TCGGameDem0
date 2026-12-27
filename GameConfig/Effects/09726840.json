@@ -1,0 +1,69 @@
+{
+  "programs": [
+    {
+      "Id": "09726840.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Empty",
+          "Subject": "OwnMainMonsters"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Set=4373;HasSummonPermission"
+        },
+        {
+          "Op": "CanFreeExtraZone",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "RestrictExtraSet",
+          "Subject": "Self",
+          "Duration": "Turn",
+          "Value": 4373
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource",
+          "Prompt": "选择送去墓地的其他卡"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "SummonExtraZone",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Set=4373",
+          "Prompt": "选择特殊召唤的闪刀姬",
+          "Condition": "Moved"
+        },
+        {
+          "Op": "BonusByAttributes",
+          "Subject": "Selected",
+          "Filter": "Set=4373",
+          "Condition": "Moved",
+          "ValueFrom": "16;32",
+          "Value": 1000
+        }
+      ]
+    }
+  ]
+}

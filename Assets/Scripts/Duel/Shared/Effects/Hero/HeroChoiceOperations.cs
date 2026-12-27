@@ -24,13 +24,5 @@ namespace AChen.Duel.Core
             }
             return true;
         }
-        public static IEnumerable<DuelCardState> HeroGrave(EffectContext context) => context.State.Cards.Where(card =>
-            card.Owner == context.Player && card.Zone == DuelZone.Graveyard
-            && context.Catalog.Get(card.DefinitionId).Kind == RuleCardKind.Monster && context.Catalog.Get(card.DefinitionId).BelongsTo(0x8));
-        public static void BanishCost(EffectContext context, DuelCommand command, DuelChainLink link)
-        {
-            foreach (int id in command.Cards)
-            { var card = context.Card(id); link.Costs.Add(card.Ref); context.MoveAsCost(card, DuelZone.Banished); }
-        }
     }
 }

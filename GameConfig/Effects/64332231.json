@@ -1,0 +1,36 @@
+{
+  "programs": [
+    {
+      "Id": "64332231.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "TributeAny",
+          "Subject": "OwnHandAndMonsters",
+          "Filter": "Monster",
+          "Prompt": "选择一只要解放的怪兽"
+        },
+        {
+          "Op": "DestroyByTributeCount",
+          "Subject": "Field",
+          "Prompt": "选择同等数量的场上卡破坏"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "programs": [
+    {
+      "Id": "32600024.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Set=307;NonMonster"
+        }
+      ]
+    },
+    {
+      "Id": "32600024.2",
+      "Kind": "Triggered",
+      "Trigger": "BattleStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307;Level>=7"
+        }
+      ]
+    }
+  ]
+}

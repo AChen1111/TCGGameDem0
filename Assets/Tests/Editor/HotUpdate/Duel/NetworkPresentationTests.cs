@@ -74,6 +74,50 @@ public sealed class NetworkPresentationTests
             preview ?? ((_, _, _) => UniTask.FromResult(new DuelPreviewDto { Cards = Array.Empty<DuelPreviewEntryDto>() })),
             (_, _, _, _) => UniTask.FromResult(new DuelNamePageDto { Items = Array.Empty<DuelNameDto>() }));
 
+    [Test]
+    public void JoiningAndReconnectingRequireTheSameRulePackageAndProtocol()
+    {
+        var room = Room(0);
+        var current = Core.DuelRulePackage.CreateDefault(Core.DuelCardCatalog.CreateDefault());
+        room.ProtocolVersion = current.ProtocolVersion;
+        room.RulePackageHash = current.Fingerprint;
+        Assert.That(DuelClientSession.RequireCurrentRules(room), Is.EqualTo(current.Fingerprint));
+        room.RulePackageHash = "not-the-current-package";
+        Assert.That(Assert.Throws<BackendApiException>(() => DuelClientSession.RequireCurrentRules(room)).Code,
+            Is.EqualTo("DUEL_RULE_PACKAGE_MISMATCH"));
+        room.RulePackageHash = current.Fingerprint;
+        ++room.ProtocolVersion;
+        Assert.Throws<BackendApiException>(() => DuelClientSession.RequireCurrentRules(room));
+    }
+
+    [Test]
+    public void CardAppearanceTracksCopiesAcrossTheWireWhileLegacyFramesUseTheOriginalArt()
+    {
+        const string ash = "14558127", alternate = "14558128";
+        var room = Room(0);
+        var first = room.Duel.Cards[0];
+        first.DefinitionId = ash;
+        first.ArtId = alternate;
+        first.Rarity = 1;
+        room.Duel.Cards[1].DefinitionId = ash;
+        room.Duel.MainDeckDefinitions = new[] { ash, ash };
+        room.Duel.MainDeckAppearances = new[]
+        {
+            new DuelAppearanceDto { ArtId = ash }, new DuelAppearanceDto { ArtId = alternate, Rarity = 1 }
+        };
+        using var source = Source(BackendJson.DeserializeResponse<DuelRoomDto>(BackendJson.Serialize(room)));
+        var current = source.Current.Cards.Where(c => c.Known).ToArray();
+        Assert.That(current.Single(c => c.Owner == 0).ArtId, Is.EqualTo(alternate));
+        Assert.That(current.Single(c => c.Owner == 0).Rarity, Is.EqualTo(1));
+        Assert.That(current.Single(c => c.Owner == 1).ArtId, Is.EqualTo(ash));
+        Assert.That(source.Current.Cards.Where(c => !c.Known).All(c => c.ArtId == "" && c.Rarity == 0), Is.True);
+        var preview = source.PreviewZoneAsync(new ZoneRef(DuelZone.MainDeck, 0), default).GetAwaiter().GetResult();
+        Assert.That(preview.Single(c => c.ArtId == alternate).Rarity, Is.EqualTo(1));
+        var legacy = BackendJson.DeserializeResponse<DuelEventDto>("{\"definitionId\":\"14558127\"}");
+        Assert.That(legacy.ArtId, Is.EqualTo(ash));
+        Assert.That(legacy.Rarity, Is.Zero);
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     public void LocalSeatAlwaysMapsToBottomIncludingSharedExtraMonsterSlot(int seat)
@@ -220,5 +264,175 @@ public sealed class NetworkPresentationTests
         replay.SwitchView();
         Assert.That(replay.Current.Turn, Is.EqualTo(3));
         Assert.That(replay.Current.ViewingSeat, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void ReplaySeekRestoresInitialStateAndTurnBoundariesOnBothTracks()
+    {
+        DuelReplayTrackDto Track(int seat) => new()
+        {
+            Seat = seat, InitialRoom = Room(seat),
+            Frames = Enumerable.Range(2, 4).Select(turn => new DuelNoticeDto
+            {
+                Room = Room(seat, turn),
+                Frames = new[] { new DuelFrameDto { Snapshot = Snapshot(seat, turn),
+                    Event = new DuelEventDto { Kind = Core.DuelEventKind.TurnChanged, Turn = turn } } }
+            }).ToArray()
+        };
+        var replay = new ReplayDuelSession(new DuelReplayDto { Summary = new DuelReplaySummaryDto(),
+            Tracks = new[] { Track(0), Track(1) } });
+        replay.Start();
+        replay.Seek(replay.Length);
+        Assert.That(replay.AtEnd, Is.True);
+        replay.JumpTurn(-1);
+        Assert.That(replay.Current.Turn, Is.EqualTo(4));
+        Assert.That(replay.Position, Is.EqualTo(5));
+        replay.SwitchView();
+        replay.StepBy(-1);
+        replay.Tick(10);
+        Assert.That(replay.Current.ViewingSeat, Is.EqualTo(1));
+        Assert.That(replay.Current.Turn, Is.EqualTo(3));
+        Assert.That(replay.Current.Animating, Is.False);
+        Assert.That(replay.Paused, Is.True);
+        replay.Seek(0);
+        Assert.That(replay.Current.Turn, Is.EqualTo(1));
+        replay.TogglePause();
+        replay.Tick(1);
+        Assert.That(replay.Current.Turn, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void LoadingMoreNamesRetainsChoiceAndIgnoresSupersededResponses()
+    {
+        var room = Room(0);
+        room.Duel.WaitingSeat = 0;
+        room.Duel.Actions = new[] { new DuelActionDto { ActionToken = "declare",
+            Kind = Core.DuelCommandKind.Activate, SourceViewCardId = "field-a", RequiresNameDeclaration = true } };
+        var pending = new UniTaskCompletionSource<DuelNamePageDto>();
+        var expired = new UniTaskCompletionSource<DuelNamePageDto>();
+        var initial = new DuelNamePageDto { TotalCount = 101, Items = new[] { new DuelNameDto { NameId = "a", Chinese = "甲" } } };
+        using var source = new NetworkDuelSession(room, _ => Assert.Fail(), (_, _, _) => throw new InvalidOperationException(),
+            (_, query, offset, _) => offset > 0 ? expired.Task : query == "" ? UniTask.FromResult(initial) : pending.Task);
+        source.Start();
+        source.Submit(new BeginCardAction(1, "declare"));
+        var choice = source.Current.Choice;
+        Assert.That(choice.RemoteNames, Is.True);
+        source.Submit(new QueryDuelNames("", 100));
+        Assert.That(source.Current.Choice, Is.SameAs(choice));
+        source.Submit(new QueryDuelNames("乙", 0));
+        pending.TrySetResult(new DuelNamePageDto { TotalCount = 1, Items = new[] { new DuelNameDto { NameId = "b", Chinese = "乙" } } });
+        expired.TrySetResult(initial);
+        Assert.That(source.Current.Choice.NameQuery, Is.EqualTo("乙"));
+        Assert.That(source.Current.Choice.Options.Single().Key, Is.EqualTo("b"));
+    }
+
+    [Test]
+    public void TickingTheWaitingSeatReusesTheViewAndLeavesOtherZonesAlone()
+    {
+        var room = Room(0);
+        room.Duel.WaitingSeat = 0;
+        using var source = Source(room);
+        source.Start();
+        var view = source.Current;
+        source.Tick(.5f);
+        Assert.That(source.Current, Is.SameAs(view));
+        Assert.That(view.Seconds[0], Is.EqualTo(20.5f));
+        var changes = new BattleBoardChanges();
+        changes.Reset(view);
+        changes.Compare(view, 0);
+        Assert.That(changes.HasChanges, Is.False);
+        var card = view.Cards.First(x => x.Zone.Kind == DuelZone.Monster);
+        changes.Compare(view, card.InstanceId);
+        Assert.That(changes.CardChanged(card), Is.True);
+        Assert.That(changes.HandsChanged, Is.False);
+        Assert.That(changes.ZoneChanged(new ZoneRef(DuelZone.MainDeck, 0)), Is.False);
+    }
+
+    [Test]
+    public void OpponentXyzMaterialsKeepTheirIdentityThroughRevealAndDetachInLiveAndReplayFrames()
+    {
+        const string monster = "89631139", xyz = "01639384";
+        DuelCardDto Card(string token, Core.DuelZone zone, int slot = 0, string host = "") => new()
+        {
+            ViewCardId = token, DefinitionId = monster, Owner = 1, Controller = 1, Zone = zone, Slot = slot,
+            Position = zone == Core.DuelZone.Monster ? Core.CardPosition.FaceUpAttack : Core.CardPosition.FaceUp,
+            HostViewCardId = host
+        };
+        DuelCardDto Host(int count) => new()
+        {
+            ViewCardId = "xyz", DefinitionId = xyz, Owner = 1, Controller = 1, Zone = Core.DuelZone.Monster,
+            Slot = 2, Position = Core.CardPosition.FaceUpAttack, MaterialCount = count
+        };
+        DuelSeatDto Layout(params DuelCardDto[] cards)
+        {
+            var snapshot = Snapshot(0);
+            snapshot.Cards = cards;
+            snapshot.Players[1].ExtraDeckCount = cards.Any(c => c.DefinitionId == xyz) ? 0 : 1;
+            return snapshot;
+        }
+        DuelFrameDto Move(long id, string previous, Core.DuelZone from, DuelCardDto moved, params DuelCardDto[] others) => new()
+        {
+            Event = new DuelEventDto { EventId = id, Player = 1, Kind = Core.DuelEventKind.Moved,
+                PreviousViewCardId = previous, ViewCardId = moved.ViewCardId, DefinitionId = moved.DefinitionId,
+                From = from, To = moved.Zone, Origin = moved },
+            Snapshot = Layout(others.Append(moved).ToArray())
+        };
+        DuelNoticeDto Notice(long sequence, params DuelFrameDto[] frames)
+        {
+            var room = Room(0, sequence: sequence);
+            room.Duel = frames.Last().Snapshot;
+            return new DuelNoticeDto { Room = room, Frames = frames };
+        }
+
+        // 对手只能看到两张同名素材，宿主离开隐藏额外卡组时才出现公开句柄。
+        var initial = Room(0);
+        var other = Card("field-b", Core.DuelZone.Monster, 3);
+        initial.Duel = Layout(Card("field-a", Core.DuelZone.Monster, 1), other);
+        var remaining = Card("mat-b", Core.DuelZone.Material, host: "xyz");
+        var summon = Notice(11,
+            Move(1, "field-a", Core.DuelZone.Monster, Card("mat-a", Core.DuelZone.Material), other),
+            Move(2, "field-b", Core.DuelZone.Monster, Card("mat-b", Core.DuelZone.Material), Card("mat-a", Core.DuelZone.Material)),
+            Move(3, "", Core.DuelZone.ExtraDeck, Host(2), remaining, Card("mat-a", Core.DuelZone.Material, host: "xyz")));
+        var detach = Notice(12,
+            Move(4, "mat-a", Core.DuelZone.Material, Card("grave-a", Core.DuelZone.Graveyard), Host(1), remaining));
+
+        void Check(IDuelPresentationSource session, Action start, Action payCost)
+        {
+            var first = session.Current.InZone(new ZoneRef(DuelZone.Monster, 1, 1)).Single().InstanceId;
+            var second = session.Current.InZone(new ZoneRef(DuelZone.Monster, 1, 3)).Single().InstanceId;
+            var moves = new List<DuelViewChange>();
+            session.Changed += change => { if (change.Kind == DuelChangeKind.Move) moves.Add(change); };
+            start();
+            foreach (int id in new[] { first, second })
+            {
+                Assert.That(moves.Last().InstanceId, Is.EqualTo(id));
+                Assert.That(session.Current.Card(id).Zone.Kind, Is.EqualTo(DuelZone.Material));
+                Assert.That(session.Current.InZone(new ZoneRef(DuelZone.Material, 1)).All(c => c.HostInstanceId == 0), Is.True);
+                Assert.That(session.Current.InZone(new ZoneRef(DuelZone.ExtraDeck, 1)).Single().Known, Is.False);
+                session.FinishPresentation();
+            }
+
+            var host = session.Current.Cards.Single(c => c.Definition.CardId == xyz);
+            Assert.That(moves.Last().Origin.Kind, Is.EqualTo(DuelZone.ExtraDeck));
+            Assert.That(host.MaterialCount, Is.EqualTo(2));
+            Assert.That(session.Current.Card(first).HostInstanceId, Is.EqualTo(host.InstanceId));
+            Assert.That(session.Current.Card(second).HostInstanceId, Is.EqualTo(host.InstanceId));
+            session.FinishPresentation();
+            payCost();
+            Assert.That(moves.Select(m => m.InstanceId), Is.EqualTo(new[] { first, second, host.InstanceId, first }));
+            Assert.That(moves.Last().Origin, Is.EqualTo(new ZoneRef(DuelZone.Material, 1)));
+            Assert.That(session.Current.Card(first).Zone, Is.EqualTo(new ZoneRef(DuelZone.Graveyard, 1)));
+            Assert.That(session.Current.Card(first).HostInstanceId, Is.Zero);
+            Assert.That(session.Current.Card(second).HostInstanceId, Is.EqualTo(host.InstanceId));
+            Assert.That(session.Current.Card(host.InstanceId).MaterialCount, Is.EqualTo(1));
+            session.FinishPresentation();
+            Assert.That(session.Current.Animating, Is.False);
+        }
+
+        using var online = Source(initial);
+        Check(online, () => { online.Start(); online.Receive(summon); }, () => online.Receive(detach));
+        var replay = new ReplayDuelSession(new DuelReplayDto { Summary = new DuelReplaySummaryDto { LocalSeat = 0 },
+            Tracks = new[] { new DuelReplayTrackDto { Seat = 0, InitialRoom = initial, Frames = new[] { summon, detach } } } });
+        Check(replay, replay.Start, () => replay.Tick(1f));
     }
 }

@@ -854,13 +854,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotUpdate::CardDetailView
   m_BtnDim: {fileID: 3120310554499927442}
   m_RawCard: {fileID: 8846703554945733228}
-  m_Versions:
-  - {fileID: 2100000, guid: 5bc5e18be570db94ca79952a7d5b234f, type: 2}
-  - {fileID: 2100000, guid: 8c508bc93b437ba49ace2bef87dd5615, type: 2}
-  - {fileID: 2100000, guid: c5cc29e866aab374e86789714cee3667, type: 2}
-  - {fileID: 2100000, guid: e0acf6e226c821e4eab08a29e8774ddd, type: 2}
-  - {fileID: 2100000, guid: 40a20d7a16004954e950a0ebcc3cfcb4, type: 2}
-  m_BtnCard: {fileID: 0}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
+  m_LimitIcon: {fileID: 4176799261534803170}
+  m_BtnCard: {fileID: 6009283512019350581}
   m_ImgNameBase: {fileID: 2643175608583776429}
   m_TxtName: {fileID: 5645179364803611465}
   m_ImgAttr: {fileID: 1611254838460035194}
@@ -882,13 +878,6 @@ MonoBehaviour:
   m_TxtDesc: {fileID: 1479216368585420269}
   m_BtnPrev: {fileID: 5255376826910682247}
   m_BtnNext: {fileID: 5878696082578976368}
-  m_SpriteAttrLight: {fileID: 21300000, guid: 2f2edecb6ff6147603c65e40f701cd95, type: 3}
-  m_SpriteAttrDark: {fileID: 21300000, guid: 10994e138b0a4ff40a774fd59daf55d4, type: 3}
-  m_SpriteAttrFire: {fileID: 21300000, guid: b0483042edf74c5ccd4a517e317dc47a, type: 3}
-  m_SpriteAttrWater: {fileID: 21300000, guid: f2a96ce0bb7ebfde6c2c017736c4a8cd, type: 3}
-  m_SpriteAttrWind: {fileID: 21300000, guid: c751803be544e5bf20ec73f394a73ece, type: 3}
-  m_SpriteAttrEarth: {fileID: 21300000, guid: ecae28858d6185a301c07a94d14d3ec8, type: 3}
-  m_SpriteAttrDivine: {fileID: 21300000, guid: 6524b0a82a6b72e506cea45b23fe9c9a, type: 3}
   m_SpriteLevel: {fileID: 21300000, guid: 1ed1e7af0e94b9f438c2e4afbcf31543, type: 3}
   m_SpriteRank: {fileID: 21300000, guid: 64c746760c1ce7042a5570169d2d5c4c, type: 3}
   m_SpriteLink: {fileID: 21300000, guid: d35d96108ef50a84faaedff206d39c86, type: 3}
@@ -1663,7 +1652,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1955097992056060136}
   m_Father: {fileID: 4974533726683379922}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.205, y: 0.5}
@@ -4695,6 +4685,81 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: d35d96108ef50a84faaedff206d39c86, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &8628892934096529743
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1955097992056060136}
+  - component: {fileID: 7908387988717504991}
+  - component: {fileID: 4176799261534803170}
+  m_Layer: 5
+  m_Name: CardLimit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1955097992056060136
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8628892934096529743}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4973200173838482522}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.86}
+  m_AnchorMax: {x: 0.2, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &7908387988717504991
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8628892934096529743}
+  m_CullTransparentMesh: 1
+--- !u!114 &4176799261534803170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8628892934096529743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

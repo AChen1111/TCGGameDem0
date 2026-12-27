@@ -1,0 +1,15 @@
+{
+  "cardId": "56741506",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 0,
+      "anyOfEach": [
+        {
+          "monsterType": "Link"
+        }
+      ]
+    }
+  ]
+}

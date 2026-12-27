@@ -1,0 +1,20 @@
+{
+  "cardId": "06853254",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "06853254",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "復活の福音",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%BE%A9%E6%B4%BB%E3%81%AE%E7%A6%8F%E9%9F%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

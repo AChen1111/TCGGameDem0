@@ -1,0 +1,31 @@
+{
+  "programs": [
+    {
+      "Id": "83838727.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Costs": [
+        {
+          "Op": "PayLP",
+          "Subject": "Self",
+          "Value": 200
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "83838727",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "DrawAndCheckAttribute",
+          "Subject": "OwnGraveyard",
+          "Filter": "Monster",
+          "Prompt": "选择丢弃的手卡"
+        }
+      ]
+    }
+  ]
+}

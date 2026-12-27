@@ -1,0 +1,40 @@
+{
+  "programs": [
+    {
+      "Id": "63166096.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Empty",
+          "Subject": "OwnMainMonsters"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Set=277;ExcludeOwnName"
+        },
+        {
+          "Op": "AskIfCount",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell",
+          "Value": 3,
+          "Condition": "Moved",
+          "Prompt": "是否抽一张卡？"
+        },
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 1,
+          "Condition": "Accepted"
+        }
+      ]
+    }
+  ]
+}

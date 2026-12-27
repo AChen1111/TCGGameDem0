@@ -1,0 +1,64 @@
+{
+  "programs": [
+    {
+      "Id": "10186633.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 1,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnForExchange",
+          "Subject": "OwnMonsters",
+          "Filter": "Set=12296|Set=31",
+          "Prompt": "选择返回卡组的怪兽"
+        },
+        {
+          "Op": "SummonDifferent",
+          "Subject": "OwnDeck",
+          "Filter": "Set=12296|Set=31",
+          "Condition": "Moved",
+          "Prompt": "选择不同卡名的怪兽"
+        }
+      ]
+    },
+    {
+      "Id": "10186633.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Graveyard"
+      ],
+      "Speed": 1,
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "CanAddToHand"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ReturnGroup",
+          "Subject": "OwnGraveyard",
+          "Filter": "OriginalNameId=89943723",
+          "ValueFrom": "Set=12296;Set=31",
+          "Prompt": "选择返回卡组的怪兽"
+        },
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 1,
+          "Condition": "Moved"
+        }
+      ]
+    }
+  ]
+}

@@ -8,65 +8,29 @@ using UnityEngine.UI;
 public sealed class DeckCardView : MonoBehaviour, IUIPoolItem
 {
     [SerializeField] RawImage m_Art;
-    [SerializeField] Material[] m_Versions;
-    int m_version;
-    CardArtwork m_artwork;
-    string m_pool, m_loadedArt;
-    GameLanguage m_language;
-    bool m_visible = true;
-    bool m_ready;
-    public CardArtwork Texture => m_artwork;
-    public RectTransform ArtRect => m_Art.rectTransform;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    readonly CardSurfaceBinding m_surface = new();
+    CardDisplayContext m_context = CardDisplayContext.DeckCandidate;
 
-    public void SetArtVisible(bool visible)
-    {
-        m_visible = visible;
-        m_Art.enabled = visible && m_ready;
-    }
+    public CardArtwork Texture => m_surface.Artwork;
+    public RectTransform ArtRect => m_Art.rectTransform;
+    public CardVisualCatalog Visuals => m_CardVisuals;
+    public CardDisplayProfile Profile => m_CardVisuals.Profile(m_context);
+    public void SetContext(CardDisplayContext context) => m_context = context;
+    public void SetArtVisible(bool visible) => m_surface.SetVisible(m_Art, visible);
 
     public void ResetForPool()
     {
-        ++m_version;
-        m_pool = m_loadedArt = null;
-        m_artwork = null;
+        m_surface.Dispose();
         m_Art.texture = null;
-        m_ready = m_Art.enabled = false;
-        m_visible = true;
+        SetArtVisible(true);
     }
 
-    public void SetTexture(CardArtwork texture, int rarity)
-    {
-        ++m_version;
-        m_artwork = texture;
-        texture.ApplyTo(m_Art);
-        m_Art.material = m_Versions[rarity];
-        m_ready = true;
-        m_Art.enabled = m_visible;
-    }
+    public void SetTexture(CardArtwork texture, int rarity) =>
+        m_surface.Retain(m_Art, m_CardVisuals, texture, rarity);
 
-    public async UniTask BindAsync(string pool, string id, int rarity, Action<bool> enableInput, CancellationToken ct)
-    {
-        int version = ++m_version;
-        var language = LocalizationService.CurrentLanguage;
-        // 刷新选中状态不会改变卡图，无需清空后重复请求图集。
-        if (m_ready && m_pool == pool && m_loadedArt == id && m_language == language)
-        {
-            m_Art.material = m_Versions[rarity];
-            return;
-        }
+    public UniTask BindAsync(string pool, string id, int rarity, Action<bool> enableInput, CancellationToken ct) =>
+        m_surface.BindAsync(m_Art, m_CardVisuals, m_context, CardAppearanceKey.ForArt(id, rarity), ct, enableInput);
 
-        enableInput(false);
-        m_ready = m_Art.enabled = false;
-        m_artwork = null;
-        m_Art.texture = null;
-        var texture = await CardPoolAddress.LoadCardArtworkAsync(pool, id).AttachExternalCancellation(ct);
-        if (ct.IsCancellationRequested || version != m_version) return;
-        m_language = language;
-        m_pool = pool;
-        m_loadedArt = id;
-        SetTexture(texture, rarity);
-        enableInput(true);
-    }
-
-    void OnDisable() => ++m_version;
+    void OnDestroy() => m_surface.Dispose();
 }

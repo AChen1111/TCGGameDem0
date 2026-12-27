@@ -17,8 +17,9 @@ using Object = UnityEngine.Object;
 public class ProfileCustomizationTests
 {
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-    GameObject sessionObject, configObject, loaderObject, windowObject;
+    GameObject sessionObject, configObject, loaderObject, windowObject, frameObject;
     ProfileEditWindow window;
+    AvatarAtlas atlas;
     static void Set(object host, string field, object value) => host.GetType().GetField(field, Private).SetValue(host,value);
     static T Field<T>(object host,string field) => (T)host.GetType().GetField(field,Private).GetValue(host);
     static void Singleton<T>(T value) where T:MonoSingleton<T> => typeof(MonoSingleton<T>).GetField("s_instance",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,value);
@@ -56,12 +57,14 @@ public class ProfileCustomizationTests
         Assert.AreEqual(Vector3.one,rect.localScale);
         Assert.AreEqual(new Vector2(96,96),rect.sizeDelta);
         Assert.IsFalse(Resources.FindObjectsOfTypeAll<Transform>().Any(x=>x.IsChildOf(prefab.transform)&&(x.name=="AvatarBG"||x.name=="AvatarBG (1)")));
-        foreach(string name in new[]{"m_ImgMask","m_ImgFrame"})
-        {
-            var layer=Field<Image>(portrait,name).rectTransform;
-            Assert.AreEqual(Vector2.zero,layer.anchorMin);Assert.AreEqual(Vector2.one,layer.anchorMax);
-            Assert.AreEqual(Vector2.zero,layer.sizeDelta);
-        }
+        var border=Field<Image>(portrait,"m_ImgFrame").rectTransform;
+        Assert.AreEqual(Vector2.zero,border.anchorMin);Assert.AreEqual(Vector2.one,border.anchorMax);
+        Assert.AreEqual(Vector2.zero,border.sizeDelta);
+        // 大厅遮罩保留美术调过的偏移，检查最终显示尺寸，避免把锚点补偿误判为缩小。
+        var mask=Field<Image>(portrait,"m_ImgMask").rectTransform;
+        Assert.AreEqual(rect.rect.width,mask.rect.width,.1f);
+        Assert.AreEqual(rect.rect.height,mask.rect.height,.1f);
+        Assert.AreEqual(Vector3.one,mask.localScale);
     }
 
     [Test]
@@ -100,7 +103,12 @@ public class ProfileCustomizationTests
         Set(session,"m_accessToken","test-session");
         configObject=new GameObject("TestConfig");var manager=configObject.AddComponent<GameConfigManager>();Singleton(manager);
         loaderObject=new GameObject("TestLoader");var loader=loaderObject.AddComponent<AddressableLoader>();Singleton(loader);
-        Set(loader,"m_spriteCatalog",AssetDatabase.LoadAssetAtPath<SpriteAddressableCatalog>("Assets/AddressableCatalogs/SpriteCatalog.asset"));
+        var catalog=AssetDatabase.LoadAssetAtPath<SpriteAddressableCatalog>("Assets/AddressableCatalogs/SpriteCatalog.asset");
+        Set(loader,"m_spriteCatalog",catalog);
+        atlas=new AvatarAtlas(AssetDatabase.LoadAssetAtPath<Shader>("Assets/UI/Shader/AvatarAtlasComposite.shader"),
+            (key,lease,seconds)=>Cysharp.Threading.Tasks.UniTask.FromResult(
+                AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(catalog.Get(key).AssetGUID))));
+        Set(loader,"m_avatarAtlas",atlas);
         Set(loader,"m_prefabCatalog",AssetDatabase.LoadAssetAtPath<PrefabAddressableCatalog>("Assets/AddressableCatalogs/PrefabCatalog.asset"));
         var published=GameConfigTables.Assemble(Directory.GetFiles("Assets/GameConfiguration","*.bytes").ToDictionary(Path.GetFileNameWithoutExtension,File.ReadAllBytes));
         LocalizationService.Install(Table.TranslationRow.LoadBytes(published.TranslationTable),
@@ -116,6 +124,14 @@ public class ProfileCustomizationTests
         typeof(PlayerSession).GetProperty("CurrentPlayer").SetValue(session,player);
         windowObject=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UI/Prefab/Hall/Profile/ProfileEditWindow.prefab"));
         window=Resources.FindObjectsOfTypeAll<ProfileEditWindow>().Single(x=>x.gameObject==windowObject);
+        frameObject=new GameObject("TestFrame");
+        var ui=frameObject.AddComponent<UIFrame>();
+        var storage=new GameObject("Idle");
+        storage.SetActive(false);
+        storage.transform.SetParent(frameObject.transform);
+        var pools=new UIPoolManager(AssetDatabase.LoadAssetAtPath<UIPoolSettings>(UIPoolSettings.AssetPath),storage.transform,()=>0);
+        typeof(UIFrame).GetProperty("Pools").SetValue(ui,pools);
+        window.SetUIFrame(ui);
         typeof(ProfileEditWindow).GetMethod("AddListeners",Private).Invoke(window,null);
         window.Show(new ProfileEditWindowProperties(ProfileEditTab.Name));
         Field<TMP_InputField>(window,"m_InpName").text="未保存的名字";
@@ -156,10 +172,8 @@ public class ProfileCustomizationTests
         Field<Button>(window,"m_BtnAvatar").onClick.Invoke();
         yield return null;yield return null;
         var grid=Field<GridListController>(window,"m_List");
-        // EditMode 中直接提供已加载行资源，滚动验证不依赖 Addressables 的运行时 PlayerLoop。
-        typeof(GridListController).GetMethod("BindList",Private).MakeGenericMethod(typeof(ProfileCosmeticData))
-            .Invoke(grid,new object[]{AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UI/Prefab/Hall/Profile/ProfileCosmeticRow.prefab"),Field<System.Collections.Generic.List<ProfileCosmeticData>>(window,"m_items")});
         var loop=Field<SuperScrollView.LoopListView2>(grid,"loopListView");
+        loop.UpdateListViewContent();
         loop.MovePanelToItemIndexImmediately(45,0);
         yield return null;
         Assert.NotNull(loop.GetShownItemByItemIndex(45));
@@ -167,9 +181,18 @@ public class ProfileCustomizationTests
         var last=loop.GetShownItemByItemIndex(45);
         var lastItems=Resources.FindObjectsOfTypeAll<ProfileCosmeticItem>().Where(x=>x.transform.IsChildOf(last.transform)).ToArray();
         CollectionAssert.AreEquivalent(new[]{225,226,227,228,229},lastItems.Select(x=>Field<int>(x,"m_index")));
+        for(int i=0;i<16;i++)atlas.Tick(Time.unscaledTimeAsDouble);
+        var portraits=lastItems.Select(x=>Field<AvatarPortraitView>(x,"m_Portrait")).ToArray();
+        var images=portraits.Select(x=>Field<RawImage>(x,"m_Composite")).ToArray();
+        Assert.IsTrue(images.All(x=>x.enabled && x.texture is RenderTexture && x.color.a==1));
+        Assert.AreEqual(1,images.Select(x=>x.texture).Distinct().Count());
+        Assert.AreEqual(5,images.Select(x=>x.uvRect).Distinct().Count());
         loop.MovePanelToItemIndexImmediately(0,0);
         yield return null;
         Assert.NotNull(loop.GetShownItemByItemIndex(0));
+        grid.ClearList();
+        atlas.Tick(Time.unscaledTimeAsDouble+4);
+        Assert.AreEqual(0,atlas.PageCount);
     }
     [TearDown]
     public void Cleanup()
@@ -180,6 +203,9 @@ public class ProfileCustomizationTests
             window.Close();
             Object.DestroyImmediate(windowObject);
         }
+        if(frameObject!=null)Object.DestroyImmediate(frameObject);
+        atlas?.Dispose();
+        atlas=null;
         if(loaderObject!=null)Object.DestroyImmediate(loaderObject);
         if(configObject!=null)Object.DestroyImmediate(configObject);
         if(sessionObject!=null)Object.DestroyImmediate(sessionObject);

@@ -1,0 +1,26 @@
+{
+  "programs": [
+    {
+      "Id": "18144507.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OpponentBackRow",
+          "Filter": "Affected"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "OpponentBackRow",
+          "Filter": "Affected"
+        }
+      ]
+    }
+  ]
+}

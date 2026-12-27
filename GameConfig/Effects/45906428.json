@@ -1,0 +1,20 @@
+{
+  "programs": [
+    {
+      "Id": "45906428.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "FusionSummon",
+          "Subject": "OwnGraveyard",
+          "Filter": "Fusion;Set=12296"
+        }
+      ]
+    }
+  ]
+}

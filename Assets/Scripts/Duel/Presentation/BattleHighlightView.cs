@@ -32,14 +32,23 @@ namespace AChen.Duel.Presentation
             Apply();
         }
         public void SetTexture(Texture texture) => SetArtwork(CardArtwork.FromTexture(texture));
-        public void SetArtwork(CardArtwork artwork)
+        public void SetCardFace(CardArtwork artwork, int rarity, CardVisualCatalog visuals)
+        {
+            SetArtwork(artwork, rarity);
+            if (rarity == (int)CardShaderType.Gold)
+                m_surface.sharedMaterial.SetTexture("_GoldNoiseMap", visuals.Material(rarity).GetTexture("_GoldNoiseMap"));
+        }
+        public void SetArtwork(CardArtwork artwork, int rarity = 0)
         {
             if (m_textured && m_page != artwork.Texture)
             {
                 BattleArtworkMaterials.Release(m_template, m_page);
                 m_page = artwork.Texture; m_surface.sharedMaterial = BattleArtworkMaterials.Acquire(m_template, m_page);
             }
-            var uv = artwork.UvRect; m_properties.SetVector("_CardUvRect", new Vector4(uv.x, uv.y, uv.width, uv.height)); Apply();
+            var uv = artwork.UvRect;
+            m_properties.SetVector("_CardUvRect", new Vector4(uv.x, uv.y, uv.width, uv.height));
+            m_properties.SetFloat("_Rarity", rarity);
+            Apply();
         }
         public void SetEffectAvailable(bool available) { m_effect=available; m_properties.SetFloat("_EffectAvailable", available ? 1 : 0); Apply(); }
         public void SetSelected(bool selected) { m_selected=selected; m_properties.SetFloat("_Selected", selected ? 1 : 0); Apply(); }

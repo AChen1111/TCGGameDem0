@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AChen.Events;
 using AChen.Networking;
 
@@ -10,12 +11,18 @@ namespace AChen.Player
     /// </summary>
     public static class PlayerChangePublisher
     {
-        public static void Publish(PlayerData previous, PlayerData current)
+        internal static bool CardsChanged(PlayerData previous, PlayerData current) =>
+            previous?.Id != current?.Id || !SameCards(previous?.OwnedCards, current?.OwnedCards)
+            || (current != null && !previous.OwnedArtIds.SequenceEqual(current.OwnedArtIds));
+
+        public static void Publish(PlayerData previous, PlayerData current) =>
+            Publish(previous, current, CardsChanged(previous, current));
+
+        internal static void Publish(PlayerData previous, PlayerData current, bool cardsChanged)
         {
             bool identityChanged = previous?.Id != current?.Id;
             bool avatarsChanged = identityChanged || !SameIds(previous?.OwnedAvatarIds, current?.OwnedAvatarIds);
             bool wallpapersChanged = identityChanged || !SameIds(previous?.OwnedBackgroundIds, current?.OwnedBackgroundIds);
-            bool cardsChanged = identityChanged || !SameCards(previous?.OwnedCards, current?.OwnedCards);
 
             if (identityChanged || previous?.Ur != current?.Ur)
                 EventCenter.Dispatch(GameEvent.PlayerUrChanged, current?.Ur);

@@ -52,6 +52,8 @@ namespace AChen.Duel.Core
         {
             MainDecks = value.MainDecks.Select(x => (string[])x.Clone()).ToArray(),
             ExtraDecks = value.ExtraDecks.Select(x => (string[])x.Clone()).ToArray(),
+            MainAppearances = value.MainAppearances.Select(x => (DuelAppearance[])x.Clone()).ToArray(),
+            ExtraAppearances = value.ExtraAppearances.Select(x => (DuelAppearance[])x.Clone()).ToArray(),
             Seed = value.Seed, FirstPlayer = value.FirstPlayer, Shuffle = value.Shuffle,
             OpeningHand = value.OpeningHand, RuleVersion = value.RuleVersion, CatalogHash = value.CatalogHash,
             ProtocolVersion = value.ProtocolVersion, RulePackageHash = value.RulePackageHash,

@@ -1,0 +1,23 @@
+{
+  "cardId": "79814787",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 1,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 300,
+  "defense": 250,
+  "flags": [
+    "Effect",
+    "Tuner"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "79814787",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "伝説の白石",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E4%BC%9D%E8%AA%AC%E3%81%AE%E7%99%BD%E7%9F%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

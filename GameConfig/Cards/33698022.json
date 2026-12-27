@@ -1,0 +1,24 @@
+{
+  "cardId": "33698022",
+  "kind": "Monster",
+  "frame": "Synchro",
+  "level": 7,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 2400,
+  "defense": 1800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    291
+  ],
+  "originalNameId": "33698022",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "月華竜 ブラック・ローズ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E6%9C%88%E8%8F%AF%E7%AB%9C%20%E3%83%96%E3%83%A9%E3%83%83%E3%82%AF%E3%83%BB%E3%83%AD%E3%83%BC%E3%82%BA",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

@@ -6,13 +6,11 @@ using UnityEngine.UI;
 
 public sealed class CardZoomWindowProperty : IWindowProperties
 {
-    public CardArtwork Texture { get; }
-    public int Rarity { get; }
+    public CardAppearanceKey Appearance { get; }
 
-    public CardZoomWindowProperty(CardArtwork texture, int rarity = 0)
+    public CardZoomWindowProperty(CardAppearanceKey appearance)
     {
-        Texture = texture;
-        Rarity = rarity;
+        Appearance = appearance;
     }
 }
 
@@ -29,8 +27,12 @@ public class CardZoomWindow : AWindowController<CardZoomWindowProperty>
 
     [SerializeField] Image m_ImgDim;
     [SerializeField] RawImage m_RawCard;
-    [SerializeField] GameObject m_StagePrefab;
+    [SerializeField] CardPickStage m_StageAsset;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    int m_revision;
+    bool m_spawned;
 
+    readonly ResourceLease m_art = new(nameof(CardZoomWindow));
     GameObject m_Stage;
     CardPickController m_Controller;
     Transform m_Pivot;
@@ -46,15 +48,36 @@ public class CardZoomWindow : AWindowController<CardZoomWindowProperty>
         m_Closing = false;
         m_Animating = true;
         ResetDim(0f);
-        if (!TrySpawnStage())
-        {
-            m_Animating = false;
-            return;
-        }
+        LocalizationService.LanguageChanged += LoadArtwork;
+        LoadArtwork();
+    }
 
-        PlayOpenAsync().Forget();
-        bool hasTexture = Properties?.Texture != null;
-        ALog.Log($"卡图放大打开. HasTexture={hasTexture}", ALogCategories.UI);
+    void LoadArtwork() => LoadArtworkAsync(++m_revision).Forget();
+
+    async UniTaskVoid LoadArtworkAsync(int revision)
+    {
+        using var next = new ResourceLease(nameof(CardZoomWindow));
+        try
+        {
+            var art = await Properties.Appearance.LoadAsync(m_CardVisuals.Profile(CardDisplayContext.Zoom), next);
+            if (revision != m_revision || !IsOpened) return;
+            m_art.ReplaceWith(next);
+            if (m_spawned)
+            {
+                m_Card.SetArtwork(art);
+                return;
+            }
+            SpawnStage(art);
+            m_spawned = true;
+            PlayOpenAsync().Forget();
+        }
+        catch (System.OperationCanceledException) when (revision != m_revision) { }
+        catch (System.Exception error)
+        {
+            if (revision != m_revision) return;
+            ALog.LogError("卡图放大失败 " + error.Message, ALogCategories.UI);
+            UI_Close();
+        }
     }
 
     protected override void OnClose()
@@ -105,33 +128,14 @@ public class CardZoomWindow : AWindowController<CardZoomWindowProperty>
         }
     }
 
-    bool TrySpawnStage()
+    void SpawnStage(CardArtwork art)
     {
-        ReleaseStage();
-        if (m_StagePrefab == null)
-        {
-            ALog.LogError("卡图放大打开失败. 原因=未指定舞台预制体", ALogCategories.UI);
-            return false;
-        }
-
-        m_Stage = Instantiate(m_StagePrefab);
+        var stage = Instantiate(m_StageAsset);
+        m_Stage = stage.gameObject;
         m_Stage.name = "CardZoomStage";
         m_Stage.transform.position = new Vector3(0f, StageY, 0f);
-        m_Controller = m_Stage.GetComponentInChildren<CardPickController>(true);
-        Camera pickCamera = m_Controller != null ? m_Controller.PickCamera : null;
-        GameObject cardPrefab = m_Controller != null ? m_Controller.CardPrefab : null;
-        if (m_Controller == null || pickCamera == null || cardPrefab == null || m_RawCard == null)
-        {
-            ALog.LogError("卡图放大打开失败. 原因=舞台或卡预制体缺失", ALogCategories.UI);
-            ReleaseStage();
-            return false;
-        }
-
-        var layout = m_Controller.GetComponent<GameObjectHorizontalLayout>();
-        if (layout != null)
-        {
-            layout.enabled = false;
-        }
+        m_Controller = stage.Controller;
+        Camera pickCamera = m_Controller.PickCamera;
 
         var pivotGo = new GameObject("CardZoomPivot");
         SetLayerRecursively(pivotGo, m_Controller.gameObject.layer);
@@ -143,51 +147,27 @@ public class CardZoomWindow : AWindowController<CardZoomWindowProperty>
         m_RestScale = ComputeRestScale(pickCamera, 1.457627f);
         m_Pivot.localScale = m_RestScale;
 
-        GameObject card = Instantiate(cardPrefab, m_Pivot);
+        m_Card = m_Controller.SpawnCard(m_Pivot);
+        GameObject card = m_Card.gameObject;
         card.name = "ZoomCard";
         SetLayerRecursively(card, m_Controller.gameObject.layer);
         card.transform.localPosition = Vector3.zero;
         card.transform.localRotation = Quaternion.identity;
         card.transform.localScale = Vector3.one;
 
-        m_Card = card.GetComponent<CardPickView>();
-        CardFlip flip = card.GetComponent<CardFlip>();
-        m_Tilt = card.GetComponent<CardMouseTilt>();
-        if (m_Card == null)
-        {
-            ALog.LogError("卡图放大打开失败. 原因=卡视图缺失", ALogCategories.UI);
-            ReleaseStage();
-            return false;
-        }
-
-        CardArtwork texture = Properties != null ? Properties.Texture : null;
-        if (texture == null)
-        {
-            ALog.LogWarning("卡图放大打开失败. 原因=贴图缺失", ALogCategories.UI);
-        }
-
         m_Card.Init(new CardPickViewData
         {
-            cardId = string.Empty,
-            cardShaderType = CardPickController.ToShaderType(Properties.Rarity),
-            cardTexture = texture
+            cardId = Properties.Appearance.CardId,
+            artId = Properties.Appearance.ArtId,
+            cardShaderType = CardPickController.ToShaderType(Properties.Appearance.Rarity),
+            cardTexture = art
         });
-        if (flip != null)
-        {
-            flip.SetShowBack(false);
-            flip.enabled = false;
-        }
-
-        if (m_Tilt != null)
-        {
-            m_Tilt.enabled = false;
-        }
+        m_Tilt = m_Card.ShowFront();
 
         m_Pivot.localScale = Vector3.zero;
         BindRenderTexture(pickCamera);
         Camera uiCamera = m_UIFrame != null ? m_UIFrame.UICamera : null;
         m_Controller.BindPointer(new CardPickScreenPointer(m_RawCard, uiCamera, pickCamera));
-        return true;
     }
 
     Vector3 ComputeRestScale(Camera pickCamera, float cardHeight)
@@ -396,6 +376,10 @@ public class CardZoomWindow : AWindowController<CardZoomWindowProperty>
 
     void ReleaseStage()
     {
+        LocalizationService.LanguageChanged -= LoadArtwork;
+        ++m_revision;
+        m_spawned = false;
+        m_art.Dispose();
         if (m_Tilt != null)
         {
             m_Tilt.enabled = false;

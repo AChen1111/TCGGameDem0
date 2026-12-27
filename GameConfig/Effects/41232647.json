@@ -1,0 +1,66 @@
+{
+  "programs": [
+    {
+      "Id": "41232647.1",
+      "Kind": "Triggered",
+      "Trigger": "StandbyStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Set=307;ExcludeSource;Targetable"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Set=307;ExcludeSource;Targetable",
+          "Prompt": "选择等级基准的半龙女仆"
+        },
+        {
+          "Op": "SummonDefenseChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307;Level>=1",
+          "ValueFrom": "SelectedLevel",
+          "Value": 1,
+          "Prompt": "选择守备表示特殊召唤的半龙女仆"
+        }
+      ]
+    },
+    {
+      "Id": "41232647.2",
+      "Kind": "Triggered",
+      "Trigger": "OtherDragonReturnedToHand",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion",
+      "Effect"
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "programs": [
+    {
+      "Id": "56733747.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfNonNormalSummoned",
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "DestroyUpTo",
+          "Subject": "OpponentField",
+          "Value": 1,
+          "ValueFrom": "AllAttributeCount",
+          "Prompt": "选择破坏的对方卡"
+        }
+      ]
+    },
+    {
+      "Id": "56733747.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Value": 300,
+          "ValueFrom": "OwnGraveMonsterCount"
+        },
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "56733747.3",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster",
+        "Graveyard",
+        "Banished"
+      ],
+      "Speed": 1,
+      "Trigger": "DestroyedInBattleBySelf",
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "Damage",
+          "Subject": "Opponent",
+          "Value": 1,
+          "ValueFrom": "EventOriginalAttack"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cardId": "94145021",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 1,
+  "attribute": "Wind",
+  "race": "Spellcaster",
+  "attack": 0,
+  "defense": 0,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "94145021",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "ドロール＆ロックバード",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%89%E3%83%AD%E3%83%BC%E3%83%AB%EF%BC%86%E3%83%AD%E3%83%83%E3%82%AF%E3%83%90%E3%83%BC%E3%83%89",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -1,0 +1,13 @@
+{
+  "cardId": "58004362",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "all": {
+        "currentRace": "Warrior"
+      }
+    }
+  ]
+}

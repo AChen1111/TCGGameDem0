@@ -1,0 +1,33 @@
+{
+  "programs": [
+    {
+      "Id": "71587526.1",
+      "Kind": "Activated",
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsterZones",
+          "Filter": "NotFaceDownDefense"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "BanishMatchingGraves",
+          "Subject": "Target",
+          "Filter": "OpponentControlled;MonsterZone;NotFaceDownDefense"
+        }
+      ]
+    }
+  ]
+}

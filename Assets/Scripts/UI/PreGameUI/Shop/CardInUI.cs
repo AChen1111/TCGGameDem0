@@ -20,6 +20,8 @@ public sealed class CardInUIData
 
 public class CardInUI : MonoBehaviour
 {
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    [SerializeField] Image m_LimitIcon;
     [SerializeField] RawImage m_RawCard;
     [SerializeField] Button m_BtnAll;
 
@@ -38,8 +40,19 @@ public class CardInUI : MonoBehaviour
         m_Data = data;
         m_OnSelected = onSelected;
         bool hasTexture = data != null && data.Texture != null;
-        if (hasTexture) data.Texture.ApplyTo(m_RawCard);
-        else m_RawCard.texture = null;
+        if (hasTexture)
+        {
+            var profile = m_CardVisuals.Profile(CardDisplayContext.ShopPreview);
+            m_BtnAll.interactable = profile.AllowInspect;
+            m_RawCard.material = m_CardVisuals.Material(0);
+            data.Texture.ApplyTo(m_RawCard);
+            CardOverlayView.BindLimit(m_LimitIcon, m_CardVisuals, profile, data.CardId);
+        }
+        else
+        {
+            m_LimitIcon.gameObject.SetActive(false);
+            m_RawCard.texture = null;
+        }
         m_RawCard.enabled = hasTexture;
     }
 

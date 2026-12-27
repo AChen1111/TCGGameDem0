@@ -1,0 +1,62 @@
+{
+  "programs": [
+    {
+      "Id": "39030163.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "SelectEquips",
+          "Subject": "OwnField",
+          "Value": 2
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Attach",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "39030163.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentField",
+          "Filter": "Public"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField;Public"
+        }
+      ]
+    }
+  ]
+}

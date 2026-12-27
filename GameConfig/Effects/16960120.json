@@ -1,0 +1,52 @@
+{
+  "programs": [
+    {
+      "Id": "16960120.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=307;ExcludeSourceId",
+          "Prompt": "选择加入手卡的半龙女仆"
+        },
+        {
+          "Op": "SendChoiceToGrave",
+          "Subject": "OwnHand",
+          "Filter": "Monster;Set=307",
+          "Condition": "Moved",
+          "Prompt": "选择送去墓地的半龙女仆"
+        }
+      ]
+    },
+    {
+      "Id": "16960120.2",
+      "Kind": "Triggered",
+      "Trigger": "BattleStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307;Level=8"
+        }
+      ]
+    }
+  ]
+}

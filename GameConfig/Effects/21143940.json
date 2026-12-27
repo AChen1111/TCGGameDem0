@@ -1,0 +1,27 @@
+{
+  "programs": [
+    {
+      "Id": "21143940.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Set=8;MaskChangeCandidate"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "TransformByAttribute",
+          "Subject": "Target",
+          "Prompt": "选择假面英雄"
+        }
+      ]
+    }
+  ]
+}

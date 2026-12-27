@@ -1,0 +1,17 @@
+{
+  "cardId": "60461804",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "anchor": {
+        "minLevel": 6,
+        "setCode": 8
+      },
+      "others": {
+        "setCode": 49160
+      }
+    }
+  ]
+}

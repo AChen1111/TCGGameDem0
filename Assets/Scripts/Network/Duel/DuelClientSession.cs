@@ -101,6 +101,7 @@ namespace AChen.Duel.Client
         void AdoptRoom(DuelRoomDto room)
         {
             Room = room;
+            RequireCurrentRules(room);
             // 连接跟随房间会话而非某个窗口，关闭大厅窗口不会结束已加入的房间。
             if (m_roomLife == null)
             {
@@ -109,20 +110,38 @@ namespace AChen.Duel.Client
             }
             Changed();
         }
+        // 联机开局和重连必须与房间的冻结规则一致。旧回放使用原有席位快照，不进入此路径。
+        internal static string RequireCurrentRules(DuelRoomDto room)
+        {
+            var package = Core.DuelRulePackage.CreateDefault(Core.DuelCardCatalog.CreateDefault());
+            if (room.RulePackageHash != package.Fingerprint || room.ProtocolVersion != package.ProtocolVersion)
+                throw new BackendApiException(409, "DUEL_RULE_PACKAGE_MISMATCH", "决斗规则版本不一致，请更新后重试");
+            return package.Fingerprint;
+        }
         public UniTask SelectDeckAsync(Guid deckId, CancellationToken token = default) => Run(async ct =>
         {
+            RequireCurrentRules(Room);
             var deck = await PlayerSession.Instance.GetDeckAsync(deckId, ct);
-            // 卡组条目带数量和稀有度；决斗规则需要展开为逐张卡牌 ID 的主卡组与额外卡组。
+            // 两份数组来自相同的展开结果，保证同名卡的每张副本和外观在开局前一一对应。
+            var main = deck.MainDeck.SelectMany(entry => Enumerable.Repeat(entry, entry.Count)).ToArray();
+            var extra = deck.ExtraDeck.SelectMany(entry => Enumerable.Repeat(entry, entry.Count)).ToArray();
+            DuelAppearanceDto Appearance(DeckCardEntry entry) => new DuelAppearanceDto { ArtId = entry.ArtId, Rarity = entry.Rarity };
             var body = new DuelDeckDto
             {
-                MainDeck = deck.MainDeck.SelectMany(e => Enumerable.Repeat(e.CardId, e.Count)).ToArray(),
-                ExtraDeck = deck.ExtraDeck.SelectMany(e => Enumerable.Repeat(e.CardId, e.Count)).ToArray()
+                MainDeck = main.Select(entry => entry.CardId).ToArray(),
+                ExtraDeck = extra.Select(entry => entry.CardId).ToArray(),
+                MainAppearances = main.Select(Appearance).ToArray(),
+                ExtraAppearances = extra.Select(Appearance).ToArray()
             };
             ApplyNotice(new DuelNoticeDto { Room = await Request<DuelRoomDto>("PUT", $"/api/duel/rooms/{Room.Id}/deck", body, ct) });
             SelectedDeckId = deckId; StatusMessage = "牌组已提交";
         }, token);
         public UniTask SetReadyAsync(bool ready, CancellationToken token = default) => Run(async ct =>
-        { ApplyNotice(new DuelNoticeDto { Room = await Request<DuelRoomDto>("POST", $"/api/duel/rooms/{Room.Id}/ready", new { Ready = ready }, ct) }); StatusMessage = ready ? "等待双方准备" : "已取消准备"; }, token);
+        {
+            var request = new { Ready = ready, RulePackageHash = ready ? RequireCurrentRules(Room) : Room.RulePackageHash };
+            ApplyNotice(new DuelNoticeDto { Room = await Request<DuelRoomDto>("POST", $"/api/duel/rooms/{Room.Id}/ready", request, ct) });
+            StatusMessage = ready ? "等待双方准备" : "已取消准备";
+        }, token);
         public UniTask LeaveRoomAsync(CancellationToken token = default) => Run(LeaveCore, token);
         async UniTask LeaveCore(CancellationToken token)
         {
@@ -159,7 +178,8 @@ namespace AChen.Duel.Client
                     {
                         await PlayerSession.Instance.DuelAuthenticatedAsync(async (access, ct) =>
                         {
-                            await Http.SendAsync("GET", $"/api/duel/rooms/{roomId}", null, access, ct);
+                            var current = await Http.SendAsync<DuelRoomDto>("GET", $"/api/duel/rooms/{roomId}", null, access, ct);
+                            RequireCurrentRules(current);
                             socket.Options.SetRequestHeader("Authorization", "Bearer " + access);
                             var baseUrl = PlayerSession.Instance.DuelBackendConfig.BaseUrl;
                             var uri = new UriBuilder(baseUrl) { Scheme = baseUrl.StartsWith("https:", StringComparison.Ordinal) ? "wss" : "ws" };
@@ -215,6 +235,8 @@ namespace AChen.Duel.Client
                     { if (generation != m_connectionGeneration || token.IsCancellationRequested) return; ALog.LogWarning("决斗连接中断: " + ex.Message, ALogCategories.Net); }
                     catch (BackendApiException ex) when (ex.StatusCode == 404 || ex.StatusCode == 403)
                     { if (generation != m_connectionGeneration || token.IsCancellationRequested) return; StopConnection(); Room = null; StatusMessage = ex.Message; Changed(); return; }
+                    catch (BackendApiException ex) when (ex.Code == "DUEL_RULE_PACKAGE_MISMATCH")
+                    { if (generation != m_connectionGeneration || token.IsCancellationRequested) return; StopConnection(); StatusMessage = ex.Message; Changed(); return; }
                     catch (BackendApiException ex)
                     { if (generation != m_connectionGeneration || token.IsCancellationRequested) return; ALog.LogWarning("决斗连接失败: " + ex.Code, ALogCategories.Net); }
                     if (token.IsCancellationRequested) return;
@@ -268,6 +290,8 @@ namespace AChen.Duel.Client
         {
             // HTTP 操作结果与实时通知可能交错抵达，序号较小的通知不能回退当前房间状态。
             if (Room != null && notice.Room.Sequence < Room.Sequence) return;
+            if (m_live == null || resynchronizing || Room.RulePackageHash != notice.Room.RulePackageHash)
+                RequireCurrentRules(notice.Room);
             Room = notice.Room;
             if (Room.Status is "Running" or "Finished")
             {

@@ -1,0 +1,78 @@
+{
+  "programs": [
+    {
+      "Id": "59822133.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "SummonGroupLimit",
+          "Subject": "Both",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "Id": "59822133.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "ChainResponse",
+          "Filter": "Graveyard"
+        }
+      ],
+      "DamageStep": true,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        }
+      ]
+    },
+    {
+      "Id": "59822133.3",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "SummonedBy",
+          "Filter": "Synchro"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "ReleaseSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SummonDefenseChoice",
+          "Subject": "OwnExtraDeck",
+          "Filter": "ExcludeSourceId;Synchro;Dragon;Attribute=16",
+          "Prompt": "选择龙族光属性同调怪兽"
+        },
+        {
+          "Op": "DelayedDestroy",
+          "Subject": "Selected",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

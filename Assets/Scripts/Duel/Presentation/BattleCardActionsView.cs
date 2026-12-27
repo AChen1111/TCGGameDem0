@@ -87,7 +87,7 @@ namespace AChen.Duel.Presentation
 
         void Changed(DuelViewChange change)
         {
-            if (change.Kind == DuelChangeKind.Timer) return;
+            if (change.Kind is DuelChangeKind.Timer or DuelChangeKind.LifePoints or DuelChangeKind.ReplayControl or DuelChangeKind.Connection) return;
             if (change.Kind == DuelChangeKind.Highlight && m_visible) { Show(m_card, m_anchor); return; }
             Hide();
         }

@@ -120,3 +120,9 @@
 .pool-tool .separator { height: 1px; background-color: var(--line); margin: 12px 0; }
 .pool-tool .unity-label { flex-shrink: 0; }
 .pool-tool .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pool-tool .resource-row { height: 46px; border-top-width: 1px; border-color: var(--line); }
+.pool-tool .col-resource { flex-grow: 1; flex-basis: 0; min-width: 152px; }
+.pool-tool .col-owner { flex-grow: 1; flex-basis: 0; min-width: 136px; margin-left: 16px; }
+.pool-tool .col-memory { width: 94px; -unity-text-align: middle-right; }
+.pool-tool .col-release { width: 100px; -unity-text-align: middle-right; }
+.pool-tool .resource-help { margin-top: 6px; }

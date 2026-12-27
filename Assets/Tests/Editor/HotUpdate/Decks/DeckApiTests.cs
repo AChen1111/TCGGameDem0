@@ -18,6 +18,15 @@ public sealed class DeckApiTests
     const string Id = "11111111-1111-1111-1111-111111111111";
     const string Json = "{\"id\":\"" + Id + "\",\"name\":\"Deck\",\"mainDeck\":[],\"extraDeck\":[{\"cardId\":\"01639384\",\"rarity\":1,\"count\":2}],\"revision\":7,\"createdAt\":\"2026-09-27T00:00:00Z\",\"updatedAt\":\"2026-09-27T00:00:00Z\"}";
 
+    [Test]
+    public void Only_legacy_entries_use_the_players_preferred_art()
+    {
+        var legacy = Json.Replace("01639384", "41232647");
+        var explicitArt = legacy.Replace("\"rarity\":1", "\"artId\":\"41232648\",\"rarity\":1");
+        Assert.AreEqual("41232648", DeckApi.ParseDeckJson(legacy, _ => "41232648").ExtraDeck[0].ArtId);
+        Assert.AreEqual("41232648", DeckApi.ParseDeckJson(explicitArt, id => id).ExtraDeck[0].ArtId);
+    }
+
     [TestCase("mainDeck")]
     [TestCase("extraDeck")]
     [TestCase("revision")]
@@ -79,6 +88,7 @@ public sealed class DeckApiTests
             Assert.AreEqual("/api/player/decks/" + Id + "?expectedRevision=7", requests[4].path);
             StringAssert.Contains("\"expectedRevision\":7", requests[3].body);
             StringAssert.Contains("\"cardId\":\"01639384\"", requests[3].body);
+            StringAssert.Contains("\"artId\":\"01639384\"", requests[3].body);
             StringAssert.Contains("\"rarity\":1", requests[3].body);
         }
         finally { listener.Stop(); }

@@ -1,0 +1,24 @@
+{
+  "cardId": "64332231",
+  "kind": "Monster",
+  "frame": "Xyz",
+  "level": 8,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2400,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    105
+  ],
+  "originalNameId": "64332231",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "聖刻神龍－エネアード",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E8%81%96%E5%88%BB%E7%A5%9E%E9%BE%8D%EF%BC%8D%E3%82%A8%E3%83%8D%E3%82%A2%E3%83%BC%E3%83%89",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

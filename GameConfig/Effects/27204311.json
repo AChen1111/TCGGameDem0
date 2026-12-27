@@ -1,0 +1,37 @@
+{
+  "programs": [
+    {
+      "Id": "27204311.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "UsageKey": "27204311",
+      "Conditions": [
+        {
+          "Op": "MainPhase"
+        },
+        {
+          "Op": "OpponentSummonsAtLeast",
+          "Value": 5
+        },
+        {
+          "Op": "SummonZoneAfterTribute"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Tribute",
+          "Subject": "Field",
+          "Filter": "Public;Monster"
+        },
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    }
+  ]
+}

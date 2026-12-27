@@ -20,13 +20,6 @@ MonoBehaviour:
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-  - assetName: AvatarThumbs
-    reference:
-      m_AssetGUID: e08812843d8283049aa7baed4c24ba9c
-      m_SubObjectName: 
-      m_SubObjectType: 
-      m_SubObjectGUID: 
-      m_EditorAssetChanged: 0
   - assetName: UI
     reference:
       m_AssetGUID: 1f0c1a968b1ad62438b65d31541e4e8c
@@ -34,16 +27,1809 @@ MonoBehaviour:
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-  - assetName: Cards_CN
+  - assetName: Cards_CN_Card01_Thumbnail
     reference:
-      m_AssetGUID: 3459998464915284eb5941f79d38bb5c
+      m_AssetGUID: 380af6ba8f8cba749859428abb41c26a
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
-  - assetName: Cards_EN
+  - assetName: Cards_CN_Card01_Standard
     reference:
-      m_AssetGUID: a5617465c366cd54493dc3e27b3d18ff
+      m_AssetGUID: c78765de44f93844d95ce66639ccb128
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card02_Thumbnail
+    reference:
+      m_AssetGUID: 462ec5598cc215e41acd14f1b55a48f6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card02_Standard
+    reference:
+      m_AssetGUID: 935a609038d05a64bae5623719451108
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card03_Thumbnail
+    reference:
+      m_AssetGUID: fca94e22d45afce40b83c3e0d82ca80b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card03_Standard
+    reference:
+      m_AssetGUID: 90fd34bd88bf6c940b5ea929127e8ee0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card04_Thumbnail
+    reference:
+      m_AssetGUID: 270f072a2c79ec544adbeee5f9169689
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_CN_Card04_Standard
+    reference:
+      m_AssetGUID: eaa312b0b42ef4e459bd1a2c1e708f85
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card01_Thumbnail
+    reference:
+      m_AssetGUID: 5bf34df06efe98a47a74ed9f1b8ee140
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card01_Standard
+    reference:
+      m_AssetGUID: 59488fd74ad95a440b25e1d6935f0557
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card02_Thumbnail
+    reference:
+      m_AssetGUID: 9c74e271165dd0349a9f6ce2fd71a0f4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card02_Standard
+    reference:
+      m_AssetGUID: a61b5f2298a150d43bd2bf71462aba0c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card03_Thumbnail
+    reference:
+      m_AssetGUID: efb56f1feb4cd5f4e9d824311839d804
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card03_Standard
+    reference:
+      m_AssetGUID: 33b180d1930add24a8b4d881c616399d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card04_Thumbnail
+    reference:
+      m_AssetGUID: 973d9e30697ccd545976000b29dab5e1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: Cards_EN_Card04_Standard
+    reference:
+      m_AssetGUID: 6229b5b4aa4206d42a66c0c4e3c2062c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  m_originals:
+  - assetName: CardArt/High/CN/Card01_01639384
+    reference:
+      m_AssetGUID: 444a6573239aa2742b468e137f178cf1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_02129638
+    reference:
+      m_AssetGUID: 4c5c1f2b3f215ea459dc87caa0dc0d31
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_02530830
+    reference:
+      m_AssetGUID: 8f632fffa082a324ab284841af56c634
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_06853254
+    reference:
+      m_AssetGUID: 031bf95e1910b9545aee41538ca8eaa8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_08165596
+    reference:
+      m_AssetGUID: 67282c176f2cb8540942b564fb1d1fe6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_08240199
+    reference:
+      m_AssetGUID: 53d116124f5269f4ebe5772b13a41601
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_14558127
+    reference:
+      m_AssetGUID: 979dd0708b5de1c4a81d4e6c99a49987
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_18963306
+    reference:
+      m_AssetGUID: 14b38bcd2dcf5b743ae825d10dae5115
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_23434538
+    reference:
+      m_AssetGUID: b8e20df356da92c408c66322d19d8162
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_33698022
+    reference:
+      m_AssetGUID: 7b68f1bec22d4a04484d94ad21867916
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_35261759
+    reference:
+      m_AssetGUID: 39f7b865da249ca4aacdcb3819456cac
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_38120068
+    reference:
+      m_AssetGUID: 7b03aba26f59e76429233b845f4b1f97
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_38517737
+    reference:
+      m_AssetGUID: c992ae605b1df50499b34727a50458a5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_39030163
+    reference:
+      m_AssetGUID: 04336b0b9c127f34684d4938680c54b2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_39701395
+    reference:
+      m_AssetGUID: b02fe9ca8e2ed0f449d18c351e56f9db
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_40908371
+    reference:
+      m_AssetGUID: c07cb9fc91233aa43a8f945f9390fad9
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_41620959
+    reference:
+      m_AssetGUID: d90e0cf6dd3b8de4284d9ff2998691b7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_45467446
+    reference:
+      m_AssetGUID: 0caeea9dc57b3b54db6900fb8a2247e9
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_48800175
+    reference:
+      m_AssetGUID: a518ea1416c4655438d2ea088d1cebce
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_50954680
+    reference:
+      m_AssetGUID: 4fd8d47a5d0cc394eae8f2266d794d34
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_55063751
+    reference:
+      m_AssetGUID: cace3fad0f6c7324d9b0d37717c711bd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_59822133
+    reference:
+      m_AssetGUID: 61b0787657ffae040b1177e30bd52bd3
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_63356631
+    reference:
+      m_AssetGUID: dda1932536a02654097effe7a9385a27
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_63767246
+    reference:
+      m_AssetGUID: 1b3fae99c44ffbe4383451531bce5fe2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_64332231
+    reference:
+      m_AssetGUID: 40436a7856f1cc845b10ec3b3ebfa05d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_71039903
+    reference:
+      m_AssetGUID: 12bf13b3d16105a42a6f86f44474e807
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_71587526
+    reference:
+      m_AssetGUID: b8c0e76fb62e4a4408d3eaaeb4663fba
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_79814787
+    reference:
+      m_AssetGUID: 4e8bf487b02ecf64faafa30e3fda0271
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_83994433
+    reference:
+      m_AssetGUID: 3688983f07e69474fb30a9652bc64575
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_89631139
+    reference:
+      m_AssetGUID: 41892bb87e653624397ba292975fd5c0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card01_97268402
+    reference:
+      m_AssetGUID: 5142c32a1c880a14186cd6987fbb86de
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_00213326
+    reference:
+      m_AssetGUID: 11430a06372f12647b7ba8659d325070
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_01948619
+    reference:
+      m_AssetGUID: 18f5ed7723db55743b0e13c838d4f89a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_08949584
+    reference:
+      m_AssetGUID: 2e8fc4fe75a4d304085e0a1994f8c86d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_09411399
+    reference:
+      m_AssetGUID: df888ee94052de5409913601ccdf6b35
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_10186633
+    reference:
+      m_AssetGUID: 4b12b8166b343b6468f12e5cd6ab1077
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_17955766
+    reference:
+      m_AssetGUID: 799b8f92796c4434bb71b434af43535e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_19324993
+    reference:
+      m_AssetGUID: ed9d8e1f11e026540a1e7c1beea602f8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_21143940
+    reference:
+      m_AssetGUID: 3c3e48d3f45b7104b85d3eab5bf824a8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_22908820
+    reference:
+      m_AssetGUID: 925e235a3c7624943bb596c08b56e059
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_23204029
+    reference:
+      m_AssetGUID: a485d33f4b2da344cb1abf4ce99e1ec0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_24094653
+    reference:
+      m_AssetGUID: 2e0ad8c347f7ec646b4b07c4b014f1e1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_24224830
+    reference:
+      m_AssetGUID: 191f656f29ca2514487dc40452f30f6f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_24299458
+    reference:
+      m_AssetGUID: 082a7555a8a3706418b9eee5ea74f1f5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_27780618
+    reference:
+      m_AssetGUID: a51902daf3896d946b8bdf944526eaa7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_32828466
+    reference:
+      m_AssetGUID: ba4f5c1cf27748646918cb14370f70d2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_40044918
+    reference:
+      m_AssetGUID: 621ad19656cb70d44a2036ddbbde6151
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_42141493
+    reference:
+      m_AssetGUID: fa214e6944ee3b64caf72ad1a1f25c9b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_45906428
+    reference:
+      m_AssetGUID: b5712b6439024a84fbfdeb0dafaec87d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_50720316
+    reference:
+      m_AssetGUID: 4330ef24d9f8f3b48ab98a40ca2eafed
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_55171412
+    reference:
+      m_AssetGUID: 19ca41492794f544ab45d0e2fa5de03e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_56733747
+    reference:
+      m_AssetGUID: 4c3176810844ab64685f454d06b74147
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_58004362
+    reference:
+      m_AssetGUID: aff05baf04fcff945b7e623b3d603ecd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_58481572
+    reference:
+      m_AssetGUID: d1f6d58bcc0d295488649cacfaf1a93a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_60461804
+    reference:
+      m_AssetGUID: cbd2a20cad5790b468e9b613f95bf0de
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_63060238
+    reference:
+      m_AssetGUID: c483a19c53344154abeb21d3f13e55ed
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_65681983
+    reference:
+      m_AssetGUID: da3d3b87f33142a428bbeb8a9ad21bfe
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_66011101
+    reference:
+      m_AssetGUID: 997b7df3881eaa545895022ad0ce238e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_73642296
+    reference:
+      m_AssetGUID: e9c90596260d520408ce602223c37121
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_75047173
+    reference:
+      m_AssetGUID: b1fc57260df9b2045afa4c62ab57d51f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_81439173
+    reference:
+      m_AssetGUID: 5a1ae971aafc44e498ba849f9a570eab
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_89943723
+    reference:
+      m_AssetGUID: 0e686765cca37ef4085196c0d70ee8bf
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_93347961
+    reference:
+      m_AssetGUID: 0bccaf7067a18bb458ebe528709b5126
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card02_94145021
+    reference:
+      m_AssetGUID: e5dd234a1175b7744a2f372f3b255410
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_08491308
+    reference:
+      m_AssetGUID: b29c5b74e9cfc51419791948aa61ff3a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_09726840
+    reference:
+      m_AssetGUID: c3877194688ed05449f24b8d5a4b7cd2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_12421694
+    reference:
+      m_AssetGUID: 4c126fe1c97edbb40b2bff562e15f261
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_14558128
+    reference:
+      m_AssetGUID: 468a2521055b54f4bb8d8557bb811be6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_17217034
+    reference:
+      m_AssetGUID: b658f22fbf56bd140b04205bf2d6d824
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_20357457
+    reference:
+      m_AssetGUID: 93de4d28231cb614aae2c59145d4e236
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_24010609
+    reference:
+      m_AssetGUID: de46b8122d3d5b94d93fca77ac16831c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_25072579
+    reference:
+      m_AssetGUID: 9d2acb613ebff0a4aa9dc35094f68bda
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_25311006
+    reference:
+      m_AssetGUID: b233e56a84e6fa7449cca15e6346eb18
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_26077389
+    reference:
+      m_AssetGUID: 8fea9cd55720e174b8ed8953be2f8e16
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_32807848
+    reference:
+      m_AssetGUID: 2e704a9958ca2d445b3bdcc3ab94ceef
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_34433770
+    reference:
+      m_AssetGUID: 5dfc01834ab388a4d90e871c46790a51
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_35269904
+    reference:
+      m_AssetGUID: 00a269b6fc9c00b40a9b316de48473ac
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_37351133
+    reference:
+      m_AssetGUID: 6b0b7020c11991142b0087a45e73d3a1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_49299410
+    reference:
+      m_AssetGUID: eb69bb1078db60342b3c57d844522f04
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_50005218
+    reference:
+      m_AssetGUID: 5ffa013b16cba1c4f84e357d26a98392
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_56741506
+    reference:
+      m_AssetGUID: 820170458d57aff4e83eeebc190870b0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_63013339
+    reference:
+      m_AssetGUID: 70b6f2dd6c750a04e81b8c1c5fce2bf6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_63166096
+    reference:
+      m_AssetGUID: c2367a4d1a9199c458c12101940017f0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_63288574
+    reference:
+      m_AssetGUID: 39393c8ee4c9c1f4bac02bfb3e4eb0fe
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_70368879
+    reference:
+      m_AssetGUID: 195c97a300645bc4e80e7e895aed632e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_73628505
+    reference:
+      m_AssetGUID: aee188c943013874cac90e2402a40c69
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_75147529
+    reference:
+      m_AssetGUID: 8dc29f1b9e4937741b55b5bca12e0183
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_76072561
+    reference:
+      m_AssetGUID: 5f2a23f60d082b6469412271d62e7fe4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_83838727
+    reference:
+      m_AssetGUID: 002f39cbb9fd0dc469440d2915de9ea0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_90673289
+    reference:
+      m_AssetGUID: 02ff37ea27810f648a22af65013f339f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_94145022
+    reference:
+      m_AssetGUID: 0b5da560985dd5749aa05dc3191bd31d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_98338152
+    reference:
+      m_AssetGUID: 2e3742b518c095245a7587d9e8979506
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card03_98462037
+    reference:
+      m_AssetGUID: 66b513cd86f98e5408f5e854c2fc103d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_06637331
+    reference:
+      m_AssetGUID: 058b511981f90f44ca0998cc42af6320
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_12163590
+    reference:
+      m_AssetGUID: a9bc06430ab85994c96ddb1e3ad7a081
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_15848542
+    reference:
+      m_AssetGUID: 99dadec5c6096634480ab210a70d510a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_16960120
+    reference:
+      m_AssetGUID: aeeec2f46a06d03419106d85cb6cf8ef
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_18144507
+    reference:
+      m_AssetGUID: 1d4db8eb7fec4f7448c7907e4cbc1124
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_19652159
+    reference:
+      m_AssetGUID: 99cb841de987a0b47b8735488e1dfa83
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_24361622
+    reference:
+      m_AssetGUID: dbf0467f19fd6e740b8575b81af2cb1e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_24799107
+    reference:
+      m_AssetGUID: c26c19e805824a649b1ddd0e5fc9a3b7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_27204311
+    reference:
+      m_AssetGUID: 3e8cd5db64b34dc4a97bfa78ca1e1ccf
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_29301450
+    reference:
+      m_AssetGUID: 1932f8d84d3af92488126ea11201f00f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_32600024
+    reference:
+      m_AssetGUID: a047474151616de42bcdca46650de5ee
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_33854624
+    reference:
+      m_AssetGUID: 3a586b1fbe0dc3042a36fa7c727c7c53
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_40110009
+    reference:
+      m_AssetGUID: 0f7a01977a20d3446b0b15a794e0ab5f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_41232647
+    reference:
+      m_AssetGUID: 0e2fcea2d38ba174eb3956641e69383c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_41232648
+    reference:
+      m_AssetGUID: 590257957ebc876499ebe4e6283252d0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_41420027
+    reference:
+      m_AssetGUID: d262bc8b42c43d44e90e69ecad9f0972
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_42055234
+    reference:
+      m_AssetGUID: 8c6b603f006b9bc40bab9331701953dc
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_48658295
+    reference:
+      m_AssetGUID: 69320595946837f4daf840c4155935db
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_55144522
+    reference:
+      m_AssetGUID: d193eb2b89ae13541ae3cc9277b66dbd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_57416183
+    reference:
+      m_AssetGUID: 2f2dcd42945758245a7496e1357a78bb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_62002838
+    reference:
+      m_AssetGUID: 8dc1901a167f7a642a31beb1fee0f041
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_69946549
+    reference:
+      m_AssetGUID: 29e1724d2ee026a40b06f4bdef936ca4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_70538272
+    reference:
+      m_AssetGUID: e41ef40be7386564f881155d2b946202
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_73539069
+    reference:
+      m_AssetGUID: c7ec2e09f47badb429dcc3ac4eb0eb46
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_78231356
+    reference:
+      m_AssetGUID: ba87fcebec3ae6c4f874d25848b11ce6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_88453933
+    reference:
+      m_AssetGUID: f523116252cef9d438515c38038373a3
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_92892239
+    reference:
+      m_AssetGUID: 9749403cf5e9dd14d8bafb29968a6dba
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/CN/Card04_93039339
+    reference:
+      m_AssetGUID: 1a78afa1074dd6e469a291bd23a3a44e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_01639384
+    reference:
+      m_AssetGUID: 6ff41e3ce24f96f43843290b529c83dd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_02129638
+    reference:
+      m_AssetGUID: f5e51f7f1ac77ca4ab4fdc7d3dbe1802
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_02530830
+    reference:
+      m_AssetGUID: 0225f0fc187a1f343b19acb49f7eeecb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_06853254
+    reference:
+      m_AssetGUID: ce1d472fa61435346bb71363e7aa6488
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_08165596
+    reference:
+      m_AssetGUID: 845362b4d78a053459fd6ba9e34019db
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_08240199
+    reference:
+      m_AssetGUID: 33f16d15e5a2e9a4e892433251ed7fea
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_14558127
+    reference:
+      m_AssetGUID: 285b68eda05a2024da10efcded984025
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_18963306
+    reference:
+      m_AssetGUID: 614fcc7fd1ce47d4a87106ebacb11f4f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_23434538
+    reference:
+      m_AssetGUID: d373c76587af0f9408b3746b09f08240
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_33698022
+    reference:
+      m_AssetGUID: 7dd7e065f9b621545af40f7aa854c1a1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_35261759
+    reference:
+      m_AssetGUID: 1f8220fcfd1573741892a9acc86500ce
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_38120068
+    reference:
+      m_AssetGUID: eba03d7e4d401594892226d91399ecb5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_38517737
+    reference:
+      m_AssetGUID: 5fac7fca9c7896d40bec6eea01037f97
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_39030163
+    reference:
+      m_AssetGUID: fa6f4c530a7edb24782af244d918501f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_39701395
+    reference:
+      m_AssetGUID: 3211f58716d99f945ac514bf8648b2b3
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_40908371
+    reference:
+      m_AssetGUID: 78e143c84163a224b909b3f19035259d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_41620959
+    reference:
+      m_AssetGUID: 2697b6507d7455c4d8c7d5d408865728
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_45467446
+    reference:
+      m_AssetGUID: a65e8dcf544cceb43a188ba39a08491b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_48800175
+    reference:
+      m_AssetGUID: 3a381dbf0f36c1844af7cb593dd42003
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_50954680
+    reference:
+      m_AssetGUID: b5d08507fb0e12149b6aa0ad3cb3bc57
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_55063751
+    reference:
+      m_AssetGUID: 5c3f48924ec9461448f1ba5348ee371f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_59822133
+    reference:
+      m_AssetGUID: 13cb9bdb89b482b4ca5b94351108e682
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_63356631
+    reference:
+      m_AssetGUID: 034886e1225a4ae43a00bb27bab6481e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_63767246
+    reference:
+      m_AssetGUID: 99784cd3cab44a2459dff55a80d73355
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_64332231
+    reference:
+      m_AssetGUID: 6d03b79a875015d40afb79846b5609a0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_71039903
+    reference:
+      m_AssetGUID: f68ce5b51898e9a409e076b29412dce2
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_71587526
+    reference:
+      m_AssetGUID: 10f322441db56c445a57ed6e06df4ddd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_79814787
+    reference:
+      m_AssetGUID: 01ec3943b5086d04ca027960c777b5eb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_83994433
+    reference:
+      m_AssetGUID: fd127d64616426141a65ef4149963f17
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_89631139
+    reference:
+      m_AssetGUID: 74740a850a4bf434d94c7d3189febcf6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card01_97268402
+    reference:
+      m_AssetGUID: 80dcce56131623a46994c8482f059ce4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_00213326
+    reference:
+      m_AssetGUID: dac977775cfed6d408a1d940a39d51a7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_01948619
+    reference:
+      m_AssetGUID: b23a78f853826054b95ad8a1c0feacb1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_08949584
+    reference:
+      m_AssetGUID: 9a0a1da3b06ebe443b0ee0c8302271e4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_09411399
+    reference:
+      m_AssetGUID: 39070e505dca16046b840d36312da2b3
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_10186633
+    reference:
+      m_AssetGUID: 47f77644f1b3b0045a0eb2fbcd4c0527
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_17955766
+    reference:
+      m_AssetGUID: 3e13512efdb60c84084211cd503a3468
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_19324993
+    reference:
+      m_AssetGUID: 43bb5fb454ba85f418bed3e12bea2bce
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_21143940
+    reference:
+      m_AssetGUID: 6825785aa22af6f4388e77f790efbead
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_22908820
+    reference:
+      m_AssetGUID: 23b3da66e7ec85545a8b3a27634de8dd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_23204029
+    reference:
+      m_AssetGUID: 1802513b5403fbc4ba440fe4dcca637f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_24094653
+    reference:
+      m_AssetGUID: 63741622bd48be744984247420bd4066
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_24224830
+    reference:
+      m_AssetGUID: 2df2b1da389342947bc2ccf63d802ba7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_24299458
+    reference:
+      m_AssetGUID: 56e133d5a3ad91d439b88e071f367b34
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_27780618
+    reference:
+      m_AssetGUID: 6bb18fd17de619641b7d2b29b4176995
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_32828466
+    reference:
+      m_AssetGUID: 582595dbfed33fa478a544e082a3961d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_40044918
+    reference:
+      m_AssetGUID: 0b23d82136293624d9d66728c8e8a821
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_42141493
+    reference:
+      m_AssetGUID: 82f68c281a5d8274487a15861cd61fa4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_45906428
+    reference:
+      m_AssetGUID: a278b23e158ec954a9af61a2e6edd478
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_50720316
+    reference:
+      m_AssetGUID: 1cce47465dfe3aa4d8020dad8c2fa99d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_55171412
+    reference:
+      m_AssetGUID: 91b4c6b2c4dacd844970a0c379943fcb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_56733747
+    reference:
+      m_AssetGUID: ee9511ba21a7a0b4ea62f1dddfb6ebfe
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_58004362
+    reference:
+      m_AssetGUID: 6e391408f79eaeb42a2122548e0f8d17
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_58481572
+    reference:
+      m_AssetGUID: 7cd4e23c97f590240a3d71d957aaf5be
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_60461804
+    reference:
+      m_AssetGUID: 019eac36c6d682143a16a42bbfcbcbff
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_63060238
+    reference:
+      m_AssetGUID: 741e93df0c2b4fd4bb8610028f51fe5d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_65681983
+    reference:
+      m_AssetGUID: 24b06466b332f8d43a74abd1fa4b4bf9
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_66011101
+    reference:
+      m_AssetGUID: ddd958c195b6c8a42b32d1f88fc2fec5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_73642296
+    reference:
+      m_AssetGUID: 962707bfb38d03640884f554b3bb27cc
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_75047173
+    reference:
+      m_AssetGUID: 0b8f06520cdfcd34dbb00f599df1fccd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_81439173
+    reference:
+      m_AssetGUID: 20ff2886fb26c0c47a7de60e4e5a6a93
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_89943723
+    reference:
+      m_AssetGUID: 1318dc02bb88a444080217ebb7d8998d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_93347961
+    reference:
+      m_AssetGUID: ac1a0540b0e2bbb45b14943f00ec96b8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card02_94145021
+    reference:
+      m_AssetGUID: d9156ad56c4adc74e880a9fb3d45abfe
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_08491308
+    reference:
+      m_AssetGUID: 940d930ece7ba7e48a573a0d69b85870
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_09726840
+    reference:
+      m_AssetGUID: 1b99b57e5a7202b4bb0895a57d2fe647
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_12421694
+    reference:
+      m_AssetGUID: 897438fcccf326b4dbcda62e9dcc7f2a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_14558128
+    reference:
+      m_AssetGUID: b4a0d1441ea14a64ead635afc156cb88
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_17217034
+    reference:
+      m_AssetGUID: 4ef75d2d9d6b4714291b74a94191f87b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_20357457
+    reference:
+      m_AssetGUID: 3c94ed7a33b226a4b9776a90dbe491fd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_24010609
+    reference:
+      m_AssetGUID: fe12efc8c013b204cad08429200dc012
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_25072579
+    reference:
+      m_AssetGUID: a44bb65fd71b4174c9d349a11c7fb177
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_25311006
+    reference:
+      m_AssetGUID: a0ddce554ea36da4299c5181971474d5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_26077389
+    reference:
+      m_AssetGUID: 653866e04c130d946b97b17e434ca3e1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_32807848
+    reference:
+      m_AssetGUID: 5c37c53b118f9224989fa7d0af792567
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_34433770
+    reference:
+      m_AssetGUID: dc5f951645e7ff241a56a52438c5b0dc
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_35269904
+    reference:
+      m_AssetGUID: f2f37cacb49d2fa42b2ee244cd93188a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_37351133
+    reference:
+      m_AssetGUID: 1facfe8b46cc07c4f9015dc504d0e49d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_49299410
+    reference:
+      m_AssetGUID: 8a303e6f71cecd64094b14da53ab0884
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_50005218
+    reference:
+      m_AssetGUID: 37809b7683e2d1e47a2f20e30cbe9d7e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_56741506
+    reference:
+      m_AssetGUID: 25b4d9f37418bb347846a08e31ae32b1
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_63013339
+    reference:
+      m_AssetGUID: 0726e477208b6a14d8ae8e72d53a257a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_63166096
+    reference:
+      m_AssetGUID: 2725cfb1b8534b348840445620869d14
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_63288574
+    reference:
+      m_AssetGUID: afbaeba53dd2d9044ab969ccff4ffbb4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_70368879
+    reference:
+      m_AssetGUID: 29e8dd76f9a1b114a99b8a6100304340
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_73628505
+    reference:
+      m_AssetGUID: b79d188548135994bb3250c60d6ceafb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_75147529
+    reference:
+      m_AssetGUID: 73af91b3a8a6976469d039959c4fd7cb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_76072561
+    reference:
+      m_AssetGUID: 7dcd37b158db70545810da6ef59ea945
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_83838727
+    reference:
+      m_AssetGUID: c9224b1419b620a43a3e092f95e52b32
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_90673289
+    reference:
+      m_AssetGUID: 9f7335fc545039c44b8f92bda6dbd95b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_94145022
+    reference:
+      m_AssetGUID: 470ebb10a5f4cc144b50b402adc6f13f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_98338152
+    reference:
+      m_AssetGUID: 5f8b7451e35694143a994b719d3f9ece
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card03_98462037
+    reference:
+      m_AssetGUID: b954d9d485d56dd419e87c2ba126306d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_06637331
+    reference:
+      m_AssetGUID: 0dfb0abdebba5234ebcd463cff4fd1ef
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_12163590
+    reference:
+      m_AssetGUID: 55c0f9fdb6bee1c428a9aeba26b6e831
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_15848542
+    reference:
+      m_AssetGUID: 290453777d996fc458f32a1fc83b3fba
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_16960120
+    reference:
+      m_AssetGUID: 261b38b0c76d6d8448dc6ebd567af2fd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_18144507
+    reference:
+      m_AssetGUID: 41bf2c30df615004dbd20276bce9f561
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_19652159
+    reference:
+      m_AssetGUID: ca14fc367a52ecc4f8f91e03ee1785d5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_24361622
+    reference:
+      m_AssetGUID: a266cc648301d7645876b719c9141324
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_24799107
+    reference:
+      m_AssetGUID: 8622988b9394fc44e8336f3a6cfc98bf
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_27204311
+    reference:
+      m_AssetGUID: 141830512639c234b83e7157497fbf23
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_29301450
+    reference:
+      m_AssetGUID: fa76c7f6accb9914a98ae27aa9d02feb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_32600024
+    reference:
+      m_AssetGUID: f6ebc0e11cc26564280a6fad23591f4e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_33854624
+    reference:
+      m_AssetGUID: 717dd7a2e9e720c47b63e695ea4bd5b4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_40110009
+    reference:
+      m_AssetGUID: ad460850adbc1404ab4538de5f98188a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_41232647
+    reference:
+      m_AssetGUID: 0454921f9940d474a9f4006ef6741b03
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_41232648
+    reference:
+      m_AssetGUID: 03e75ecca24e7094b865b5087530cff6
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_41420027
+    reference:
+      m_AssetGUID: 86cac9ef43cf23f469d68961b2f39109
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_42055234
+    reference:
+      m_AssetGUID: 477b50c67874b2c459a6fddc853e50ed
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_48658295
+    reference:
+      m_AssetGUID: 74194f5e830532f4f9c51d15a1ce6bf4
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_55144522
+    reference:
+      m_AssetGUID: 2fb40b090cac4184ba27cde72cfca947
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_57416183
+    reference:
+      m_AssetGUID: 648a67fae36cf2b4b9db02e5546d72f7
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_62002838
+    reference:
+      m_AssetGUID: d60c0be20241a8444b2486e996060c4b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_69946549
+    reference:
+      m_AssetGUID: 52225e49e2231dc4da096454fd275b6d
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_70538272
+    reference:
+      m_AssetGUID: 7f14a348c39206e4cad5d3072edf5fcb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_73539069
+    reference:
+      m_AssetGUID: 39ca80b1bdebc324d9cb1bd37b3dcc14
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_78231356
+    reference:
+      m_AssetGUID: d0c410b634788374989a671a36cb54b5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_88453933
+    reference:
+      m_AssetGUID: 031a7284735521542aef029f612e86eb
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_92892239
+    reference:
+      m_AssetGUID: ebdbbfff7686b8f42af96056be0b5a77
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
+  - assetName: CardArt/High/EN/Card04_93039339
+    reference:
+      m_AssetGUID: a5d8238c6b7f2c14bb391ad7b23613df
       m_SubObjectName: 
       m_SubObjectType: 
       m_SubObjectGUID: 

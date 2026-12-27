@@ -25,9 +25,10 @@ public sealed class CosmeticShopCategory : ShopCategory
     public override async UniTask BindAsync(
         UIPoolManager pools, GridListController list,
         Action<int> onSelected,
+        ResourceLease lease,
         CancellationToken cancellationToken = default)
     {
-        m_Items = await ShopCatalogQuery.LoadCosmeticsAsync(m_catalogType, cancellationToken: cancellationToken);
+        m_Items = await ShopCatalogQuery.LoadCosmeticsAsync(m_catalogType, lease, cancellationToken: cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         list.InitList(pools, m_rowPrefabKey, m_Items, onSelected);
     }

@@ -1,0 +1,59 @@
+{
+  "programs": [
+    {
+      "Id": "73539069.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "SelfSummonMethod",
+          "Filter": "Link"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Id=36668118"
+        }
+      ]
+    },
+    {
+      "Id": "73539069.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField"
+        },
+        {
+          "Op": "RecoverTarget",
+          "Subject": "Target",
+          "Filter": "Affected",
+          "Condition": "Destroyed"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "SelectTargetPairs",
+          "Subject": "OwnMonsters",
+          "ValueFrom": "OwnGraveyard:Monster;Set=258",
+          "Value": 1
+        }
+      ]
+    }
+  ]
+}

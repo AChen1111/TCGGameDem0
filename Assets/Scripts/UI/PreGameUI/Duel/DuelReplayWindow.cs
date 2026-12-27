@@ -43,6 +43,7 @@ public sealed class DuelReplayWindow : AWindowController
         Session.Changed -= Render;
         m_busy = false;
         m_rows.Clear();
+        m_Portrait.ResetForPool();
     }
     void OpenRooms()
     {
@@ -95,7 +96,7 @@ public sealed class DuelReplayWindow : AWindowController
         m_GoDetail.SetActive(session.Replays.Count > 0);
         m_TxtStatus.text = session.StatusMessage; m_BtnRefresh.interactable = !busy;
         m_BtnWatch.interactable = !busy && session.Replays.Count > 0;
-        if (session.Replays.Count == 0) return;
+        if (session.Replays.Count == 0) { m_Portrait.ResetForPool(); return; }
         var selected = session.Replays.First(r => r.Id == m_selected);
         var other = selected.Players.First(p => p.Seat != selected.LocalSeat);
         m_Portrait.SetPortrait(other.AvatarId, other.AvatarFrameId);

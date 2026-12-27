@@ -1,0 +1,63 @@
+{
+  "programs": [
+    {
+      "Id": "02530830.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField"
+        }
+      ]
+    },
+    {
+      "Id": "02530830.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Graveyard"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfXyzDestroyedByOpponent",
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "CurrentName=18963306;CanSpecialSummon"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonTarget",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "ForbiddenMaterialFor": [
+      "Xyz"
+    ]
+  }
+}

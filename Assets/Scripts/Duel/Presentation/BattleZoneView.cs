@@ -19,7 +19,7 @@ namespace AChen.Duel.Presentation
         public void SetEffectAvailable(bool available) => m_surface.SetEffectAvailable(available);
         public void Refresh(DuelView view)
         {
-            if (!Zone.IsSlot) m_label.text = BattleLabels.Zone(m_kind) + "  " + view.InZone(Zone).Count;
+            if (!Zone.IsSlot) m_label.text = BattleLabels.Zone(m_kind) + "  " + view.CountInZone(Zone);
             m_surface.SetEffectAvailable(System.Linq.Enumerable.Contains(view.AvailablePiles, Zone));
         }
     }

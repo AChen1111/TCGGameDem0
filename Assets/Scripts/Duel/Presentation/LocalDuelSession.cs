@@ -12,7 +12,10 @@ namespace AChen.Duel.Presentation
     {
         enum Stage { Response, Ability, Selection, Target, Position, Name, Zone, Decision }
         readonly Core.DuelCardCatalog m_catalog = Core.DuelCardCatalog.CreateDefault();
-        readonly Func<Core.DuelStartRecord> m_start;
+        readonly Func<Core.DuelEngine> m_createEngine;
+#if UNITY_EDITOR
+        internal event Action<Core.DuelStepResult> StepCompleted = delegate { };
+#endif
         readonly DuelPlayerView[] m_players;
         readonly Dictionary<string, DuelCardSpec> m_specs;
         readonly Queue<DuelViewChange> m_presentations = new Queue<DuelViewChange>();
@@ -61,25 +64,40 @@ namespace AChen.Duel.Presentation
             token.ThrowIfCancellationRequested();
             int seat = zone.Player == 0 ? m_viewer : 1 - m_viewer;
             var cards = m_engine.State.Cards.Where(c => MapZone(c.Zone) == zone.Kind && c.Controller == seat);
-            if (zone.Kind == DuelZone.MainDeck) cards = cards.OrderBy(c => c.DefinitionId, StringComparer.Ordinal);
-            return UniTask.FromResult(cards.Select(c => new ZonePreviewCard(zone.Kind == DuelZone.MainDeck ? 0 : c.Ref.InstanceId,
-                seat == m_viewer || Core.DuelEngine.IsPublic(c) ? c.DefinitionId : "",
-                seat == m_viewer || Core.DuelEngine.IsPublic(c))).ToArray());
+            if (zone.Kind == DuelZone.MainDeck && seat == m_viewer)
+                cards = cards.OrderBy(c => c.DefinitionId, StringComparer.Ordinal).ThenBy(c => c.ArtId, StringComparer.Ordinal).ThenBy(c => c.Rarity);
+            return UniTask.FromResult(cards.Select(c =>
+            {
+                bool known = seat == m_viewer || Core.DuelEngine.IsPublic(c) || (c.RevealedToMask & (1 << m_viewer)) != 0;
+                return new ZonePreviewCard(known && zone.Kind != DuelZone.MainDeck ? c.Ref.InstanceId : 0,
+                    c.DefinitionId, known, 1, c.ArtId, c.Rarity);
+            }).ToArray());
         }
         public LocalDuelSession(Func<Core.DuelStartRecord> start, IEnumerable<DuelCardSpec> specs, IEnumerable<DuelPlayerView> players)
+            : this(() => CreateEngine(start()), specs, players) { }
+
+        internal LocalDuelSession(Func<Core.DuelEngine> createEngine, IEnumerable<DuelCardSpec> specs, IEnumerable<DuelPlayerView> players)
         {
-            m_start = start; m_specs = specs.GroupBy(x => x.CardId).ToDictionary(g => g.Key, g => g.First());
+            m_createEngine = createEngine;
+            m_specs = specs.GroupBy(x => x.CardId).ToDictionary(g => g.Key, g => g.First());
             m_players = players.ToArray(); Initialize();
         }
-        void Initialize()
+
+        static Core.DuelEngine CreateEngine(Core.DuelStartRecord start)
         {
-            var record = Core.DuelRulePackage.CreateDefault(m_catalog).Freeze(m_start());
-            var missing = Core.CardRuleCatalog.CreateDefault(m_catalog).CheckDeckSupport(record.MainDecks.SelectMany(x => x)
+            var catalog = Core.DuelCardCatalog.CreateDefault();
+            var record = Core.DuelRulePackage.CreateDefault(catalog).Freeze(start);
+            var missing = Core.CardRuleCatalog.CreateDefault(catalog).CheckDeckSupport(record.MainDecks.SelectMany(x => x)
                 .Concat(record.ExtraDecks.SelectMany(x => x)));
             if (missing.Count != 0) throw new InvalidOperationException("卡组包含尚未支持的规则");
-            m_engine = new Core.DuelEngine(m_catalog, record);
+            return new Core.DuelEngine(catalog, record);
+        }
+
+        void Initialize()
+        {
+            m_engine = m_createEngine();
             m_projections = new[] { new Core.SeatProjection(0), new Core.SeatProjection(1) };
-            m_viewer = record.FirstPlayer; m_seconds[0] = m_seconds[1] = 180;
+            m_viewer = m_engine.State.TurnPlayer; m_seconds[0] = m_seconds[1] = 180;
             m_presentations.Clear(); m_stages.Clear(); m_choice = DuelSelectionView.Empty;
             m_pending = PendingActionView.Empty; m_animating = false; HasAttackPreview = false;
             Refresh();
@@ -125,7 +143,8 @@ namespace AChen.Duel.Presentation
         };
         Core.CardLastKnown Fact(Core.DuelCardState c) => new Core.CardLastKnown
         {
-            Ref = c.Ref, DefinitionId = c.DefinitionId, Owner = c.Owner, Controller = c.Controller, Zone = c.Zone,
+            Ref = c.Ref, DefinitionId = c.DefinitionId, ArtId = c.ArtId, Rarity = c.Rarity,
+            Owner = c.Owner, Controller = c.Controller, Zone = c.Zone,
             Slot = c.Slot, Position = c.Position, Attack = c.CurrentAtk, Defense = c.CurrentDef, Level = c.CurrentLevel,
             Negated = c.Negated, HostInstanceId = c.HostInstanceId, MaterialCount = c.Materials.Count,
             VisibleToMask = Core.DuelEngine.IsPublic(c) ? 3 : (1 << c.Controller) | c.RevealedToMask
@@ -145,7 +164,8 @@ namespace AChen.Duel.Presentation
                 return new CardView(c.Ref.InstanceId, DisplaySeat(c.Controller), spec, Zone(c), MapPosition(c.Position),
                     actions.Any(a => a.Kind == DuelActionKind.Activate || a.Kind==DuelActionKind.SpecialSummon), Array.Empty<ZoneRef>(),
                     actions.Where(a => a.Kind == DuelActionKind.ChangePosition).SelectMany(a => a.Positions), actions)
-                { Known = known, Negated = known && c.Negated, Attack = known ? c.Attack : 0, Defense = known ? c.Defense : null,
+                { Known = known, ArtId = known ? c.ArtId : "", Rarity = known ? c.Rarity : 0,
+                  Negated = known && c.Negated, Attack = known ? c.Attack : 0, Defense = known ? c.Defense : null,
                   Level = known ? m_catalog.Get(c.DefinitionId).MonsterType == Core.RuleMonsterType.Link ? m_catalog.Get(c.DefinitionId).LinkRating
                     : m_catalog.Get(c.DefinitionId).MonsterType == Core.RuleMonsterType.Xyz ? m_catalog.Get(c.DefinitionId).Rank : c.Level : 0, HostInstanceId = c.HostInstanceId, MaterialCount = c.MaterialCount, Generation = c.Ref.Generation };
             }).ToArray();
@@ -191,11 +211,7 @@ namespace AChen.Duel.Presentation
             m_seconds[m_engine.State.WaitingSeat] = Math.Max(0, m_seconds[m_engine.State.WaitingSeat] - seconds);
             if (m_seconds[m_engine.State.WaitingSeat] == 0)
             { Execute(new Core.DuelCommand { Kind = Core.DuelCommandKind.Timeout, Player = m_engine.State.WaitingSeat }); return; }
-            var view = Current;
-            Current = new DuelView(view.Cards,view.AvailablePiles,view.ActivePlayer,view.Turn,view.Phase,false,view.Placement,
-                new[]{m_seconds[m_viewer],m_seconds[1-m_viewer]},false,view.AvailablePhases,view.PendingAction,view.Players)
-            { Choice=view.Choice,ViewingSeat=view.ViewingSeat,Finished=view.Finished,Outcome=view.Outcome };
-            Notify(DuelChangeKind.Timer);
+            Changed(Current.SetClock(m_seconds[m_viewer], m_seconds[1 - m_viewer], false));
         }
         public void Submit(DuelInputCommand command)
         {
@@ -248,7 +264,8 @@ namespace AChen.Duel.Presentation
         {
             var card = m_engine.State.Cards.Single(c => c.InstanceId == id);
             bool known = card.Controller == m_viewer || Core.DuelEngine.IsPublic(card) || (card.RevealedToMask & (1 << m_viewer)) != 0;
-            return new DuelSelectionOption(key, known ? m_catalog.Get(card.DefinitionId).Name : "未知卡牌", known ? card.DefinitionId : "", id);
+            return new DuelSelectionOption(key, known ? m_catalog.Get(card.DefinitionId).Name : "未知卡牌",
+                known ? card.DefinitionId : "", id, known ? card.ArtId : "", known ? card.Rarity : 0);
         }
         void Choice(Stage stage, string prompt, int min, int max, bool cancel, IEnumerable<DuelSelectionOption> options,
             bool ordered = false, bool search = false, bool preview = false)
@@ -265,7 +282,9 @@ namespace AChen.Duel.Presentation
             switch (stage)
             {
                 case Stage.Selection:
-                    Choice(stage, m_action.SelectionIsTarget ? "请选择效果对象" : "请选择费用、祭品或召唤素材", m_action.MinSelections,
+                    var prompt = BattleLabels.Selection(Current, ActionKind(m_action.Kind), m_actions[m_action.ActionToken].Card.InstanceId,
+                        m_action.SelectionIsTarget, m_action.SelectionViewCardIds.Select(h => m_handles[h]));
+                    Choice(stage, prompt, m_action.MinSelections,
                         m_action.MaxSelections, true, m_action.SelectionViewCardIds.Select(h => CardOption(h, m_handles[h]))); break;
                 case Stage.Target:
                     var options = m_action.TargetViewCardIds.Select(h => CardOption(h, m_handles[h])).ToList();
@@ -279,8 +298,8 @@ namespace AChen.Duel.Presentation
                     var rawNameAction = m_actions[m_action.ActionToken];
                     var declaration = (Core.IActivationNameDeclaration)m_engine.Abilities.Get(rawNameAction.AbilityId);
                     var candidates = new HashSet<string>(declaration.NameCandidates(new Core.EffectContext(m_engine,m_viewer,rawNameAction.Card.InstanceId)),StringComparer.Ordinal);
-                    Choice(stage, "请选择宣言的卡名", 1, 1, true, Core.CardNameCatalog.CreateDefault().Names.Where(n=>candidates.Contains(n.NameId))
-                        .Select(n => new DuelSelectionOption(n.NameId, n.Chinese)), search: true); break;
+                    Choice(stage, "请选择宣言的卡名", 1, 1, true, m_catalog.DeclarationNames.Where(n=>candidates.Contains(n.NameId))
+                        .Select(DuelSelectionOption.Declaration), search: true); break;
                 case Stage.Zone:
                     var raw = m_actions[m_action.ActionToken]; var source = m_engine.State.Cards.Single(c => c.InstanceId == raw.Card.InstanceId);
                     var definition = m_catalog.Get(source.DefinitionId);
@@ -319,7 +338,8 @@ namespace AChen.Duel.Presentation
                         && m_handles[a.SourceViewCardId] == id).ToArray();
                     if (abilities.Length == 1) Begin(abilities[0].ActionToken);
                     else Choice(Stage.Ability, "请选择发动的效果", 1, 1, true, abilities.Select((a, index) => new DuelSelectionOption(a.ActionToken,
-                        a.Label.Length > 0 ? a.Label : "效果 " + (index + 1), DefinitionForInstance(id).CardId, id)));
+                        a.Label.Length > 0 ? a.Label : "效果 " + (index + 1), DefinitionForInstance(id).CardId, id,
+                        Current.Card(id).ArtId, Current.Card(id).Rarity)));
                     return;
                 case Stage.Ability: Begin(selection.Keys[0]); return;
                 case Stage.Selection:
@@ -355,14 +375,20 @@ namespace AChen.Duel.Presentation
         {
             int turn = m_engine.State.Turn;
             var before = Current; var result = m_engine.Apply(command);
+#if UNITY_EDITOR
+            StepCompleted(result);
+#endif
             if (!result.Accepted) { ClearAction(); Refresh(); Settle(); Reject(result.Error); return; }
             ClearAction();
             if (m_engine.State.Turn != turn) m_seconds[0] = m_seconds[1] = 180;
             m_animating = true;
             var life = new[] { before.Players[DisplaySeat(0)].LP, before.Players[DisplaySeat(1)].LP };
             bool attacked = false;
-            foreach (var fact in result.Events)
+            var visibleEvents = m_projections[m_viewer].ProjectEvents(result.Events);
+            for (int eventIndex = 0; eventIndex < result.Events.Count; eventIndex++)
             {
+                var fact = result.Events[eventIndex];
+                var visible = visibleEvents[eventIndex];
                 var kind = fact.Kind switch
                 {
                     Core.DuelEventKind.Moved => DuelChangeKind.Move, Core.DuelEventKind.Revealed => DuelChangeKind.Position,
@@ -389,19 +415,18 @@ namespace AChen.Duel.Presentation
                 if (fact.Kind == Core.DuelEventKind.Recovered) life[fact.Player] += fact.Amount;
                 var view = View(fact.PresentCards, life, fact.PhaseAtEvent, fact.TurnAtEvent);
                 m_presentations.Enqueue(new DuelViewChange(kind, view, fact.HasCard ? fact.Card.InstanceId : 0)
-                { DefinitionId = fact.DefinitionId, ChainId = fact.ChainId, LinkNumber = fact.LinkNumber,
+                { DefinitionId = visible.DefinitionId, ArtId = visible.ArtId, Rarity = visible.Rarity,
+                    ChainId = fact.ChainId, LinkNumber = fact.LinkNumber,
                     AttackerId = fact.BattleAttacker.InstanceId, TargetId = fact.BattleTarget.InstanceId,
-                    Origin = fact.HasCard ? Zone(fact.After) : default, IsNegated = fact.Kind == Core.DuelEventKind.Negated });
+                    Origin = kind == DuelChangeKind.Move ? Zone(fact.Before) : fact.HasCard ? Zone(fact.After) : default,
+                    IsNegated = fact.Kind == Core.DuelEventKind.Negated });
             }
             AdvancePresentation();
         }
         public void PresentImpact(IReadOnlyList<int> life)
         {
-            var view = Current;
-            Current = new DuelView(view.Cards, view.AvailablePiles, view.ActivePlayer, view.Turn, view.Phase, true, view.Placement,
-                view.Seconds.ToArray(), true, view.AvailablePhases, view.PendingAction,
-                view.Players.Select((p,i) => new DuelPlayerView(p.Name, p.AvatarId, life[i]))) { ViewingSeat = view.ViewingSeat };
-            Notify(DuelChangeKind.Timer);
+            Current = Current.WithLife(life);
+            Notify(DuelChangeKind.LifePoints);
         }
         void AdvancePresentation()
         {
@@ -433,9 +458,10 @@ namespace AChen.Duel.Presentation
                         false, true, CardPosition.FaceUpAttack, Array.Empty<CardPosition>(), m_zoneAnswers.Keys);
                     Refresh(); Notify(DuelChangeKind.Action); return;
                 }
-                var options = decision.Options.Select(o => new DuelSelectionOption(o.OptionToken, o.Label, o.DefinitionId, o.CardReference.InstanceId));
+                var options = decision.Options.Select(o => new DuelSelectionOption(o.OptionToken, o.Label,
+                    o.DefinitionId, o.CardReference.InstanceId, o.ArtId, o.Rarity));
                 if (decision.Kind == Core.DecisionKind.DeclareName)
-                    options = Core.CardNameCatalog.CreateDefault().Names.Select(n => new DuelSelectionOption(n.NameId, n.Chinese));
+                    options = m_catalog.DeclarationNames.Select(DuelSelectionOption.Declaration);
                 Choice(Stage.Decision, decision.Prompt, decision.Kind == Core.DecisionKind.DeclareName ? 1 : decision.Min,
                     decision.Kind == Core.DecisionKind.DeclareName ? 1 : decision.Max, decision.CanCancel && decision.Min == 0,
                     options, decision.Kind == Core.DecisionKind.OrderCards, decision.Kind == Core.DecisionKind.DeclareName); return;

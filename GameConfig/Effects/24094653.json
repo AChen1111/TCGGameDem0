@@ -1,0 +1,20 @@
+{
+  "programs": [
+    {
+      "Id": "24094653.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "FusionSummon",
+          "Subject": "OwnHand",
+          "Filter": "Fusion"
+        }
+      ]
+    }
+  ]
+}

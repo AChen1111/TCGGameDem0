@@ -54,12 +54,13 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     [SerializeField] RectTransform m_CanvasRect;
     [SerializeField] CanvasGroup m_Controls;
     [SerializeField] Image m_Attribute;
-    [SerializeField] Sprite[] m_Attributes;
     [SerializeField] Image m_DetailHeader;
     [SerializeField] Graphic[] m_DropHighlights;
     [SerializeField] GameObject m_PoolEmpty;
     DeckEditorState m_state;
-    List<DeckCardData> m_pool = new();
+    readonly List<DeckCardData> m_pool = new();
+    readonly List<DeckCardData> m_candidates = new();
+    float m_searchAt = -1;
     DeckCardData m_selected, m_dragged;
     bool m_ready, m_busy, m_dragging;
     Action m_afterUnsaved;
@@ -99,6 +100,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         m_afterUnsaved = null;
         m_InpSearch.SetTextWithoutNotify(string.Empty);
         m_GoDetail.SetActive(false);
+        m_DetailCard.SetContext(CardDisplayContext.Detail);
         EventCenter.AddListener(GameEvent.PlayerOwnedCardsChanged, InventoryChanged);
         LocalizationService.LanguageChanged += LanguageChanged;
         ScreenToken.Register(Unsubscribe);
@@ -117,7 +119,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     {
         StopCardMoves(); EndCardDrag(); m_ready = false;
         m_Pool.ClearList();
-        m_pool.Clear();
+        m_pool.Clear(); m_candidates.Clear(); m_searchAt = -1;
         m_mainCells.Clear();
         m_extraCells.Clear();
         m_DetailCard.ResetForPool();
@@ -129,8 +131,25 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         EventCenter.RemoveListener(GameEvent.PlayerOwnedCardsChanged, InventoryChanged);
         LocalizationService.LanguageChanged -= LanguageChanged;
     }
-    void LanguageChanged() { if (m_ready) Refresh(); }
-    void InventoryChanged(PlayerData _) { if (m_ready) Refresh(); }
+    void LanguageChanged()
+    {
+        if (!m_ready) return;
+        Refresh();
+        if (m_selected != null) SelectCard(m_selected);
+    }
+    void InventoryChanged(PlayerData _)
+    {
+        if (!m_ready) return;
+        if (!PlayerSession.Instance.IsAuthenticated)
+        {
+            m_ready = false;
+            m_searchAt = -1;
+            UI_Close();
+            return;
+        }
+        BuildCandidates();
+        Refresh();
+    }
     async UniTask Load()
     {
         Busy(true);
@@ -140,7 +159,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
             var deck = await PlayerSession.Instance.GetDeckAsync(Properties.Id, ct);
             ct.ThrowIfCancellationRequested();
             m_state = new DeckEditorState(deck);
-            m_ready = true; Refresh();
+            m_ready = true; BuildCandidates(); Refresh();
         }, "读取卡组", "err.deck.load");
         if (!lifetime.IsCancellationRequested) { Busy(false); if (!loaded) UI_Close(); }
     }
@@ -149,14 +168,16 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         m_busy = busy; m_Controls.interactable = !busy;
         if (m_ready) RefreshButtons();
     }
-    DeckCardEntry[] Inventory() => PlayerSession.Instance.CurrentPlayer.OwnedCards
-        .Select(x => new DeckCardEntry(x.CardId, x.Rarity, x.Count)).ToArray();
-    string PreferredArt(string cardId)
+    void Search(string value)
     {
-        var arts = PlayerSession.Instance.CurrentPlayer.OwnedArtIds;
-        return arts.Contains(cardId) ? cardId : arts.FirstOrDefault(x => LocalGameConfiguration.Data.ResolveCardId(x) == cardId) ?? cardId;
+        if (!m_ready) return;
+        if (value.Length == 0) RefreshPool();
+        else m_searchAt = Time.unscaledTime + .15f;
     }
-    void Search(string _) { if (m_ready) RefreshPool(); }
+    void Update()
+    {
+        if (m_searchAt >= 0 && Time.unscaledTime >= m_searchAt) RefreshPool();
+    }
     void Refresh()
     {
         var deck = m_state.Draft.ToData();
@@ -177,39 +198,52 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     {
         cells.Resize(m_UIFrame.Pools, m_DeckCellPrefab, content, entries.Sum(x => x.Count));
         int slot = 0;
-        foreach (var entry in entries.OrderBy(x => x.CardId, StringComparer.Ordinal).ThenBy(x => x.Rarity))
+        foreach (var entry in entries.OrderBy(x => x.CardId, StringComparer.Ordinal).ThenBy(x => x.Rarity)
+                     .ThenBy(x => x.ArtId, StringComparer.Ordinal))
         {
-            var artId = PreferredArt(entry.CardId);
-            var data = new DeckCardData(entry.CardId, LocalGameConfiguration.Data.SourcePoolForArt(artId), entry.Rarity, 0, true, this, artId);
+            var data = new DeckCardData(entry.CardId, LocalGameConfiguration.CardSearch.SourcePool(entry.ArtId),
+                entry.Rarity, 0, true, this, entry.ArtId);
             for (int i = 0; i < entry.Count; i++)
             {
                 var cell = cells[slot++];
                 cell.Bind(data, i, false, _ => SelectCard(data));
-                cell.View.SetArtVisible(!m_cardMoves.Any(x => x.Data.CardId == entry.CardId && x.Data.Rarity == entry.Rarity && x.CopyIndex == i));
+                cell.View.SetArtVisible(!m_cardMoves.Any(x => x.Data.SameAppearance(data) && x.CopyIndex == i));
             }
         }
     }
-    void RefreshPool()
+    void BuildCandidates()
     {
-        var inventory = Inventory();
-        m_pool = new List<DeckCardData>();
-        foreach (var card in LocalGameConfiguration.Data.AllCards.OrderBy(x => x.CardId, StringComparer.Ordinal))
+        m_candidates.Clear();
+        var inventory = PlayerSession.Instance.Inventory;
+        var search = LocalGameConfiguration.CardSearch;
+        foreach (var card in search.Ordered)
         {
-            if (!CardNameSearch.Matches(card.CardId, m_InpSearch.text)) continue;
-            var versions = inventory.Where(x => x.CardId == card.CardId && x.Count > 0).OrderBy(x => x.Rarity).ToArray();
-            if (versions.Length == 0) m_pool.Add(new DeckCardData(card.CardId, card.SourcePool, 0, 0, false, this));
-            foreach (var version in versions)
+            var stock = inventory.Get(card.CardId);
+            if (stock.Total == 0)
+                m_candidates.Add(new DeckCardData(card.CardId, card.SourcePool, 0, 0, false, this));
+            for (int rarity = 0; rarity < stock.Counts.Count; rarity++)
             {
-                var artIds = PlayerSession.Instance.CurrentPlayer.OwnedArtIds
-                    .Where(id => LocalGameConfiguration.Data.ResolveCardId(id) == card.CardId).ToArray();
-                foreach (var artId in artIds)
-                    m_pool.Add(new DeckCardData(card.CardId, LocalGameConfiguration.Data.SourcePoolForArt(artId),
-                        version.Rarity, version.Count, false, this, artId));
+                int count = stock.Counts[rarity];
+                if (count == 0) continue;
+                for (int i = 0; i < stock.Arts.Count; i++)
+                {
+                    string artId = stock.Arts[i];
+                    m_candidates.Add(new DeckCardData(card.CardId, search.SourcePool(artId), rarity, count, false, this, artId));
+                }
             }
         }
+    }
+
+    void RefreshPool()
+    {
+        m_searchAt = -1;
+        string term = m_InpSearch.text.Trim();
+        m_pool.Clear();
+        foreach (var card in m_candidates)
+            if (LocalGameConfiguration.CardSearch.Matches(card.CardId, term)) m_pool.Add(card);
         m_TxtResults.text = m_pool.Count.ToString();
         m_PoolEmpty.SetActive(m_pool.Count == 0);
-        int selected = m_selected == null ? -1 : m_pool.FindIndex(x => x.CardId == m_selected.CardId && x.Rarity == m_selected.Rarity && x.ArtId == m_selected.ArtId);
+        int selected = m_selected == null ? -1 : m_pool.FindIndex(x => x.SameAppearance(m_selected));
         m_Pool.InitList(m_UIFrame.Pools, AddressKeys.Prefab.DeckCardRow, m_pool, i => SelectCard(m_pool[i]), selected);
     }
     public void BindCard(DeckCardView view, DeckCardData data, Action<bool> enableInput) =>
@@ -227,22 +261,20 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         m_TxtDetailDesc.text = LocalizationService.GetText("card." + data.CardId + ".desc");
         m_TxtDetailType.text = CardCatalog.FormatTypeLine(row);
         m_TxtRarity.text = LocalizationService.GetText("ui.rarity." + data.Rarity);
-        m_TxtDetailStats.text = row.Kind == (int)CardKind.Monster
-            ? "★ " + row.Level + "\nATK " + CardCatalog.FormatStat(row.Atk) + "\nDEF " + CardCatalog.FormatStat(row.Def) : string.Empty;
+        m_TxtDetailStats.text = CardAppearanceKey.Stats(row);
         m_Attribute.enabled = row.Attribute > 0;
-        if (row.Attribute > 0) m_Attribute.sprite = m_Attributes[row.Attribute - 1];
-        m_DetailHeader.color = row.Kind == (int)CardKind.Spell ? new Color(.1f,.45f,.4f)
-            : row.Kind == (int)CardKind.Trap ? new Color(.45f,.18f,.38f) : new Color(.5f,.4f,.18f);
+        if (row.Attribute > 0) m_Attribute.sprite = m_DetailCard.Visuals.Attribute((CardAttribute)row.Attribute);
+        m_DetailHeader.color = m_DetailCard.Visuals.FrameColor((CardFrame)row.Frame);
         BindCard(m_DetailCard, data, ready => m_BtnDetailCard.interactable = ready);
         RefreshButtons();
     }
     void InspectSelected() => RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(
-        new[] { new CardDetailEntry(m_selected.CardId, m_selected.SourcePool, m_DetailCard.Texture, m_selected.Rarity, m_selected.ArtId) }, 0));
+        new[] { new CardDetailEntry(m_selected.CardId, m_selected.ArtId, m_selected.Rarity) }, 0));
     void RefreshButtons()
     {
         m_BtnSave.interactable = !m_busy;
         if (m_selected == null) { m_BtnPlus.interactable = m_BtnMinus.interactable = false; return; }
-        int owned = Inventory().Where(x => x.CardId == m_selected.CardId && x.Rarity == m_selected.Rarity).Sum(x => x.Count);
+        int owned = PlayerSession.Instance.Inventory.GetCount(m_selected.CardId, m_selected.Rarity);
         int used = m_state.Count(m_selected.CardId, m_selected.Rarity);
         var deck = m_state.Draft.ToData();
         int totalCopies = deck.MainDeck.Concat(deck.ExtraDeck).Where(x => x.CardId == m_selected.CardId).Sum(x => x.Count);
@@ -250,15 +282,15 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         int sectionCount = (section == DeckSection.Main ? deck.MainDeck : deck.ExtraDeck).Sum(x => x.Count);
         m_BtnPlus.interactable = !m_busy && used < owned && totalCopies < LocalGameConfiguration.DeckRules.GetMaxCopies(m_selected.CardId)
             && sectionCount < (section == DeckSection.Main ? 60 : 15);
-        m_BtnMinus.interactable = !m_busy && used > 0;
+        m_BtnMinus.interactable = !m_busy && m_state.Count(m_selected.CardId, m_selected.Rarity, m_selected.ArtId) > 0;
     }
     void AddSelected() => Change(m_selected, 1);
     void RemoveSelected() => Change(m_selected, -1);
     bool Change(DeckCardData data, int delta, bool keepCardMoves = false)
     {
         if (m_busy) return false;
-        if (delta < 0 && m_state.Count(data.CardId, data.Rarity) == 0) return false;
-        var result = m_state.TryChange(data.CardId, data.Rarity, delta, LocalGameConfiguration.DeckRules, Inventory());
+        if (delta < 0 && m_state.Count(data.CardId, data.Rarity, data.ArtId) == 0) return false;
+        var result = m_state.TryChange(data.CardId, data.Rarity, delta, LocalGameConfiguration.DeckRules, PlayerSession.Instance.Inventory, data.ArtId);
         if (!result.IsValid) { ShowIssue(result); return false; }
         if (!keepCardMoves) StopCardMoves();
         UpdateDeckCell(data, delta);
@@ -272,14 +304,16 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
         var cells = scroll == m_MainScroll ? m_mainCells : m_extraCells;
         if (delta > 0)
         {
-            int copyIndex = cells.Count(x => x.Data.CardId == data.CardId && x.Data.Rarity == data.Rarity);
+            int copyIndex = cells.Count(x => x.Data.SameAppearance(data));
             var card = new DeckCardData(data.CardId, data.SourcePool, data.Rarity, 0, true, this, data.ArtId);
             int index = 0;
             while (index < cells.Count)
             {
                 var existing = cells[index].Data;
                 int order = string.CompareOrdinal(existing.CardId, card.CardId);
-                if (order > 0 || order == 0 && existing.Rarity > card.Rarity) break;
+                if (order == 0) order = existing.Rarity.CompareTo(card.Rarity);
+                if (order == 0) order = string.CompareOrdinal(existing.ArtId, card.ArtId);
+                if (order > 0) break;
                 index++;
             }
             var cell = cells.Insert(m_UIFrame.Pools, m_DeckCellPrefab, scroll.content, index);
@@ -290,7 +324,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
             for (int i = cells.Count - 1; i >= 0; i--)
             {
                 var existing = cells[i].Data;
-                if (existing.CardId != data.CardId || existing.Rarity != data.Rarity) continue;
+                if (!existing.SameAppearance(data)) continue;
                 cells.RemoveAt(i);
                 break;
             }
@@ -300,7 +334,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     {
         var start = m_CanvasRect.InverseTransformPoint(worldCenter);
         if (!Change(data, 1, true)) return;
-        var move = new CardMove { Data = data, CopyIndex = m_state.Count(data.CardId, data.Rarity) - 1,
+        var move = new CardMove { Data = data, CopyIndex = m_state.Count(data.CardId, data.Rarity, data.ArtId) - 1,
             Lease = m_UIFrame.Pools.Rent(m_DragCard, m_CanvasRect) };
         var scroll = DeckScrollFor(data.CardId);
         LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
@@ -336,7 +370,7 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     {
         LocalGameConfiguration.DeckRules.TryGetSection(move.Data.CardId, out var section);
         return (section == DeckSection.Main ? m_mainCells : m_extraCells)
-            .Where(x => x.Data.CardId == move.Data.CardId && x.Data.Rarity == move.Data.Rarity).ElementAt(move.CopyIndex);
+            .Where(x => x.Data.SameAppearance(move.Data)).ElementAt(move.CopyIndex);
     }
     static void RevealCard(ScrollRect scroll, RectTransform card)
     {
@@ -425,11 +459,31 @@ public class DeckEditWindow : AWindowController<DeckEditWindowProperties>
     public void EndCardDrag()
     {
         m_dragging = false; m_DragRoot.gameObject.SetActive(false);
+        m_DragCard.ResetForPool();
         foreach (var highlight in m_DropHighlights) highlight.enabled = false;
     }
     public void DropCard(bool intoDeck)
     {
         if (!m_dragging || intoDeck == m_dragged.InDeck) return;
         var data = m_dragged; EndCardDrag(); Change(data, intoDeck ? 1 : -1);
+    }
+    // 把候选牌拖到同卡的另一种外观上，只替换这一张。其他拖放保持原有增删语义。
+    public void DropOnCard(DeckCardData target)
+    {
+        if (!m_dragging || m_busy) return;
+        var source = m_dragged;
+        if (source.InDeck || !target.InDeck || source.CardId != target.CardId || source.SameAppearance(target))
+        {
+            DropCard(target.InDeck);
+            return;
+        }
+        EndCardDrag();
+        var result = m_state.TryReplace(source.CardId, target.Rarity, target.ArtId, source.Rarity, source.ArtId,
+            LocalGameConfiguration.DeckRules, PlayerSession.Instance.Inventory);
+        if (!result.IsValid) { ShowIssue(result); return; }
+        UpdateDeckCell(target, -1);
+        UpdateDeckCell(source, 1);
+        RefreshDeckHeader(m_state.Draft.ToData());
+        SelectCard(source);
     }
 }

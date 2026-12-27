@@ -1,0 +1,24 @@
+{
+  "cardId": "38517737",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 8,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    221
+  ],
+  "originalNameId": "38517737",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "青眼の亜白龍",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%9D%92%E7%9C%BC%E3%81%AE%E4%BA%9C%E7%99%BD%E9%BE%8D",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

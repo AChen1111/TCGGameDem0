@@ -1,0 +1,22 @@
+{
+  "cardId": "27204311",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 11,
+  "attribute": "Light",
+  "race": "Rock",
+  "attack": 3000,
+  "defense": 600,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "27204311",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "原始生命態ニビル",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%8E%9F%E5%A7%8B%E7%94%9F%E5%91%BD%E6%85%8B%E3%83%8B%E3%83%93%E3%83%AB",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

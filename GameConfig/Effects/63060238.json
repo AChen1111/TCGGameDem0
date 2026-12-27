@@ -1,0 +1,69 @@
+{
+  "programs": [
+    {
+      "Id": "63060238.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "63060238",
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Id=24094653"
+        }
+      ]
+    },
+    {
+      "Id": "63060238.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=12296;ExcludeSourceId"
+        }
+      ],
+      "UsageKey": "63060238",
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=12296;ExcludeSourceId",
+          "Prompt": "选择卡片"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "Shuffle",
+          "Subject": "Self",
+          "Condition": "Moved"
+        },
+        {
+          "Op": "CopyMovedStats",
+          "Subject": "Source",
+          "Condition": "Moved"
+        },
+        {
+          "Op": "OnlySummonMethod",
+          "Subject": "Self",
+          "Filter": "Fusion",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

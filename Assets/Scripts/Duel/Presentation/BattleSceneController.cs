@@ -32,7 +32,6 @@ namespace AChen.Duel.Presentation
         readonly Dictionary<Collider,BattleZoneView> m_zoneHits=new Dictionary<Collider,BattleZoneView>();
         readonly List<RaycastResult> m_uiHits=new List<RaycastResult>();
         readonly IDuelVisibilityPolicy m_visibility=new BattleVisibilityPolicy();
-        readonly Dictionary<string,CardArtwork> m_artworks = new Dictionary<string,CardArtwork>();
         [SerializeField] BattleAttackArrow m_attackArrow;
         [SerializeField] BattleChainView m_chainView;
         [SerializeField] Transform[] m_directAttackAnchors;
@@ -43,6 +42,12 @@ namespace AChen.Duel.Presentation
         BattleCutinView m_cutin;
         readonly UniTaskCompletionSource m_hudReady = new UniTaskCompletionSource();
         readonly BattleHandOrder m_handOrder = new BattleHandOrder();
+        readonly BattleMaterialStack m_materials = new BattleMaterialStack();
+        readonly BattleBoardChanges m_changes = new();
+        readonly Dictionary<int,BattleCardPose> m_startPoses = new(), m_endPoses = new();
+        readonly Dictionary<int,float> m_overlayOrder = new();
+        readonly List<CardView> m_changedCards = new();
+        PointerEventData m_pointerData;
         int m_viewingSeat;
         bool m_subscribed;
         bool m_browsing;
@@ -62,17 +67,16 @@ namespace AChen.Duel.Presentation
         public Camera BattleUICamera=>m_frame.UICamera;
         public Camera CameraForCard(int id)=>m_camera;
         public BattleCardView CardObject(int id)=>m_cards[id];
+        public bool AllowDetail=>m_cardPrefab.DisplayProfile.AllowInspect;
         public bool CanInspect(CardView card)=>m_visibility.CanInspect(0,card);
-        public CardArtwork ArtworkForDefinition(string id)=>m_artworks[id];
         public Vector3 RegionAnchor(ZoneRef zone)=>zone.Kind==DuelZone.Hand?new Vector3(0,8,zone.Player==0?-28:23):zone.Kind==DuelZone.Material?Vector3.zero:m_zones.First(z=>z.Zone.Equals(zone)).Anchor.position;
         public event Action<int> SelectionChanged=delegate { };
         public event Action<string> Notice=delegate { };
         public event Action<int,Vector2> CardActionsRequested=delegate { };
-        public event Action<string> ChoiceInspectionRequested=delegate { };
-        public void InspectChoice(string definitionId)=>ChoiceInspectionRequested(definitionId);
+        public event Action<DuelSelectionOption> ChoiceInspectionRequested=delegate { };
+        public void InspectChoice(DuelSelectionOption option)=>ChoiceInspectionRequested(option);
         public void BindCutin(BattleCutinView cutin)=>m_cutin=cutin;
         public void CompleteHudInitialization() => m_hudReady.TrySetResult();
-        public DuelCardSpec ChoiceDefinition(string id)=>m_session.Definitions.First(d=>d.CardId==id);
         public Vector2 CardScreenAnchor(int id)
         {
             var card=m_session.Current.Card(id);
@@ -81,18 +85,13 @@ namespace AChen.Duel.Presentation
         }
         public async UniTask InitializeAsync(UIFrame frame)
         {
+            m_pointerData = new PointerEventData(m_events);
             m_frame=frame;m_mainCameraData.cameraStack.Add(frame.UICamera);m_session=DuelClientSession.Instance.Mode==DuelSessionMode.Offline ? m_preset.CreateLocalSession() : DuelClientSession.Instance.PresentationSource;
-            var textures=new Dictionary<string,CardArtwork>();
-            foreach(var definition in m_session.Definitions)
-            {
-                var texture=await CardPoolAddress.LoadCardArtworkAsync(definition.SourcePool,definition.CardId)
-                    .AttachExternalCancellation(this.GetCancellationTokenOnDestroy());
-                textures.Add(definition.CardId,texture);m_artworks.Add(definition.CardId,texture);
-            }
+            // 这里只建立席位可见的对象。卡面由具体实例在需要显示正面时绑定。
             foreach(var card in m_session.Current.Cards)
             {
                 var obj=Instantiate(m_cardPrefab,m_cardRoot); obj.name="Card_"+card.InstanceId;
-                obj.Bind(card.InstanceId,card.Known ? textures[card.Definition.CardId] : ArtworkForDefinition(m_session.Definitions.First().CardId));
+                obj.Bind(card.InstanceId);
                 m_cards.Add(card.InstanceId,obj); m_cardHits.Add(obj.Hitbox,card.InstanceId);
             }
             foreach(var zone in m_zones)m_zoneHits.Add(zone.Hitbox,zone);
@@ -100,6 +99,8 @@ namespace AChen.Duel.Presentation
             m_session.Changed+=OnChanged; m_subscribed=true; m_selected=m_session.Current.Cards.Count>0?m_session.Current.Cards[0].InstanceId:0;
             m_width=Screen.width; m_height=Screen.height;
             m_layoutFieldOfView=m_camera.fieldOfView;
+            m_changes.Reset(m_session.Current);
+            m_materials.Update(m_session.Current,true);
             Rebuild(false,0); RefreshWorld(m_session.Current);
             m_phaseEffects.Stop();
             frame.ShowPanel(AddressKeys.Prefab.BattleHudPanel,new BattleHudProperties(this));
@@ -118,7 +119,7 @@ namespace AChen.Duel.Presentation
                 if(device is Keyboard keyboard&&keyboard.escapeKey.wasPressedThisFrame)
                 {if(m_session.Current.Choice.Active)CancelAction();else if(m_frame.IsWindowBusy)m_frame.CloseCurrentWindow();else CancelAction();}
             if((m_width!=Screen.width||m_height!=Screen.height||!Mathf.Approximately(m_layoutFieldOfView,m_camera.fieldOfView))&&!m_session.Current.Animating)
-            {m_width=Screen.width;m_height=Screen.height;m_layoutFieldOfView=m_camera.fieldOfView;Rebuild(false,0);}
+            {m_width=Screen.width;m_height=Screen.height;m_layoutFieldOfView=m_camera.fieldOfView;m_changes.Reset(m_session.Current);Rebuild(false,0);}
             foreach(var device in InputSystem.devices)
             {
                 if(device is not Touchscreen screen)continue;
@@ -150,13 +151,15 @@ namespace AChen.Duel.Presentation
                 if(blocked||!click)return;
                 if(state.HasPendingAction)
                 {
-                    if(Physics.Raycast(m_camera.ScreenPointToRay(point),out var targetHit,300)&&m_zoneHits.TryGetValue(targetHit.collider,out var target))
-                    {
-                        if(state.PendingAction.Targets.Contains(target.Zone))m_session.Submit(new ConfirmActionTarget(target.Zone));
-                        else Notice("请选择黄色标记的可用区域");
-                    }
-                    else if(HitCard(point)!=0)Notice("请完成当前区域选择或取消");
-                    else CancelAction();
+                    if(!Physics.Raycast(m_camera.ScreenPointToRay(point),out var targetHit,300))
+                    {CancelAction();return;}
+                    // 素材仍在原格时，点击卡面也可以选中本次召唤即将腾出的合法格。
+                    ZoneRef destination;
+                    if(m_zoneHits.TryGetValue(targetHit.collider,out var target))destination=target.Zone;
+                    else if(m_cardHits.TryGetValue(targetHit.collider,out var hitId))destination=state.Card(hitId).Zone;
+                    else {CancelAction();return;}
+                    if(state.PendingAction.Targets.Contains(destination))m_session.Submit(new ConfirmActionTarget(destination));
+                    else Notice("请选择黄色标记的可用区域");
                     return;
                 }
                 if(!state.CanBrowseCards)return;
@@ -181,20 +184,22 @@ namespace AChen.Duel.Presentation
             }
         }
         bool OverUI(Vector2 point)
-        {m_uiHits.Clear();m_events.RaycastAll(new PointerEventData(m_events){position=point},m_uiHits);return m_uiHits.Count>0;}
+        {m_uiHits.Clear();m_pointerData.Reset();m_pointerData.position=point;m_events.RaycastAll(m_pointerData,m_uiHits);return m_uiHits.Count>0;}
         int HitCard(Vector2 point)=>Physics.Raycast(m_camera.ScreenPointToRay(point),out var hit,300)&&m_cardHits.TryGetValue(hit.collider,out int id)?id:0;
         void SetRegionPointer(Vector2 point,bool pressed,bool blocked=false)
         {
-            ZoneRef hovered=default;bool found=!blocked&&Physics.Raycast(m_camera.ScreenPointToRay(point),out var hit,300)&&m_zoneHits.TryGetValue(hit.collider,out var zone);
-            if(found){Physics.Raycast(m_camera.ScreenPointToRay(point),out var regionHit,300);hovered=m_zoneHits[regionHit.collider].Zone;}
+            ZoneRef hovered=default;
+            bool found=false;
+            if(!blocked && Physics.Raycast(m_camera.ScreenPointToRay(point),out var hit,300) && m_zoneHits.TryGetValue(hit.collider,out var zone))
+            {hovered=zone.Zone;found=true;}
             for(int i=0;i<m_piles.Length;i++)
             {
-                var target=m_zones.Where(x=>x.Zone.Kind is DuelZone.MainDeck or DuelZone.ExtraDeck).ElementAt(i).Zone;
+                var target=m_piles[i].Zone;
                 bool active=found&&target.Equals(hovered);m_piles[i].SetHovered(active);m_piles[i].SetPressed(active&&pressed);
             }
             for(int i=0;i<m_graves.Length;i++)
             {
-                var target=m_zones.Where(x=>x.Zone.Kind is DuelZone.Graveyard or DuelZone.Banished).ElementAt(i).Zone;
+                var target=m_graves[i].Zone;
                 bool active=found&&target.Equals(hovered);m_graves[i].SetHovered(active);m_graves[i].SetPressed(active&&pressed);
             }
         }
@@ -249,22 +254,43 @@ namespace AChen.Duel.Presentation
         void OnChanged(DuelViewChange change)
         {
             if(change.Kind==DuelChangeKind.Rejected){Notice(change.Message);return;}
-            if(change.Kind==DuelChangeKind.Timer){RefreshWorld(change.View);return;}
-            var previousHands=m_handOrder.Capture();
-            if(change.Kind==DuelChangeKind.Reset && (change.View.ViewingSeat!=m_viewingSeat || m_session.Mode==DuelSessionMode.Offline))m_handOrder.Clear();
-            m_viewingSeat=change.View.ViewingSeat; m_handOrder.Update(change.View.Cards);
-            EnsureCards(change,previousHands);ClearPointer();
+            if(change.Kind==DuelChangeKind.Timer){m_timer.Refresh(change.View);return;}
+            if(change.Kind is DuelChangeKind.LifePoints or DuelChangeKind.ReplayControl or DuelChangeKind.Connection)return;
+            int previousHost=m_materials.HostId(change.InstanceId);
+            m_materials.Update(change.View,change.Kind==DuelChangeKind.Reset);
+            // 规则逐张发送移入事件。待主卡落场的快照公开目标格后，再以同一条时间线叠放。
+            if(change.Kind==DuelChangeKind.Move && m_materials.WaitingForHost(change.InstanceId))
+            {m_session.FinishPresentation();return;}
+            if(change.Kind==DuelChangeKind.Reset || change.View.ViewingSeat!=m_viewingSeat)
+            {
+                m_changes.Reset(change.View);
+                m_handOrder.Clear();
+                m_viewingSeat=change.View.ViewingSeat;
+            }
+            else m_changes.Compare(change.View, change.Kind is DuelChangeKind.Move or DuelChangeKind.Position ? change.InstanceId : 0);
+            if(m_changes.HandsChanged)m_handOrder.Update(change.View.Cards);
+            EnsureCards(change);ClearPointer();
             if(change.Kind==DuelChangeKind.Reset)
-            {CancelAnimations();m_chainView.Clear();m_attackArrow.Hide();CloseZone();m_hovered=0;foreach(var card in m_cards.Values)card.SetSelected(false);}
+            {
+                CancelAnimations();m_cutin.StopPlayback();m_chainView.Clear();m_attackArrow.Hide();CloseZone();
+                if(m_session is ReplayDuelSession replay)replay.RestoreChain(m_chainView);
+                m_hovered=0;m_selected=0;
+                foreach(var card in m_cards.Values)card.SetSelected(false);
+            }
             if(!m_browsing && !change.View.Choice.Active && m_frame.IsPanelOpen(AddressKeys.Prefab.BattleSelectionPanel))m_frame.HidePanel(AddressKeys.Prefab.BattleSelectionPanel);
             if(change.Kind==DuelChangeKind.Effect && change.LinkNumber>0)m_chainView.Add(change);
-            if(change.Kind==DuelChangeKind.ChainResolved && change.LinkNumber>0)
+            if(change.Kind==DuelChangeKind.ChainResolved && change.LinkNumber>0 && m_chainView.Emphasize(change))
             {
-                m_chainView.Emphasize(change);Rebuild(false,0);RefreshWorld(change.View);
+                Rebuild(false,0);RefreshWorld(change.View);
                 StartAnimation(.4f,_=>{},()=>m_chainView.Remove(change));return;
             }
             if(change.Kind is DuelChangeKind.Move or DuelChangeKind.Position)
-            {Rebuild(true,change.InstanceId);RefreshWorld(change.View);return;}
+            {
+                bool move=change.Kind==DuelChangeKind.Move;
+                Rebuild(true,change.InstanceId,move && change.Origin.Kind==DuelZone.ExtraDeck && m_materials.IsHost(change.InstanceId),
+                    move && change.Origin.Kind==DuelZone.Material ? previousHost : 0);
+                RefreshWorld(change.View);return;
+            }
             if(change.Kind==DuelChangeKind.Summoned){Rebuild(false,0);RefreshWorld(change.View);PlaySummonAsync(change).Forget();return;}
             if(change.Kind==DuelChangeKind.Attack){PlayAttack(change);return;}
             if(change.Kind==DuelChangeKind.Effect){Rebuild(false,0);RefreshWorld(change.View);PlayEffect(change.InstanceId);return;}
@@ -281,11 +307,12 @@ namespace AChen.Duel.Presentation
                 m_attackArrow.Show(m_cards[attacker].ActionWorldAnchor,AttackDestination(target,attacker));else m_attackArrow.Hide();
             if(change.View.Finished)Notice(change.View.Outcome);
         }
-        void EnsureCards(DuelViewChange change,int[][] previousHands)
+        void EnsureCards(DuelViewChange change)
         {
             var view=change.View;
             foreach(var card in view.Cards)
             {
+                if(!m_changes.LayoutChanged(card))continue;
                 bool created=false;
                 if(!m_cards.TryGetValue(card.InstanceId,out var obj))
                 {
@@ -293,28 +320,35 @@ namespace AChen.Duel.Presentation
                     m_cards.Add(card.InstanceId,obj);m_cardHits.Add(obj.Hitbox,card.InstanceId);
                     created=true;
                 }
-                obj.Bind(card.InstanceId,card.Known?ArtworkForDefinition(card.Definition.CardId):ArtworkForDefinition(m_session.Definitions.First().CardId));
                 if(created)
                 {
+                    obj.Bind(card.InstanceId);
                     var origin=change.Kind==DuelChangeKind.Move && card.InstanceId==change.InstanceId ? change.Origin : card.Zone;
                     var startingCard=new CardView(card.InstanceId,card.Owner,card.Definition,origin,
-                        origin.Kind==DuelZone.MainDeck?CardPosition.FaceDown:card.Position,false,Array.Empty<ZoneRef>(),Array.Empty<CardPosition>())
+                        origin.Kind is DuelZone.MainDeck or DuelZone.ExtraDeck ? CardPosition.FaceDown : card.Position,false,Array.Empty<ZoneRef>(),Array.Empty<CardPosition>())
                         {Known=card.Known,HostInstanceId=card.HostInstanceId};
                     if(origin.Kind==DuelZone.Hand)
                     {
-                        var previousHand=previousHands[card.Owner]; int index=Array.IndexOf(previousHand,card.InstanceId);
+                        var previousHand=m_handOrder.Previous(card.Owner);
+                        int index=0;
+                        while(index<previousHand.Count && previousHand[index]!=card.InstanceId)++index;
                         // 首次公开的对方手牌没有可关联的私有实体，只从原手牌最后一个匿名显示位置移出。
-                        obj.SetPose(PoseFor(startingCard,view,index>=0?index:previousHand.Length-1,previousHand.Length));
+                        obj.SetPose(PoseFor(startingCard,view,Math.Min(index,previousHand.Count-1),previousHand.Count));
                     }
                     else obj.SetPose(PoseFor(startingCard,view));
                 }
             }
-            foreach(var pair in m_cards)if(!view.Cards.Any(c=>c.InstanceId==pair.Key))pair.Value.gameObject.SetActive(false);
+            if(m_changes.Full)
+            {
+                foreach(var pair in m_cards)if(!view.TryCard(pair.Key,out _))pair.Value.gameObject.SetActive(false);
+            }
+            else foreach(int id in m_changes.Removed)m_cards[id].gameObject.SetActive(false);
         }
         async UniTask PlaySummonAsync(DuelViewChange change)
         {
+            int generation=m_animationGeneration;
             if(m_cutin.Contains(change.DefinitionId))await m_cutin.PlayOnceAsync(change.DefinitionId,this.GetCancellationTokenOnDestroy());
-            m_session.FinishPresentation();
+            if(generation==m_animationGeneration)m_session.FinishPresentation();
         }
         Vector3 AttackDestination(int target,int attacker)=>target==0?m_directAttackAnchors[1-m_session.Current.Card(attacker).Owner].position:m_cards[target].ActionWorldAnchor;
         void PlayAttack(DuelViewChange change)
@@ -340,6 +374,12 @@ namespace AChen.Duel.Presentation
         BattleCardPose PoseFor(CardView card,DuelView view) => PoseFor(card,view,m_handOrder.IndexOf(card.Owner,card.InstanceId),m_handOrder.Count(card.Owner));
         BattleCardPose PoseFor(CardView card,DuelView view,int handIndex,int handCount)
         {
+            if(card.Zone.Kind==DuelZone.Material)
+            {
+                if(m_materials.WaitingForHost(card.InstanceId))return m_cards[card.InstanceId].CapturePose();
+                var host=m_materials.Host(card);
+                return BattleMaterialStack.Under(PoseFor(host,view),m_materials.Layer(card),host.MaterialCount);
+            }
             float yaw=card.Owner==0?0:180;
             bool hand=card.Zone.Kind==DuelZone.Hand;
             Vector3 position,pivot=Vector3.zero;Quaternion plane=Quaternion.identity,offset=Quaternion.identity;
@@ -361,9 +401,10 @@ namespace AChen.Duel.Presentation
             }
             else
             {
-                position=card.Zone.Kind==DuelZone.Material?RegionAnchor(view.Card(card.HostInstanceId).Zone):m_zones.First(x=>x.Zone.Equals(card.Zone)).Anchor.position;
+                position=RegionAnchor(card.Zone);
+                if(card.Zone.IsSlot)position+=Vector3.up*BattleMaterialStack.Height(card.MaterialCount);
                 if(card.Zone.Kind is DuelZone.MainDeck or DuelZone.ExtraDeck)
-                {position+=Vector3.up*Mathf.Max(0,view.InZone(card.Zone).Count-1)*.1f;yaw+=card.Zone.Kind==DuelZone.MainDeck?-19.5f:19.5f;}
+                {position+=Vector3.up*Mathf.Max(0,view.CountInZone(card.Zone)-1)*.1f;yaw+=card.Zone.Kind==DuelZone.MainDeck?-19.5f:19.5f;}
                 if(card.Position is CardPosition.FaceUpDefense or CardPosition.FaceDownDefense)yaw+=90;
             }
             bool face=card.Known&&m_visibility.IsFaceVisible(0,card);
@@ -371,42 +412,84 @@ namespace AChen.Duel.Presentation
             return new BattleCardPose(position,Quaternion.Euler(0,yaw,0),plane,pivot,Vector3.one*scale,
                 Vector3.zero,offset,Quaternion.Euler(0,0,face?0:180),hand);
         }
-        void Rebuild(bool animate,int changingCard)
+        static bool InteractiveZone(CardView card)=>card.Zone.IsSlot||card.Zone.Kind==DuelZone.Hand;
+        bool OnBoard(CardView card)=>InteractiveZone(card)||
+            card.Zone.Kind==DuelZone.Material&&!m_materials.WaitingForHost(card.InstanceId);
+
+        void Rebuild(bool animate,int changingCard,bool overlay=false,int detachHost=0)
         {
-            CancelAnimations();var view=m_session.Current;
-            var starts=new Dictionary<int,BattleCardPose>();var ends=new Dictionary<int,BattleCardPose>();
-            foreach(var card in view.Cards)
+            if(!m_changes.HasChanges && !animate)return;
+            var view=m_session.Current;
+            ClearPoses();
+            for(int i=0;i<view.Cards.Count;i++)
             {
-                var obj=m_cards[card.InstanceId];obj.StopMotion();starts.Add(card.InstanceId,obj.CapturePose());
-                var end=PoseFor(card,view);ends.Add(card.InstanceId,end);obj.SetRestPose(end);
-                bool visible=card.Zone.IsSlot||card.Zone.Kind==DuelZone.Hand;
-                obj.gameObject.SetActive(visible||(animate&&card.InstanceId==changingCard));obj.Hitbox.enabled=visible&&!animate;
-                obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
-            }
-            FitFarHand(view,ends);
-            foreach(var card in view.Cards)m_cards[card.InstanceId].SetRestPose(ends[card.InstanceId]);
-            void Sample(float t)
-            {foreach(var card in view.Cards)m_cards[card.InstanceId].SetPose(BattleCardPose.Lerp(starts[card.InstanceId],ends[card.InstanceId],t,animate&&card.InstanceId==changingCard?5:0));}
-            void Finish()
-            {
-                Sample(1);
-                foreach(var card in view.Cards)
+                var card=view.Cards[i];
+                if(!m_changes.CardChanged(card))continue;
+                var obj=m_cards[card.InstanceId];
+                if(!m_changes.LayoutChanged(card))
                 {
-                    var obj=m_cards[card.InstanceId];bool visible=card.Zone.IsSlot||card.Zone.Kind==DuelZone.Hand;
-                    obj.gameObject.SetActive(visible);obj.Hitbox.enabled=visible;obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
+                    obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
+                    continue;
+                }
+                m_changedCards.Add(card);
+                obj.StopMotion();
+                m_startPoses.Add(card.InstanceId,obj.CapturePose());
+                m_endPoses.Add(card.InstanceId,PoseFor(card,view));
+                if(!animate)continue;
+                obj.gameObject.SetActive(OnBoard(card)||card.InstanceId==changingCard);
+                obj.Hitbox.enabled=false;
+                obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
+                if(overlay && card.HostInstanceId==changingCard)
+                {
+                    m_overlayOrder.Add(card.InstanceId,(float)m_materials.Layer(card)/Mathf.Max(1,m_materials.Host(card).MaterialCount-1));
+                    obj.AccentOverlay();
+                }
+                if((overlay||detachHost!=0)&&card.InstanceId==changingCard)obj.AccentOverlay();
+            }
+            if(m_changes.ZoneChanged(new ZoneRef(DuelZone.Hand,1)))FitFarHand();
+            foreach(var card in m_changedCards)m_cards[card.InstanceId].SetRestPose(m_endPoses[card.InstanceId]);
+            if(!animate){FinishMove();return;}
+            void Sample(float t)
+            {
+                foreach(var card in m_changedCards)
+                {
+                    int id=card.InstanceId;
+                    var from=m_startPoses[id];var to=m_endPoses[id];
+                    BattleCardPose pose;
+                    if(overlay && id==changingCard)pose=BattleMaterialStack.Land(from,to,t);
+                    else if(overlay && m_overlayOrder.TryGetValue(id,out float layer))pose=BattleMaterialStack.Gather(from,to,layer,t);
+                    else if(detachHost!=0 && id==changingCard)pose=BattleMaterialStack.Detach(from,to,t);
+                    else if(detachHost!=0 && id==detachHost)pose=BattleCardPose.Lerp(from,to,Mathf.Clamp01(t*1.6f),.68f);
+                    else pose=BattleCardPose.Lerp(from,to,t,id==changingCard?5:0);
+                    m_cards[id].SetPose(pose);
                 }
             }
-            if(animate)StartAnimation(.55f,Sample,Finish);else Finish();
+            if(overlay||detachHost!=0)StartAnimation(overlay?1.24f:.72f,Sample,FinishMove,Ease.Linear);
+            else StartAnimation(.55f,Sample,FinishMove);
         }
-        void FitFarHand(DuelView view,Dictionary<int,BattleCardPose> poses)
+        void ClearPoses()
         {
-            var hand=view.Cards.Where(card=>card.Zone.Kind==DuelZone.Hand && card.Owner==1).ToArray();
-            if(hand.Length==0)return;
-            var previous=new Dictionary<int,BattleCardPose>();
-            float top=float.NegativeInfinity;Vector3 topPoint=Vector3.zero;
-            foreach(var card in hand)
+            m_changedCards.Clear();m_startPoses.Clear();m_endPoses.Clear();m_overlayOrder.Clear();
+        }
+        void FinishMove()
+        {
+            foreach(var card in m_changedCards)
             {
-                var obj=m_cards[card.InstanceId];previous.Add(card.InstanceId,obj.CapturePose());obj.SetPose(poses[card.InstanceId]);
+                var obj=m_cards[card.InstanceId];obj.SetPose(m_endPoses[card.InstanceId]);
+                obj.gameObject.SetActive(OnBoard(card));obj.Hitbox.enabled=InteractiveZone(card);
+                obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
+            }
+            ClearPoses();
+        }
+        void FitFarHand()
+        {
+            var hand=m_handOrder.Cards(1);
+            if(hand.Count==0)return;
+            float top=float.NegativeInfinity;Vector3 topPoint=Vector3.zero;
+            for(int j=0;j<hand.Count;j++)
+            {
+                int id=hand[j];
+                var obj=m_cards[id];obj.SetPose(m_endPoses[id]);
                 var bounds=obj.WorldBounds;
                 for(int i=0;i<8;i++)
                 {
@@ -414,6 +497,7 @@ namespace AChen.Duel.Presentation
                     float y=m_camera.WorldToViewportPoint(point).y;
                     if(y>top){top=y;topPoint=point;}
                 }
+                obj.SetPose(m_startPoses[id]);
             }
             if(top>.97f)
             {
@@ -421,15 +505,20 @@ namespace AChen.Duel.Presentation
                 var ray=m_camera.ViewportPointToRay(viewport);
                 float distance=(topPoint.y-ray.origin.y)/ray.direction.y;
                 float shift=ray.GetPoint(distance).z-topPoint.z;
-                foreach(var card in hand)poses[card.InstanceId]=poses[card.InstanceId].WithPosition(poses[card.InstanceId].Position+Vector3.forward*shift);
+                for(int i=0;i<hand.Count;i++)
+                {
+                    int id=hand[i];
+                    m_endPoses[id]=m_endPoses[id].WithPosition(m_endPoses[id].Position+Vector3.forward*shift);
+                }
             }
-            foreach(var card in hand)m_cards[card.InstanceId].SetPose(previous[card.InstanceId]);
         }
         void PlayEffect(int id)
         {
             CancelAnimations();var obj=m_cards[id];var card=m_session.Current.Card(id);var pose=obj.CapturePose();
-            bool visible=card.Zone.IsSlot||card.Zone.Kind==DuelZone.Hand;
-            obj.gameObject.SetActive(true);obj.SetEffectAvailable(true);
+            bool visible=OnBoard(card);
+            obj.gameObject.SetActive(true);
+            obj.Apply(card,card.Known&&m_visibility.IsFaceVisible(0,card));
+            obj.SetEffectAvailable(true);
             Notice("发动效果 · "+LocalizationService.GetText("card."+card.Definition.CardId+".name"));
             StartAnimation(.6f,t=>obj.SetPose(new BattleCardPose(pose.Position+Vector3.up*Mathf.Sin(t*Mathf.PI)*3,pose.Rotation,
                 pose.PlaneRotation,pose.PivotPosition,pose.Scale,pose.OffsetPosition,pose.OffsetRotation,pose.TurnRotation,pose.Hand)),
@@ -450,18 +539,25 @@ namespace AChen.Duel.Presentation
             foreach(var card in m_cards.Values)card.StopMotion();m_phaseEffects.Stop();m_session.FinishPresentation();
         }
         void CancelAnimations()
-        {m_animationGeneration++;m_motion.TryCancel();m_finish=delegate{};foreach(var card in m_cards.Values)card.StopMotion();m_phaseEffects.Stop();}
+        {m_animationGeneration++;m_motion.TryCancel();m_finish=delegate{};ClearPoses();foreach(var card in m_cards.Values)card.StopMotion();m_phaseEffects.Stop();}
         void RefreshWorld(DuelView view)
         {
             foreach(var zone in m_zones)
-            {zone.Refresh(view);zone.SetHint(view.HasPendingAction&&!view.PendingAction.NeedsPosition&&view.PendingAction.Targets.Contains(zone.Zone));}
-            m_dial.Refresh(view,false);m_timer.Refresh(view);
-            foreach(var pile in m_piles)pile.Refresh(view);
-            foreach(var grave in m_graves)grave.Refresh(view);
-            for(int i=0;i<2;i++)m_playableGuides[i].SetActive(i==view.ActivePlayer);
+            {if(!m_changes.ZoneChanged(zone.Zone))continue;zone.Refresh(view);zone.SetHint(view.HasPendingAction&&!view.PendingAction.NeedsPosition&&view.PendingAction.Targets.Contains(zone.Zone));}
+            m_timer.Refresh(view);
+            foreach(var pile in m_piles)if(m_changes.ZoneChanged(pile.Zone))pile.Refresh(view);
+            foreach(var grave in m_graves)if(m_changes.ZoneChanged(grave.Zone))grave.Refresh(view);
+            if(m_changes.PhaseChanged)
+            {
+                m_dial.Refresh(view,false);
+                for(int i=0;i<2;i++)m_playableGuides[i].SetActive(i==view.ActivePlayer);
+            }
         }
         void LateUpdate(){if(m_ready)m_chainView.Refresh(this,m_session.Current);}
         void OnDestroy()
-        {if(!m_subscribed)return;CancelAnimations();m_chainView.Clear();m_attackArrow.Hide();m_session.Changed-=OnChanged;}
+        {
+            if(!m_subscribed)return;
+            CancelAnimations();m_chainView.Clear();m_attackArrow.Hide();m_session.Changed-=OnChanged;
+        }
     }
 }

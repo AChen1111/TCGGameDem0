@@ -1,0 +1,29 @@
+{
+  "programs": [
+    {
+      "Id": "35269904.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "OpponentActivatedMonster"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "35269904",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SetOrAddToHand",
+          "Subject": "OwnDeck",
+          "Filter": "ExcludeSourceId;NormalBackrow",
+          "Prompt": "选择通常魔法或通常陷阱"
+        }
+      ]
+    }
+  ]
+}

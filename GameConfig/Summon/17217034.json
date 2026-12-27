@@ -1,0 +1,16 @@
+{
+  "cardId": "17217034",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "all": {
+        "attribute": [
+          "Light",
+          "Dark"
+        ]
+      }
+    }
+  ]
+}

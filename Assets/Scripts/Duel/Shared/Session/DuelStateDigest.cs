@@ -132,6 +132,7 @@ namespace AChen.Duel.Core
             w.Write((int)e.ReturnZone); w.Write(e.ReturnSlot); w.Write((int)e.ReturnPosition);
             w.Write(e.RemoveIfActivationNegated);
             w.Write(e.ResetIfSourceNegated);
+            if (e.Kind == EffectRecordKind.GrantedAbility) Text(w, e.ProgramId);
         }
 
         static void Event(BinaryWriter w, DuelEvent e)

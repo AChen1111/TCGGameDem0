@@ -13,9 +13,10 @@ public sealed class CardPackShopCategory : ShopCategory
     public override async UniTask BindAsync(
         UIPoolManager pools, GridListController list,
         Action<int> onSelected,
+        ResourceLease lease,
         CancellationToken cancellationToken = default)
     {
-        m_Items = await ShopCatalogQuery.LoadCardPacksAsync(cancellationToken);
+        m_Items = await ShopCatalogQuery.LoadCardPacksAsync(lease, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         list.InitList(pools, AddressKeys.Prefab.CardPackRowPrefab, m_Items, onSelected);
     }

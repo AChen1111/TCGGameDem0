@@ -1,0 +1,14 @@
+{
+  "cardId": "12421694",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 1,
+      "max": 1,
+      "all": {
+        "setCode": 4373,
+        "exceptAttribute": "Earth"
+      }
+    }
+  ]
+}

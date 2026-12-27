@@ -7,10 +7,11 @@ namespace AChen.Decks
     public sealed class DeckCardEntry
     {
         public string CardId { get; }
+        public string ArtId { get; }
         public int Rarity { get; }
         public int Count { get; }
-        public DeckCardEntry(string cardId, int rarity, int count)
-        { CardId = cardId; Rarity = rarity; Count = count; }
+        public DeckCardEntry(string cardId, int rarity, int count, string artId = null)
+        { CardId = cardId; ArtId = artId ?? cardId; Rarity = rarity; Count = count; }
     }
 
     /// <summary>保存版本的只读快照。编辑时创建 DeckDraft，不修改该对象。</summary>

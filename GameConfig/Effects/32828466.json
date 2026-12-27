@@ -1,0 +1,80 @@
+{
+  "programs": [
+    {
+      "Id": "32828466.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "SummonModifiersActive"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Value": 300,
+          "ValueFrom": "MaterialCount"
+        },
+        {
+          "Op": "ExtraMonsterAttacks",
+          "Subject": "Source",
+          "Value": 1,
+          "ValueFrom": "ExtraFusionMaterials"
+        }
+      ]
+    },
+    {
+      "Id": "32828466.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfBattledAfterCalculation",
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "BattleOpponent"
+        },
+        {
+          "Op": "Damage",
+          "Subject": "Opponent",
+          "Value": 1,
+          "ValueFrom": "DestroyedOriginalAttack",
+          "Condition": "Destroyed"
+        }
+      ]
+    },
+    {
+      "Id": "32828466.3",
+      "Kind": "Triggered",
+      "Zones": [
+        "Graveyard",
+        "Banished"
+      ],
+      "Speed": 1,
+      "Trigger": "ProperFusionDestroyed",
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrDeck",
+          "Filter": "CurrentRace=1",
+          "Prompt": "选择特殊召唤的战士族"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ],
+    "SuppressModifiersWhenNegated": true
+  }
+}

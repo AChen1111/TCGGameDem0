@@ -1,0 +1,55 @@
+{
+  "programs": [
+    {
+      "Id": "40908371.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSpecialSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "OwnMonsters",
+          "Filter": "CurrentDragon",
+          "Duration": "NextTurn"
+        },
+        {
+          "Op": "Untargetable",
+          "Subject": "OwnMonsters",
+          "Filter": "CurrentDragon",
+          "Duration": "NextTurn"
+        }
+      ]
+    },
+    {
+      "Id": "40908371.2",
+      "Kind": "Triggered",
+      "Trigger": "OwnStandbyStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "CurrentNormal;CanSpecialSummon"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SpecialSummonTarget",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "programs": [
+    {
+      "Id": "58481572.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "BanishOpponentGraveyard",
+          "Subject": "Opponent"
+        }
+      ]
+    },
+    {
+      "Id": "58481572.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "OpponentAddedOutsideDraw",
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OpponentHand"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "BanishRandom",
+          "Subject": "OpponentHand"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "MaskChange"
+    ],
+    "BlockEffectSpecialSummon": true
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "programs": [
+    {
+      "Id": "45467446.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Hand",
+        "Graveyard"
+      ],
+      "Actions": [
+        {
+          "Op": "TreatAsNormal",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "45467446.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfNormalOrSpecialSummoned",
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentBackRow"
+        }
+      ],
+      "OptionalWhen": true,
+      "Actions": [
+        {
+          "Op": "Banish",
+          "Subject": "Target",
+          "Filter": "SpellTrapZone"
+        }
+      ]
+    },
+    {
+      "Id": "45467446.3",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "ReleaseSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OpponentMonsterZones"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHand",
+          "Filter": "CurrentName=89631139",
+          "Prompt": "从手牌特殊召唤青眼白龙"
+        }
+      ]
+    }
+  ]
+}

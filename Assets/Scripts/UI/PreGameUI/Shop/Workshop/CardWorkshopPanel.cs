@@ -22,7 +22,8 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     [SerializeField] TMP_InputField m_Search;
     [SerializeField] Toggle m_OnlyCraftable;
     [SerializeField] TMP_Text m_Empty;
-    List<WorkshopCardData> m_cards = new List<WorkshopCardData>();
+    readonly List<WorkshopCardData> m_cards = new();
+    float m_searchAt = -1;
     CancellationTokenSource m_lifetime, m_selection;
     Action<LocalizedMessage, Action> m_confirm;
     Action<LocalizedMessage> m_notice;
@@ -38,7 +39,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     {
         m_CraftTab.onClick.AddListener(() => Switch(false));
         m_DismantleTab.onClick.AddListener(() => Switch(true));
-        m_Search.onValueChanged.AddListener(_ => Refresh());
+        m_Search.onValueChanged.AddListener(Search);
         m_OnlyCraftable.onValueChanged.AddListener(_ => Refresh());
         m_Detail.Changed += RefreshDetail;
         m_Detail.Submitted += Confirm;
@@ -63,16 +64,29 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     {
         m_lifetime = new CancellationTokenSource();
         m_selection = CancellationTokenSource.CreateLinkedTokenSource(m_lifetime.Token);
+        SetBusy(false);
+        LocalizationService.LanguageChanged += Refresh;
         EventCenter.AddListener(GameEvent.PlayerOwnedCardsChanged, OnCardsChanged);
         EventCenter.AddListener(GameEvent.PlayerUrChanged, OnUrChanged);
         Refresh();
     }
     void OnDisable()
     {
+        m_searchAt = -1;
+        LocalizationService.LanguageChanged -= Refresh;
         EventCenter.RemoveListener(GameEvent.PlayerOwnedCardsChanged, OnCardsChanged);
         EventCenter.RemoveListener(GameEvent.PlayerUrChanged, OnUrChanged);
         m_lifetime.Cancel(); m_lifetime.Dispose();
         m_selection.Cancel(); m_selection.Dispose();
+    }
+    void Search(string text)
+    {
+        if (text.Length == 0) Refresh();
+        else m_searchAt = Time.unscaledTime + .15f;
+    }
+    void Update()
+    {
+        if (m_searchAt >= 0 && Time.unscaledTime >= m_searchAt) Refresh();
     }
     void OnCardsChanged(PlayerData _) => Refresh();
     void OnUrChanged(long? amount)
@@ -81,15 +95,18 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     void Refresh()
     {
         string previous = m_selected >= 0 ? m_cards[m_selected].CardId : string.Empty;
-        var player = PlayerSession.Instance.CurrentPlayer;
-        string search = m_Search.text.Trim();
-        m_cards = LocalGameConfiguration.Data.AllCards.OrderBy(x => x.CardId, StringComparer.Ordinal)
-            .Select(x => new WorkshopCardData(x.CardId, x.SourcePool,
-                player.OwnedCards.Where(c => c.CardId == x.CardId && c.Rarity == 0).Sum(c => c.Count),
-                player.OwnedCards.Where(c => c.CardId == x.CardId).Sum(c => c.Count), m_dismantle))
-            .Where(x => !m_dismantle || x.TotalOwned > 0)
-            .Where(x => x.CardId.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                CardNameSearch.Matches(x.CardId, search)).ToList();
+        m_searchAt = -1;
+        var inventory = PlayerSession.Instance.Inventory;
+        var search = LocalGameConfiguration.CardSearch;
+        string term = m_Search.text.Trim();
+        m_cards.Clear();
+        foreach (var card in search.Ordered)
+        {
+            if (!search.Matches(card.CardId, term)) continue;
+            var stock = inventory.Get(card.CardId);
+            if (m_dismantle && stock.Total == 0) continue;
+            m_cards.Add(new WorkshopCardData(card.CardId, card.SourcePool, stock.Counts[0], stock.Total, m_dismantle));
+        }
         m_OnlyCraftable.gameObject.SetActive(false);
         m_CraftLabel.color = !m_dismantle ? new Color(.86f, 1f, .35f) : Color.white;
         m_DismantleLabel.color = m_dismantle ? new Color(.86f, 1f, .35f) : Color.white;
@@ -99,12 +116,12 @@ public sealed class CardWorkshopPanel : MonoBehaviour
         m_List.InitList(m_pools, AddressKeys.Prefab.CardWorkshopRow, m_cards, Select, m_selected);
         m_Detail.gameObject.SetActive(m_selected >= 0);
         if (m_selected >= 0) Select(m_selected);
+        else m_selection.Cancel();
     }
     void Select(int index)
     {
         m_selected = index;
-        int rarity = m_dismantle ? PlayerSession.Instance.CurrentPlayer.OwnedCards
-            .Where(x => x.CardId == m_cards[index].CardId && x.Count > 0).Min(x => x.Rarity) : 0;
+        int rarity = m_dismantle ? PlayerSession.Instance.Inventory.Get(m_cards[index].CardId).FirstRarity : 0;
         m_Detail.ResetSelection(rarity);
         m_selection.Cancel(); m_selection.Dispose();
         m_selection = CancellationTokenSource.CreateLinkedTokenSource(m_lifetime.Token);
@@ -118,10 +135,13 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     void RefreshDetail()
     {
         if (m_selected < 0) return;
-        var player = PlayerSession.Instance.CurrentPlayer;
-        var owned = Enumerable.Range(0, 5).Select(r => player.OwnedCards.Where(x => x.CardId == m_cards[m_selected].CardId && x.Rarity == r).Sum(x => x.Count)).ToArray();
+        var owned = PlayerSession.Instance.Inventory.Get(m_cards[m_selected].CardId).Counts;
         m_Detail.Display(m_dismantle, owned, Amount(), m_busy);
-        m_CraftTab.interactable = m_DismantleTab.interactable = m_Search.interactable = m_OnlyCraftable.interactable = !m_busy;
+    }
+    void SetBusy(bool busy)
+    {
+        m_busy = busy;
+        m_CraftTab.interactable = m_DismantleTab.interactable = m_Search.interactable = m_OnlyCraftable.interactable = !busy;
     }
     void Confirm() => ConfirmAsync().Forget();
     async UniTask ConfirmAsync()
@@ -136,12 +156,12 @@ public sealed class CardWorkshopPanel : MonoBehaviour
         }
         if (dismantle)
         {
-            m_busy = true; RefreshDetail();
+            SetBusy(true); RefreshDetail();
             var ct = m_lifetime.Token;
             try
             {
                 var decks = await PlayerSession.Instance.GetDecksAsync(ct);
-                int remaining = PlayerSession.Instance.CurrentPlayer.OwnedCards.Where(x => x.CardId == id && x.Rarity == rarity).Sum(x => x.Count) - count;
+                int remaining = PlayerSession.Instance.Inventory.GetCount(id, rarity) - count;
                 var blocked = decks.Where(d => d.MainDeck.Concat(d.ExtraDeck).Where(x => x.CardId == id && x.Rarity == rarity).Sum(x => (long)x.Count) > remaining).Select(d => d.Name).ToArray();
                 if (blocked.Length > 0)
                 {
@@ -151,7 +171,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
             }
             catch (BackendApiException ex) { m_notice(ex.UserMessage); return; }
             catch (OperationCanceledException) { return; }
-            finally { m_busy = false; if (!ct.IsCancellationRequested) RefreshDetail(); }
+            finally { if (!ct.IsCancellationRequested) { SetBusy(false); RefreshDetail(); } }
         }
         m_confirm(new LocalizedMessage(dismantle ? "ui.workshop.confirm_dismantle" : "ui.workshop.confirm_craft",
             new Dictionary<string, object> { ["name"] = new LocalizedMessage("card." + id + ".name"), ["version"] = new LocalizedMessage("ui.rarity." + rarity),
@@ -161,7 +181,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
     }
     async UniTask Transact(string id, int rarity, int count, long amount, bool dismantle)
     {
-        m_busy = true; RefreshDetail();
+        SetBusy(true); RefreshDetail();
         var ct = m_lifetime.Token;
         try
         {
@@ -182,8 +202,7 @@ public sealed class CardWorkshopPanel : MonoBehaviour
         catch (OperationCanceledException) { }
         finally
         {
-            m_busy = false;
-            if (!ct.IsCancellationRequested) Refresh();
+            if (!ct.IsCancellationRequested) { SetBusy(false); Refresh(); }
         }
     }
 }

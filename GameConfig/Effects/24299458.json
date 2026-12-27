@@ -1,0 +1,43 @@
+{
+  "programs": [
+    {
+      "Id": "24299458.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "SendAndBlockResponses",
+          "Subject": "OwnHandOrField",
+          "Filter": "ExcludeSource"
+        }
+      ],
+      "DamageStep": true,
+      "Limit": 1,
+      "UsageKey": "24299458",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SelectByCostCount",
+          "Subject": "OpponentMonsters",
+          "Filter": "EffectMonster",
+          "Prompt": "选择无效的效果怪兽"
+        },
+        {
+          "Op": "TargetNegate",
+          "Subject": "SelectedGroup",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "SetAttack",
+          "Subject": "SelectedGroup",
+          "ValueFrom": "HalfGroupAttack",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

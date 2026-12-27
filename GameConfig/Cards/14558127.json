@@ -1,0 +1,23 @@
+{
+  "cardId": "14558127",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 3,
+  "attribute": "Fire",
+  "race": "Zombie",
+  "attack": 0,
+  "defense": 1800,
+  "flags": [
+    "Effect",
+    "Tuner"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "14558127",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "灰流うらら",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E7%81%B0%E6%B5%81%E3%81%86%E3%82%89%E3%82%89",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

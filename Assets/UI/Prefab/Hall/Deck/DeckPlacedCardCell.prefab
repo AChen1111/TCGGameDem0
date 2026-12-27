@@ -52,12 +52,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: HotUpdate::DeckCardView
   m_Art: {fileID: 8305568382124378511}
-  m_Versions:
-  - {fileID: 2100000, guid: 5bc5e18be570db94ca79952a7d5b234f, type: 2}
-  - {fileID: 2100000, guid: 8c508bc93b437ba49ace2bef87dd5615, type: 2}
-  - {fileID: 2100000, guid: c5cc29e866aab374e86789714cee3667, type: 2}
-  - {fileID: 2100000, guid: e0acf6e226c821e4eab08a29e8774ddd, type: 2}
-  - {fileID: 2100000, guid: 40a20d7a16004954e950a0ebcc3cfcb4, type: 2}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
 --- !u!222 &8730965531166824348
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -509,10 +504,6 @@ MonoBehaviour:
   m_Selected: {fileID: 2750465150838547126}
   m_Button: {fileID: 1777953081863704741}
   m_LimitIcon: {fileID: 4523726172170555430}
-  m_LimitSprites:
-  - {fileID: 21300000, guid: 7fa7be80fec647b4b99fb7579606a916, type: 3}
-  - {fileID: 21300000, guid: ce1d3925ac695304d9c84570cdfdafaf, type: 3}
-  - {fileID: 21300000, guid: 77ca93cdb873d86459ea3f44b870de2d, type: 3}
 --- !u!222 &1638992148479412802
 CanvasRenderer:
   m_ObjectHideFlags: 0

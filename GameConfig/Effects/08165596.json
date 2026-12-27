@@ -1,0 +1,92 @@
+{
+  "programs": [
+    {
+      "Id": "08165596.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnMaterials",
+          "Filter": "Set=85"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "08165596.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "ChainResponse",
+          "Filter": "Opponent;Monster"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "NegateEffect",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "Destroy",
+          "Subject": "ChainSource",
+          "Value": 123,
+          "Condition": "NegatedWithSetCost"
+        }
+      ]
+    },
+    {
+      "Id": "08165596.3",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "OpponentTurn"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnDeck",
+          "Filter": "Set=85|Set=123"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnDeck",
+          "Filter": "Set=85|Set=123",
+          "Prompt": "选择光子或银河卡"
+        },
+        {
+          "Op": "ChooseHandOrMaterial",
+          "Subject": "Selected"
+        }
+      ]
+    }
+  ]
+}

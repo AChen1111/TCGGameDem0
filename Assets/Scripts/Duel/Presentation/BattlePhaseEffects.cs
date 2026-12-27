@@ -12,10 +12,11 @@ namespace AChen.Duel.Presentation
         GameObject m_current;
         public void SetPlaybackSpeed(float speed)
         {
-            foreach(var director in m_directors.Where(x=>x.gameObject.activeInHierarchy && x.state==PlayState.Playing))
+            foreach(var director in m_directors)
+                if(director.gameObject.activeInHierarchy && director.state==PlayState.Playing)
                 for(int i=0;i<director.playableGraph.GetRootPlayableCount();i++)director.playableGraph.GetRootPlayable(i).SetSpeed(speed);
-            foreach(var particle in m_particles.Where(x=>x.gameObject.activeInHierarchy))
-            { var main=particle.main;main.simulationSpeed=speed; }
+            foreach(var particle in m_particles)
+                if(particle.gameObject.activeInHierarchy){var main=particle.main;main.simulationSpeed=speed;}
         }
         public float Begin(DuelViewChange change)
         {

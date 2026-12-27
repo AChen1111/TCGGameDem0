@@ -1,11 +1,30 @@
 using System;
 using System.Linq;
+using AChen.Configuration;
 using AChen.Decks;
 using NUnit.Framework;
 
 public sealed class DeckEditorStateTests
 {
     static DeckData Empty() => new DeckData(Guid.NewGuid(), "卡组", Array.Empty<DeckCardEntry>(), Array.Empty<DeckCardEntry>(), 2);
+
+    [Test]
+    public void Replacing_one_copy_at_the_limit_is_atomic_and_preserves_versions_on_failure()
+    {
+        var rules = DeckValidatorTests.Rules(2, new CardArtVariant { CardId = "M00", ArtId = "ALT00", SourcePool = "Card03" });
+        var owned = new[] { new DeckCardEntry("M00", 0, 2), new DeckCardEntry("M00", 1, 1) };
+        var state = new DeckEditorState(new DeckData(Guid.NewGuid(), "卡组", new[] { owned[0] }, Array.Empty<DeckCardEntry>()));
+        Assert.IsTrue(state.TryReplace("M00", 0, "M00", 0, "ALT00", rules, owned).IsValid);
+        Assert.IsTrue(state.IsDirty);
+        Assert.AreEqual(2, state.Count("M00", 0));
+        Assert.AreEqual(1, state.Count("M00", 0, "ALT00"));
+        Assert.IsTrue(state.TryReplace("M00", 0, "M00", 1, "M00", rules, owned).IsValid);
+        Assert.IsFalse(state.TryReplace("M00", 0, "ALT00", 1, "ALT00", rules, owned).IsValid);
+        Assert.AreEqual(1, state.Count("M00", 0, "ALT00"));
+        Assert.AreEqual(1, state.Count("M00", 1, "M00"));
+        Assert.IsFalse(state.TryReplace("M00", 0, "ALT00", 0, "M01", rules, owned).IsValid);
+        Assert.AreEqual(1, state.Count("M00", 0, "ALT00"));
+    }
     [Test]
     public void Adding_routes_extra_cards_and_reverting_changes_clears_dirty_state()
     {

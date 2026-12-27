@@ -1,0 +1,25 @@
+{
+  "cardId": "93347961",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 8,
+  "attribute": "Wind",
+  "race": "Warrior",
+  "attack": 2100,
+  "defense": 1200,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296,
+    388
+  ],
+  "originalNameId": "93347961",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "Ｅ・ＨＥＲＯ フレイム・ウィングマン－フレイム・シュート",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%95%E3%83%AC%E3%82%A4%E3%83%A0%E3%83%BB%E3%82%A6%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%9E%E3%83%B3%EF%BC%8D%E3%83%95%E3%83%AC%E3%82%A4%E3%83%A0%E3%83%BB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%88",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

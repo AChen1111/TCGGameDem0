@@ -1,0 +1,24 @@
+{
+  "cardId": "50720316",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 4,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 1000,
+  "defense": 1500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296
+  ],
+  "originalNameId": "50720316",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｅ・ＨＥＲＯ シャドー・ミスト",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%82%B7%E3%83%A3%E3%83%89%E3%83%BC%E3%83%BB%E3%83%9F%E3%82%B9%E3%83%88",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

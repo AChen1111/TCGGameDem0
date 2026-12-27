@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using AChen.Configuration;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -13,9 +14,10 @@ using UnityEditor.U2D;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.U2D;
 
-/// <summary>主包与 mBulid 内容共用四类图集规则；源卡图不再作为独立远程纹理。</summary>
+/// <summary>主包与 mBulid 共用图集规则。卡图按语言、来源卡池和画质分包，高清图单独加载。</summary>
 public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
 {
     public const string Folder = "Assets/UI/Atlases";
@@ -25,42 +27,137 @@ public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
 
     public static void Prepare()
     {
-        EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2;
-        Directory.CreateDirectory(Folder); AssetDatabase.Refresh();
+        EnsurePacking();
         var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/UI" })
             .Select(AssetDatabase.GUIDToAssetPath).Where(p => !p.StartsWith(Folder + "/", StringComparison.Ordinal)).ToArray();
-        var cards = paths.Where(p => p.Contains("/CardBag")).ToArray();
-        foreach (string path in cards) ConfigureCard(path);
-        var sprites = paths.Where(p => !p.Contains("/CardBag")).SelectMany(AssetDatabase.LoadAllAssetsAtPath)
+        // 先排除单图，避免列表缩略图和高清资源被 UI 图集再次收集。
+        var avatarSources = paths.Where(AddressableCatalogSetup.IsAvatarSource).ToArray();
+        var sprites = paths.Except(avatarSources).Where(p => !p.Contains("/CardBag")).SelectMany(AssetDatabase.LoadAllAssetsAtPath)
             .OfType<Sprite>().ToArray();
-        var thumbs = sprites.Where(s => AssetDatabase.GetAssetPath(s).StartsWith(AvatarThumbnailBuilder.ThumbFolder + "/", StringComparison.Ordinal)).ToArray();
-        var avatar = sprites.Except(thumbs).Where(s => AssetDatabase.GetAssetPath(s).Contains("/ProfileCustomization/")
-            || s.name.StartsWith("a_", StringComparison.Ordinal) || s.name.StartsWith("af_", StringComparison.Ordinal)).ToArray();
-        var ui = sprites.Except(avatar).Except(thumbs).ToArray();
+        var profileCommon = sprites.Where(s => AssetDatabase.GetAssetPath(s)
+            .StartsWith(AddressableCatalogSetup.ProfileCommonFolder + "/", StringComparison.Ordinal)).ToArray();
+        var ui = sprites.Except(profileCommon).ToArray();
         var entries = new List<AddressableEntry<AssetReferenceT<SpriteAtlas>>>();
-        Generate("Avatars", avatar, false, entries);
-        if (thumbs.Length > 0) Generate("AvatarThumbs", thumbs, false, entries);
+        Generate("Avatars", profileCommon, false, entries);
         Generate("UI", ui, false, entries);
-        Generate("Cards_CN", cards.Where(p => !p.Contains("/en/")).SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<Sprite>().ToArray(), true, entries);
-        Generate("Cards_EN", cards.Where(p => p.Contains("/en/")).SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<Sprite>().ToArray(), true, entries);
         var catalog = AssetDatabase.LoadAssetAtPath<AtlasAddressableCatalog>(CatalogPath);
         if (!File.Exists(CatalogPath))
         {
             catalog = ScriptableObject.CreateInstance<AtlasAddressableCatalog>();
             AssetDatabase.CreateAsset(catalog, CatalogPath);
         }
-        catalog.EditorSetEntries(entries); EditorUtility.SetDirty(catalog);
-        AddressableCatalogSetup.MarkInGroup(AddressableCatalogSetup.RemoteCatalogGroup, CatalogPath, "AtlasCatalog");
-        NormalizeSources(cards, avatar, ui, thumbs);
-        AssetDatabase.SaveAssets();
+        NormalizeSources(avatarSources, profileCommon, ui);
+        BuildCardArt(catalog, entries);
     }
 
-    static void ConfigureCard(string path)
+    static void EnsurePacking()
+    {
+        EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2;
+        if (EditorSettings.spritePackerMode != SpritePackerMode.SpriteAtlasV2)
+            throw new InvalidOperationException("无法启用 SpriteAtlas V2");
+        Directory.CreateDirectory(Folder);
+        AssetDatabase.Refresh();
+    }
+
+    // 修改卡图时只重建卡图分组，现有头像和普通 UI 的引用、编组不变。
+    public static void PrepareCardArt()
+    {
+        EnsurePacking();
+        var catalog = AssetDatabase.LoadAssetAtPath<AtlasAddressableCatalog>(CatalogPath);
+        BuildCardArt(catalog, catalog.Entries.Where(e => !e.assetName.StartsWith("Cards_", StringComparison.Ordinal)).ToList());
+        AddressableCatalogSetup.SyncAddressKeys();
+    }
+
+    static void BuildCardArt(AtlasAddressableCatalog catalog, List<AddressableEntry<AssetReferenceT<SpriteAtlas>>> entries)
+    {
+        // 同一原画可能曾放在多个卡包中。只读取两张配置表明确指定的图源。
+        T[] Read<T>(string name) where T : new() =>
+            GameConfigTables.Map<T>(BinaryTable.Decode(File.ReadAllBytes("Assets/GameConfiguration/" + name + ".bytes")));
+        var sources = Read<AllCardEntry>("all-cards").Select(c => (Pool: c.SourcePool, Id: c.CardId))
+            .Concat(Read<CardArtVariant>("card-art-variants").Select(c => (Pool: c.SourcePool, Id: c.ArtId)))
+            .OrderBy(c => c.Pool, StringComparer.Ordinal).ThenBy(c => c.Id, StringComparer.Ordinal)
+            .GroupBy(c => c.Pool).ToArray();
+
+        var originals = new List<AddressableEntry<AssetReferenceT<Texture2D>>>();
+        var settings = AddressableAssetSettingsDefaultObject.Settings;
+        var hd = CardGroup(settings, "Remote_Card_Originals");
+        var used = new HashSet<string>();
+        foreach (GameLanguage language in new[] { GameLanguage.SimplifiedChinese, GameLanguage.English })
+        {
+            string prefix = language == GameLanguage.English ? "Cards_EN" : "Cards_CN";
+            string suffix = language == GameLanguage.English ? "/en/" : "/";
+            var group = CardGroup(settings, "Remote_Atlas_" + prefix);
+            foreach (var source in sources)
+            {
+                if (!CardPoolAddress.TryGetBagFolder(source.Key, out string folder))
+                    throw new FormatException("卡图目录未定义: " + source.Key);
+
+                var sprites = new List<Sprite>();
+                foreach (var card in source)
+                {
+                    string path = AddressableCatalogSetup.CardFolder + "/" + folder + suffix + card.Id + ".jpg";
+                    if (!File.Exists(path)) throw new FileNotFoundException("缺少卡图: " + path);
+                    ConfigureCard(path, card.Pool + "_" + card.Id);
+                    sprites.Add(AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single());
+                    string address = CardPoolAddress.OriginalAddress(language, card.Pool, card.Id);
+                    var entry = AddressableCatalogSetup.MarkAddressable(settings, hd, path, address);
+                    used.Add(entry.guid);
+                    originals.Add(new AddressableEntry<AssetReferenceT<Texture2D>> {
+                        assetName = address, reference = new AssetReferenceT<Texture2D>(entry.guid) });
+                }
+
+                // 旧版按语言生成的图集继续作为第一个来源的母图集，保留原来的 GUID。
+                string masterName = source == sources[0] ? prefix : prefix + "_" + source.Key + "_Master";
+                var masterPath = WriteMaster(masterName, sprites.ToArray(), true);
+                var master = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(masterPath);
+                foreach (var quality in new[] { CardArtQuality.Thumbnail, CardArtQuality.Standard })
+                {
+                    string key = CardPoolAddress.AtlasTag(language, source.Key, quality);
+                    string variantPath = Folder + "/" + key + ".spriteatlasv2";
+                    var variant = new SpriteAtlasAsset();
+                    variant.SetIsVariant(true);
+                    variant.SetMasterAtlas(master);
+                    SpriteAtlasAsset.Save(variant, variantPath);
+                    AssetDatabase.ImportAsset(variantPath, ImportAssetOptions.ForceSynchronousImport);
+                    var importer = (SpriteAtlasImporter)AssetImporter.GetAtPath(variantPath);
+                    importer.variantScale = quality == CardArtQuality.Thumbnail ? .25f : .5f;
+                    importer.includeInBuild = false;
+                    importer.SaveAndReimport();
+                    var entry = AddressableCatalogSetup.MarkAddressable(settings, group, variantPath, "Atlas/" + key);
+                    used.Add(entry.guid);
+                    entries.Add(new AddressableEntry<AssetReferenceT<SpriteAtlas>> {
+                        assetName = key, reference = new AssetReferenceT<SpriteAtlas>(entry.guid) });
+                }
+            }
+            RemoveUnlisted(group);
+        }
+        RemoveUnlisted(hd);
+        catalog.EditorSetEntries(entries);
+        catalog.EditorSetOriginals(originals);
+        EditorUtility.SetDirty(catalog);
+        EditorUtility.SetDirty(settings);
+        AddressableCatalogSetup.MarkInGroup(AddressableCatalogSetup.RemoteCatalogGroup, CatalogPath, "AtlasCatalog");
+        AssetDatabase.SaveAssets();
+
+        void RemoveUnlisted(AddressableAssetGroup group)
+        {
+            foreach (var stale in group.entries.Where(e => !used.Contains(e.guid)).ToArray())
+                settings.RemoveAssetEntry(stale.guid);
+        }
+    }
+
+    static AddressableAssetGroup CardGroup(AddressableAssetSettings settings, string name)
+    {
+        var group = Group(settings, name);
+        var schema = group.GetSchema<BundledAssetGroupSchema>();
+        schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
+        schema.AssetLoadMode = AssetLoadMode.RequestedAssetAndDependencies;
+        return group;
+    }
+
+    static void ConfigureCard(string path, string name)
     {
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-        string pool = path.Contains("CardBag01_") ? "Card01" : path.Contains("CardBag02_") ? "Card02"
-            : path.Contains("CardBag04_") ? "Card04" : "Card03";
-        string name = pool + "_" + Path.GetFileNameWithoutExtension(path);
         var existing = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
         if (existing.Length == 1 && existing[0].name == name && importer.spriteImportMode == SpriteImportMode.Multiple) return;
         importer.textureType = TextureImporterType.Sprite;
@@ -85,6 +182,17 @@ public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
 
     static void Generate(string name, Sprite[] sprites, bool opaque, List<AddressableEntry<AssetReferenceT<SpriteAtlas>>> entries)
     {
+        string path = WriteMaster(name, sprites, opaque);
+        var settings = AddressableAssetSettingsDefaultObject.Settings;
+        var group = Group(settings, "Remote_Atlas_" + name);
+        string guid = AssetDatabase.AssetPathToGUID(path);
+        settings.CreateOrMoveEntry(guid, group).address = "Atlas/" + name;
+        entries.Add(new AddressableEntry<AssetReferenceT<SpriteAtlas>> { assetName = name,
+            reference = new AssetReferenceT<SpriteAtlas>(guid) });
+    }
+
+    static string WriteMaster(string name, Sprite[] sprites, bool opaque)
+    {
         string path = Folder + "/" + name + ".spriteatlasv2";
         var asset = new SpriteAtlasAsset(); asset.Add(sprites.Cast<UnityEngine.Object>().ToArray());
         SpriteAtlasAsset.Save(asset, path); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
@@ -100,12 +208,7 @@ public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
         importer.SetPlatformSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true,
             maxTextureSize = 4096, format = TextureImporterFormat.ASTC_4x4 });
         importer.SaveAndReimport();
-        var settings = AddressableAssetSettingsDefaultObject.Settings;
-        var group = Group(settings, "Remote_Atlas_" + name);
-        string guid = AssetDatabase.AssetPathToGUID(path);
-        settings.CreateOrMoveEntry(guid, group).address = "Atlas/" + name;
-        entries.Add(new AddressableEntry<AssetReferenceT<SpriteAtlas>> { assetName = name,
-            reference = new AssetReferenceT<SpriteAtlas>(guid) });
+        return path;
     }
 
     static AddressableAssetGroup Group(AddressableAssetSettings settings, string name)
@@ -122,20 +225,23 @@ public sealed class UiAtlasPrebuild : IPreprocessBuildWithReport
         return group;
     }
 
-    static void NormalizeSources(string[] cards, Sprite[] avatars, Sprite[] ui, Sprite[] thumbs)
+    static void NormalizeSources(string[] avatarSources, Sprite[] profileCommon, Sprite[] ui)
     {
         var settings = AddressableAssetSettingsDefaultObject.Settings;
         foreach (var group in settings.groups.Where(g => g != null).ToArray())
             foreach (var entry in group.entries.ToArray())
                 if (entry.AssetPath.StartsWith("Assets/UI/Sprite/", StringComparison.Ordinal)
                     || entry.AssetPath.StartsWith("Assets/UI/Card/", StringComparison.Ordinal)) settings.RemoveAssetEntry(entry.guid);
-        foreach (var pair in new[] { ("Avatars", avatars), ("UI", ui), ("AvatarThumbs", thumbs) })
+        var sourceGroup = AddressableCatalogSetup.EnsureAvatarSourcesGroup(settings);
+        foreach (string path in avatarSources)
+            AddressableCatalogSetup.MarkAddressable(settings, sourceGroup, path, path);
+        foreach (var pair in new[] { ("Avatars", profileCommon), ("UI", ui) })
         {
             var group = Group(settings, "Remote_Atlas_" + pair.Item1);
             foreach (string path in pair.Item2.Select(AssetDatabase.GetAssetPath).Distinct())
                 settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(path), group).address = path;
         }
-        // 卡图只通过图集读取，不将原 jpg 同时列为独立地址导致重复纹理打包。
+        // 仅保留实际使用的分组。高清卡图会在 BuildCardArt 单独归组。
         foreach (var group in settings.groups.Where(g => g != null
             && (g.Name == "Remote_Card" || g.Name == "Remote_UI_Event") && !g.entries.Any()).ToArray())
             settings.RemoveGroup(group);

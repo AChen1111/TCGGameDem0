@@ -1,0 +1,33 @@
+{
+  "programs": [
+    {
+      "Id": "08949584.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Empty",
+          "Subject": "OwnMonsters"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "PayHalfLP",
+          "Subject": "Self"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Set=12296;Level<=4",
+          "Prompt": "选择特殊召唤的元素英雄"
+        }
+      ]
+    }
+  ]
+}

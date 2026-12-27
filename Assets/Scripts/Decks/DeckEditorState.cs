@@ -15,22 +15,44 @@ namespace AChen.Decks
         public void AcceptSaved(DeckData saved) { m_saved = saved; Draft = new DeckDraft(saved); }
         public bool IsDirty => Draft.Name != m_saved.Name || !Same(Draft.ToData().MainDeck, m_saved.MainDeck)
             || !Same(Draft.ToData().ExtraDeck, m_saved.ExtraDeck);
-        // 卡组内容按卡牌与稀有度比较，忽略列表顺序，避免仅排序变化就标记为未保存。
+        // 每张画和材质都参与保存与比较，纯排序变化不算修改。
         static bool Same(IReadOnlyList<DeckCardEntry> a, IReadOnlyList<DeckCardEntry> b) =>
-            a.OrderBy(x => x.CardId, StringComparer.Ordinal).ThenBy(x => x.Rarity)
-                .Select(x => (x.CardId, x.Rarity, x.Count)).SequenceEqual(
-                    b.OrderBy(x => x.CardId, StringComparer.Ordinal).ThenBy(x => x.Rarity).Select(x => (x.CardId, x.Rarity, x.Count)));
-        public int Count(string id, int rarity) => Draft.ToData().MainDeck.Concat(Draft.ToData().ExtraDeck)
-            .Where(x => x.CardId == id && x.Rarity == rarity).Sum(x => x.Count);
+            Contents(a).SequenceEqual(Contents(b));
+        static IEnumerable<(string, int, string, int)> Contents(IReadOnlyList<DeckCardEntry> entries) =>
+            entries.OrderBy(x => x.CardId, StringComparer.Ordinal).ThenBy(x => x.Rarity)
+                .ThenBy(x => x.ArtId, StringComparer.Ordinal).Select(x => (x.CardId, x.Rarity, x.ArtId, x.Count));
+        public int Count(string id, int rarity, string artId = null)
+        {
+            var deck = Draft.ToData();
+            return deck.MainDeck.Concat(deck.ExtraDeck).Where(x => x.CardId == id && x.Rarity == rarity
+                && (artId == null || x.ArtId == artId)).Sum(x => x.Count);
+        }
         public DeckValidationResult TryChange(string id, int rarity, int delta,
+            DeckRulesConfiguration rules, IReadOnlyList<DeckCardEntry> inventory, string artId = null)
+        {
+            artId ??= id;
+            id = rules.ResolveCardId(id);
+            int count = Count(id, rarity, artId) + delta;
+            if (count < 0) throw new ArgumentOutOfRangeException(nameof(delta));
+            var next = new DeckDraft(Draft.ToData());
+            next.SetCardCount(id, rarity, count, rules, artId);
+            return Apply(next, rules, inventory);
+        }
+
+        /// <summary>将一张已入组的卡替换为指定外观。只校验最终数量，在禁限和库存已满时也能换画。</summary>
+        public DeckValidationResult TryReplace(string id, int oldRarity, string oldArt, int newRarity, string newArt,
             DeckRulesConfiguration rules, IReadOnlyList<DeckCardEntry> inventory)
         {
-            int count = Count(id, rarity) + delta;
-            if (count < 0) throw new ArgumentOutOfRangeException(nameof(delta));
-            // 先在临时草稿上修改并检查，只有合法结果才替换当前草稿。
-            // 草稿模式允许卡组尚未达到上场张数，仍限制持有数量、分区和同名卡上限。
             var next = new DeckDraft(Draft.ToData());
-            next.SetCardCount(id, rarity, count, rules);
+            if (oldRarity != newRarity || oldArt != newArt)
+            {
+                next.SetCardCount(id, oldRarity, Count(id, oldRarity, oldArt) - 1, rules, oldArt);
+                next.SetCardCount(id, newRarity, Count(id, newRarity, newArt) + 1, rules, newArt);
+            }
+            return Apply(next, rules, inventory);
+        }
+        DeckValidationResult Apply(DeckDraft next, DeckRulesConfiguration rules, IReadOnlyList<DeckCardEntry> inventory)
+        {
             var result = DeckValidator.Validate(next.ToData(), rules, inventory, DeckValidationMode.Draft);
             if (result.IsValid) Draft = next;
             return result;

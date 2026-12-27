@@ -1,0 +1,91 @@
+{
+  "programs": [
+    {
+      "Id": "63767246.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "ChainResponse",
+          "Filter": "Spell;BackRow"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "NegateEffect",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "Attach",
+          "Subject": "ChainSource",
+          "Condition": "Negated"
+        }
+      ]
+    },
+    {
+      "Id": "63767246.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "OpponentAttack"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "RedirectAttack",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "63767246.3",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "OwnOtherXyzDestroyed",
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Xyz"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ChooseEventAttack",
+          "Prompt": "选择原本攻击力"
+        },
+        {
+          "Op": "AddAttack",
+          "Subject": "Target",
+          "Value": 1,
+          "Filter": "MonsterZone",
+          "ValueFrom": "ChosenEventAttack",
+          "Duration": "UntilLeaves"
+        }
+      ]
+    }
+  ]
+}

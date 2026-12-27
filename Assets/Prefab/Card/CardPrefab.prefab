@@ -51,6 +51,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: HotUpdate::CardMouseTilt
   m_degreesPerUnit: 20
   m_lerpSpeed: 12
+  m_flip: {fileID: 4579004028647199577}
+  m_cardCollider: {fileID: 5651709730070197091}
 --- !u!114 &4579004028647199577
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80,6 +82,7 @@ MonoBehaviour:
   _cardShaderType: 4
   _meshFrontRenderer: {fileID: 4465777527426645647}
   _meshBackRenderer: {fileID: 5360964038295524098}
+  _meshEdgeRenderer: {fileID: 5905378876726934484}
   _overflowBadge: {fileID: 7002906846974254793}
   _matFront: {fileID: 2100000, guid: d178fbe06dea4144ab64580b52241c76, type: 2}
   _matBack: {fileID: 2100000, guid: 218de9d8e2f51154eb086d537d36ea99, type: 2}

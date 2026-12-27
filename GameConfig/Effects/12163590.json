@@ -1,0 +1,63 @@
+{
+  "programs": [
+    {
+      "Id": "12163590.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "DiscardSelf"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnGraveyardOrBanished",
+          "Filter": "Monster;Set=307;ExcludeSourceId",
+          "Prompt": "选择特殊召唤的半龙女仆"
+        }
+      ]
+    },
+    {
+      "Id": "12163590.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "OwnMonsters",
+          "Filter": "Dragon;Fusion"
+        }
+      ]
+    },
+    {
+      "Id": "12163590.3",
+      "Kind": "Triggered",
+      "Trigger": "Main2Start",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHand",
+          "Filter": "Monster;Set=307;Level>=1;Level<=4"
+        }
+      ]
+    }
+  ]
+}

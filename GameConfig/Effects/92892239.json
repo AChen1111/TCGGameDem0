@@ -1,0 +1,61 @@
+{
+  "programs": [
+    {
+      "Id": "92892239.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "SelectTargetPairs",
+          "Subject": "OwnMonsters",
+          "ValueFrom": "OpponentField:",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "Id": "92892239.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnGraveyard",
+          "Filter": "LinkMonster;CurrentAttribute=32;Targetable",
+          "Prompt": "选择特殊召唤的暗属性连接怪兽"
+        },
+        {
+          "Op": "CannotActivateCard",
+          "Subject": "Selected",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

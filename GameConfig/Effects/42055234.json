@@ -1,0 +1,76 @@
+{
+  "programs": [
+    {
+      "Id": "42055234.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "DiscardSelf"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Set=307"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Target",
+          "Value": 2000,
+          "Duration": "Turn"
+        }
+      ]
+    },
+    {
+      "Id": "42055234.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnField",
+          "Filter": "Fusion"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "42055234.3",
+      "Kind": "Triggered",
+      "Trigger": "Main2Start",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHand",
+          "Filter": "Monster;Set=307;Level=3"
+        }
+      ]
+    }
+  ]
+}

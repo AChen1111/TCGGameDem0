@@ -1,0 +1,54 @@
+{
+  "procedures": [
+    {
+      "Id": "48658295.summon",
+      "Op": "BanishPair",
+      "Filter": "Monster;Set=307"
+    }
+  ],
+  "programs": [
+    {
+      "Id": "48658295.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=307;Level>=1;Level<=4",
+          "Prompt": "选择特殊召唤的半龙女仆"
+        }
+      ]
+    },
+    {
+      "Id": "48658295.2",
+      "Kind": "Triggered",
+      "Trigger": "StandbyStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ShuffleFusion",
+          "Subject": "OwnBanished",
+          "Filter": "Fusion;Dragon"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowProperRevival": true,
+    "AllowedMethods": [
+      "Procedure"
+    ]
+  }
+}

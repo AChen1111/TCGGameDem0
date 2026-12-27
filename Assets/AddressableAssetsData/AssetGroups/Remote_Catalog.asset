@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 228e50e4ca823cc44ae17823c42198e6
+    m_Address: CardVisualCatalog
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ed8b70f4c4b7a7943a91810f6d110df9
     m_Address: AtlasCatalog
     m_ReadOnly: 0

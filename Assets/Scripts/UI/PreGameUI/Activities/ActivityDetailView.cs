@@ -27,6 +27,8 @@ public sealed class ActivityDetailView : MonoBehaviour
     Action<string> m_navigation;
     ActivitySnapshot m_state;
     int m_bindVersion;
+    readonly ResourceLease m_bannerLease = new(nameof(ActivityDetailView));
+    void OnDestroy() { ++m_bindVersion; m_bannerLease.Dispose(); }
     void Awake() => m_GoTo.onClick.AddListener(() => m_navigation(m_state.Definition.Notice.ActionTarget));
     public void Clear()
     {
@@ -35,9 +37,11 @@ public sealed class ActivityDetailView : MonoBehaviour
         m_state = null;
         m_navigation = null;
         m_Banner.sprite = null;
+        m_bannerLease.Dispose();
     }
 
-    public void Bind(UIPoolManager pools, ActivitySnapshot state, ActivityManager manager, Action<string> claim, Action<string> navigate, CancellationToken token)
+    public void Bind(UIPoolManager pools, ActivitySnapshot state, ActivityManager manager, Action<string> claim, Action<string> navigate, CancellationToken token,
+        Action<IReadOnlyList<CardDetailEntry>> inspect)
     {
         gameObject.SetActive(true); m_state = state; m_navigation = navigate;
         m_Title.SetKey(state.Definition.NameKey);
@@ -56,8 +60,9 @@ public sealed class ActivityDetailView : MonoBehaviour
         {
             var entry = entries[i];
             var item = m_rewards[i];
-            item.Bind(state, entry, state.PlayerState.EntryStates.Single(x => x.EntryId == entry.Id), manager, () => claim(entry.Id));
+            item.Bind(state, entry, state.PlayerState.EntryStates.Single(x => x.EntryId == entry.Id), manager, () => claim(entry.Id), inspect);
         }
+        m_bannerLease.Dispose();
         m_Banner.sprite = m_TypeBanners[(int)state.Definition.Type];
         string resource = state.Definition.Type == ActivityType.Notice && state.Definition.Notice.ImageResourceKey.Length > 0 ? state.Definition.Notice.ImageResourceKey : state.Definition.BannerResourceKey;
         int version = ++m_bindVersion;
@@ -68,7 +73,7 @@ public sealed class ActivityDetailView : MonoBehaviour
     {
         try
         {
-            var sprite = await AddressableLoader.Instance.LoadSprite(key).AttachExternalCancellation(token);
+            var sprite = await AddressableLoader.Instance.LoadSprite(key, m_bannerLease, 30).AttachExternalCancellation(token);
             if (version == m_bindVersion && !token.IsCancellationRequested) m_Banner.sprite = sprite;
         }
         catch (OperationCanceledException) { }

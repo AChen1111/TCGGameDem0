@@ -1,0 +1,23 @@
+{
+  "cardId": "71039903",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 1,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 600,
+  "defense": 500,
+  "flags": [
+    "Effect",
+    "Tuner"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "71039903",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "太古の白石",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%A4%AA%E5%8F%A4%E3%81%AE%E7%99%BD%E7%9F%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

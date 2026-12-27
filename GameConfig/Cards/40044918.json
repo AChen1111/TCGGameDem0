@@ -1,0 +1,24 @@
+{
+  "cardId": "40044918",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 4,
+  "attribute": "Wind",
+  "race": "Warrior",
+  "attack": 1800,
+  "defense": 300,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296
+  ],
+  "originalNameId": "40044918",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｅ・ＨＥＲＯ エアーマン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%82%A8%E3%82%A2%E3%83%BC%E3%83%9E%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

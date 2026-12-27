@@ -1,0 +1,22 @@
+{
+  "cardId": "70368879",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [
+    172
+  ],
+  "originalNameId": "70368879",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "成金ゴブリン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E6%88%90%E9%87%91%E3%82%B4%E3%83%96%E3%83%AA%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

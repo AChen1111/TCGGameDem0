@@ -19,6 +19,7 @@ public class PlayerProfileView : MonoBehaviour
     }
     void OnDisable()
     {
+        m_Portrait.ResetForPool();
         EventCenter.RemoveListener(GameEvent.PlayerNicknameChanged, OnNicknameChanged);
         EventCenter.RemoveListener(GameEvent.PlayerAvatarChanged, OnPortraitChanged);
         EventCenter.RemoveListener(GameEvent.PlayerAvatarFrameChanged, OnPortraitChanged);

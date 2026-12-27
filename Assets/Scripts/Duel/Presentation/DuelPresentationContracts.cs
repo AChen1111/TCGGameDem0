@@ -9,17 +9,23 @@ namespace AChen.Duel.Presentation
     public enum DuelZone { MainDeck, ExtraDeck, Hand, Monster, SpellTrap, Field, Graveyard, Banished, ExtraMonster, Material }
     public enum CardPosition { FaceUpAttack, FaceUpDefense, FaceDownDefense, FaceUp, FaceDown }
     public enum DuelPhase { Draw, Standby, Main1, Battle, Main2, End }
-    public enum DuelChangeKind { Reset, Move, Position, Highlight, Phase, Turn, Placement, CancelPlacement, Timer, AnimationCompleted, Rejected, Action, CancelAction, Effect, Attack, ChainResolved, State, Summoned }
+    public enum DuelChangeKind { Reset, Move, Position, Highlight, Phase, Turn, Placement, CancelPlacement, Timer, AnimationCompleted, Rejected, Action, CancelAction, Effect, Attack, ChainResolved, State, Summoned, LifePoints, ReplayControl, Connection }
     public enum DuelSessionMode { Offline, Online, Replay }
 
     public sealed class ZonePreviewCard
     {
         public int CardId { get; }
         public string DefinitionId { get; }
+        public string ArtId { get; }
+        public int Rarity { get; }
         public bool Known { get; }
         public int Count { get; }
-        public ZonePreviewCard(int cardId, string definitionId, bool known, int count = 1)
-        { CardId = cardId; DefinitionId = definitionId; Known = known; Count = count; }
+        public ZonePreviewCard(int cardId, string definitionId, bool known, int count = 1, string artId = "", int rarity = 0)
+        {
+            CardId = cardId; DefinitionId = known ? definitionId : ""; Known = known; Count = count;
+            ArtId = known && artId.Length != 0 ? artId : DefinitionId;
+            Rarity = known ? rarity : 0;
+        }
     }
     public enum DuelActionKind { NormalSummon, SetMonster, SpecialSummon, Activate, SetSpellTrap, Pendulum, ChangePosition, DebugPlacement, Attack }
 
@@ -135,6 +141,8 @@ namespace AChen.Duel.Presentation
     public sealed class CardView
     {
         public bool Known { get; internal set; } = true;
+        public string ArtId { get; internal set; }
+        public int Rarity { get; internal set; }
         public bool Negated { get; internal set; }
         public int Attack { get; internal set; }
         public int? Defense { get; internal set; }
@@ -156,7 +164,7 @@ namespace AChen.Duel.Presentation
             : this(id, owner, definition, zone, position, available, targets, positions, Array.Empty<DuelActionView>()) { }
         public CardView(int id, int owner, DuelCardSpec definition, ZoneRef zone, CardPosition position,
             bool available, IEnumerable<ZoneRef> targets, IEnumerable<CardPosition> positions, IEnumerable<DuelActionView> actions)
-        { InstanceId = id; Owner = owner; Definition = definition; Zone = zone; Position = position;
+        { InstanceId = id; Owner = owner; Definition = definition; ArtId = definition.CardId; Zone = zone; Position = position;
           EffectAvailable = available; PlacementTargets = Array.AsReadOnly(targets.ToArray()); AvailablePositions = Array.AsReadOnly(positions.ToArray());
           Actions = Array.AsReadOnly(actions.ToArray()); }
     }
@@ -183,7 +191,8 @@ namespace AChen.Duel.Presentation
         public bool HasPendingAction => PendingAction.InstanceId != 0;
         public bool ReadOnly { get; internal set; }
         public bool CanInteract => !ReadOnly && !Animating && !HasPlacement && !HasPendingAction && !Choice.Active && !Finished;
-        public bool CanBrowseCards => !Animating && !HasPlacement && !HasPendingAction && (!Finished || ReadOnly) && !Choice.Active;
+        public bool CanBrowseCards => !Animating && !HasPlacement && !HasPendingAction && (!Finished || ReadOnly)
+            && (!Choice.Active || Choice.IsResponse);
         public DuelSelectionView Choice { get; internal set; } = DuelSelectionView.Empty;
         public int ViewingSeat { get; internal set; }
         public bool Finished { get; internal set; }
@@ -192,7 +201,17 @@ namespace AChen.Duel.Presentation
         public IReadOnlyList<DuelPlayerView> Players { get; }
         public PlacementView Placement { get; }
         public IReadOnlyList<float> Seconds { get; }
-        public bool TimerPaused { get; }
+        public bool TimerPaused { get; private set; }
+        readonly float[] m_seconds;
+        DuelViewChange m_clockEvent;
+
+        // 同一场面内仅时钟是连续变化的显示数据。新场面保留各自独立的时钟。
+        internal DuelViewChange SetClock(float near, float far, bool paused)
+        {
+            m_seconds[0] = near; m_seconds[1] = far;
+            TimerPaused = paused;
+            return m_clockEvent ??= new DuelViewChange(DuelChangeKind.Timer, this);
+        }
         public IReadOnlyList<DuelPhase> AvailablePhases { get; }
         public DuelView(IEnumerable<CardView> cards, IEnumerable<ZoneRef> piles, int active, int turn,
             DuelPhase phase, bool animating, PlacementView placement, float[] seconds, bool paused, IEnumerable<DuelPhase> phases)
@@ -204,14 +223,56 @@ namespace AChen.Duel.Presentation
         { Cards = Array.AsReadOnly(cards.ToArray()); AvailablePiles = Array.AsReadOnly(piles.ToArray());
           ActivePlayer = active; Turn = turn; Phase = phase; Animating = animating; Placement = placement;
           PendingAction = pendingAction; Players = Array.AsReadOnly(players.ToArray());
-          Seconds = Array.AsReadOnly((float[])seconds.Clone()); TimerPaused = paused; AvailablePhases = Array.AsReadOnly(phases.ToArray()); }
+          m_seconds = (float[])seconds.Clone(); Seconds = Array.AsReadOnly(m_seconds); TimerPaused = paused;
+          AvailablePhases = Array.AsReadOnly(phases.ToArray()); }
+
+        sealed class CardIndex
+        {
+            public readonly Dictionary<int, CardView> ById;
+            public readonly Dictionary<ZoneRef, int> Counts = new();
+            public CardIndex(IReadOnlyList<CardView> cards)
+            {
+                ById = new Dictionary<int, CardView>(cards.Count);
+                for (int i = 0; i < cards.Count; i++)
+                {
+                    var card = cards[i];
+                    ById.Add(card.InstanceId, card);
+                    Counts.TryGetValue(card.Zone, out int count);
+                    Counts[card.Zone] = count + 1;
+                }
+            }
+        }
+        CardIndex m_index;
+        CardIndex Index => m_index ??= new CardIndex(Cards);
+        public int CountInZone(ZoneRef zone) => Index.Counts.TryGetValue(zone, out int count) ? count : 0;
         public IReadOnlyList<CardView> InZone(ZoneRef zone) => Array.AsReadOnly(Cards.Where(x => x.Zone.Equals(zone)).ToArray());
-        public CardView Card(int id) => Cards.First(x => x.InstanceId == id);
+        public CardView Card(int id) => Index.ById[id];
+        public bool TryCard(int id, out CardView card) => Index.ById.TryGetValue(id, out card);
+
+        DuelView(DuelView previous, IReadOnlyList<int> life)
+        {
+            Cards = previous.Cards; m_index = previous.Index; AvailablePiles = previous.AvailablePiles;
+            ActivePlayer = previous.ActivePlayer; Turn = previous.Turn; Phase = previous.Phase;
+            Animating = previous.Animating; Placement = previous.Placement; PendingAction = previous.PendingAction;
+            TimerPaused = previous.TimerPaused; m_seconds = (float[])previous.m_seconds.Clone(); Seconds = Array.AsReadOnly(m_seconds);
+            AvailablePhases = previous.AvailablePhases; ViewingSeat = previous.ViewingSeat; ReadOnly = previous.ReadOnly;
+            Choice = previous.Choice; Finished = previous.Finished; Outcome = previous.Outcome;
+            var players = new DuelPlayerView[previous.Players.Count];
+            for (int i = 0; i < players.Length; i++)
+            {
+                var player = previous.Players[i];
+                players[i] = life[i] == player.LP ? player : new DuelPlayerView(player.Name, player.AvatarId, life[i], player.AvatarFrameId);
+            }
+            Players = Array.AsReadOnly(players);
+        }
+        internal DuelView WithLife(IReadOnlyList<int> life) => new DuelView(this, life);
     }
 
     public sealed class DuelViewChange
     {
         public string DefinitionId { get; internal set; } = "";
+        public string ArtId { get; internal set; } = "";
+        public int Rarity { get; internal set; }
         public IReadOnlyList<int> ImpactLifePoints { get; internal set; } = Array.Empty<int>();
         public long ChainId { get; internal set; }
         public int LinkNumber { get; internal set; }
@@ -284,6 +345,12 @@ namespace AChen.Duel.Presentation
         public string[] Keys { get; }
         public ConfirmDuelSelection(long id, IEnumerable<string> keys) { ChoiceId = id; Keys = keys.ToArray(); }
     }
+    public sealed class QueryDuelNames : DuelInputCommand
+    {
+        public string Query { get; }
+        public int Offset { get; }
+        public QueryDuelNames(string query, int offset) { Query = query; Offset = offset; }
+    }
     public sealed class PreviewDuelTarget : DuelInputCommand
     { public int CardId { get; } public PreviewDuelTarget(int id) { CardId = id; } }
     public sealed class PassDuelResponse : DuelInputCommand { }
@@ -294,9 +361,20 @@ namespace AChen.Duel.Presentation
         public string Key { get; }
         public string Label { get; }
         public string DefinitionId { get; }
+        public string ArtId { get; }
+        public int Rarity { get; }
         public int CardId { get; }
-        public DuelSelectionOption(string key, string label, string definitionId = "", int cardId = 0)
-        { Key = key; Label = label; DefinitionId = definitionId; CardId = cardId; }
+        public string SearchText { get; }
+        public bool IsDeclaration { get; }
+        public DuelSelectionOption(string key, string label, string definitionId = "", int cardId = 0, string artId = "", int rarity = 0)
+        {
+            Key = key; Label = label; DefinitionId = definitionId; CardId = cardId; SearchText = label;
+            ArtId = artId.Length == 0 ? definitionId : artId; Rarity = rarity;
+        }
+        public DuelSelectionOption(string nameId, string chinese, string english, string japanese) : this(nameId, chinese)
+        { IsDeclaration = true; SearchText = string.Join("\n", nameId, chinese, english, japanese); }
+        public static DuelSelectionOption Declaration(Core.CardNameDefinition name) =>
+            new DuelSelectionOption(name.NameId, name.Chinese, name.English, name.Japanese);
     }
     public sealed class DuelSelectionView
     {
@@ -308,6 +386,10 @@ namespace AChen.Duel.Presentation
         public bool CanCancel { get; }
         public bool Ordered { get; }
         public bool Searchable { get; }
+        public string NameQuery { get; internal set; } = "";
+        public int NameOffset { get; internal set; }
+        public int NameTotal { get; internal set; }
+        public bool RemoteNames { get; internal set; }
         public bool PreviewAttack { get; }
         public IReadOnlyList<DuelSelectionOption> Options { get; }
         public bool Active => Id != 0;

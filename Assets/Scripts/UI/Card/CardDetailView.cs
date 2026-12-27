@@ -3,30 +3,30 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 
+/// <summary>详情和放大按标识重新解析，不延长来源列表的贴图租约。</summary>
 public readonly struct CardDetailEntry
 {
-    public string CardId { get; }
-    public string SourcePool { get; }
-    public CardArtwork Texture { get; }
-    public int Rarity { get; }
-    public string ArtId { get; }
+    public CardAppearanceKey Appearance { get; }
+    public string CardId => Appearance.CardId;
+    public int Rarity => Appearance.Rarity;
+    public string ArtId => Appearance.ArtId;
 
-    public CardDetailEntry(string cardId, string sourcePool, CardArtwork texture, int rarity = 0, string artId = null)
-    {
-        CardId = cardId ?? string.Empty;
-        SourcePool = sourcePool ?? string.Empty;
-        Texture = texture;
-        Rarity = rarity;
-        ArtId = artId ?? cardId ?? string.Empty;
-    }
+    public CardDetailEntry(CardAppearanceKey appearance) { Appearance = appearance; }
+    public CardDetailEntry(string cardId, string artId, int rarity)
+    { Appearance = new CardAppearanceKey(cardId, artId, rarity); }
+
 }
 
 public class CardDetailView : MonoBehaviour
 {
     [SerializeField] Button m_BtnDim;
     [SerializeField] RawImage m_RawCard;
-    [SerializeField] Material[] m_Versions;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    [SerializeField] Image m_LimitIcon;
+    readonly CardSurfaceBinding m_surface = new();
+    public CardDetailEntry Current => m_Cards[m_Index];
     [SerializeField] Button m_BtnCard;
     [SerializeField] Image m_ImgNameBase;
     [SerializeField] TextMeshProUGUI m_TxtName;
@@ -45,13 +45,6 @@ public class CardDetailView : MonoBehaviour
     [SerializeField] TextMeshProUGUI m_TxtDesc;
     [SerializeField] Button m_BtnPrev;
     [SerializeField] Button m_BtnNext;
-    [SerializeField] Sprite m_SpriteAttrLight;
-    [SerializeField] Sprite m_SpriteAttrDark;
-    [SerializeField] Sprite m_SpriteAttrFire;
-    [SerializeField] Sprite m_SpriteAttrWater;
-    [SerializeField] Sprite m_SpriteAttrWind;
-    [SerializeField] Sprite m_SpriteAttrEarth;
-    [SerializeField] Sprite m_SpriteAttrDivine;
     [SerializeField] Sprite m_SpriteLevel;
     [SerializeField] Sprite m_SpriteRank;
     [SerializeField] Sprite m_SpriteLink;
@@ -78,19 +71,6 @@ public class CardDetailView : MonoBehaviour
     Action<CardArtwork, int> m_OnCardClicked;
 
     public bool IsShowing => gameObject.activeSelf;
-
-    void Awake()
-    {
-        BindCardButton();
-    }
-
-    void BindCardButton()
-    {
-        if (m_BtnCard == null && m_RawCard != null)
-        {
-            m_BtnCard = m_RawCard.GetComponent<Button>();
-        }
-    }
 
     public void SetCallbacks(Action onClosed, Action<bool> onVisibleChanged, Action<CardArtwork, int> onCardClicked = null)
     {
@@ -126,6 +106,8 @@ public class CardDetailView : MonoBehaviour
     void OnDisable()
     {
         LocalizationService.LanguageChanged -= RefreshCurrent;
+        m_surface.Dispose();
+        m_RawCard.texture = null;
         if (m_BtnDim != null)
         {
             m_BtnDim.onClick.RemoveListener(Hide);
@@ -149,7 +131,6 @@ public class CardDetailView : MonoBehaviour
 
     public void Show(IReadOnlyList<CardDetailEntry> cards, int index)
     {
-        BindCardButton();
         if (cards == null || cards.Count == 0 || index < 0 || index >= cards.Count)
         {
             ALog.LogWarning("卡牌详情打开失败. 原因=列表为空或下标无效", ALogCategories.UI);
@@ -215,7 +196,7 @@ public class CardDetailView : MonoBehaviour
 
     void OnCardClicked()
     {
-        CardArtwork texture = m_Cards[m_Index].Texture;
+        CardArtwork texture = m_surface.Artwork;
         if (texture == null)
         {
             return;
@@ -224,7 +205,7 @@ public class CardDetailView : MonoBehaviour
         m_OnCardClicked?.Invoke(texture, m_Cards[m_Index].Rarity);
     }
 
-    void RefreshCurrent()
+    public void RefreshCurrent()
     {
         if (m_Cards != null && m_Index >= 0)
         {
@@ -243,15 +224,11 @@ public class CardDetailView : MonoBehaviour
         ApplyFont(m_TxtType);
         ApplyFont(m_TxtDesc);
 
-        bool hasTexture = entry.Texture != null;
-        if (m_RawCard != null)
-        {
-            if (hasTexture) entry.Texture.ApplyTo(m_RawCard);
-            else m_RawCard.texture = null;
-            m_RawCard.material = m_Versions[entry.Rarity];
-            m_RawCard.enabled = hasTexture;
-            m_RawCard.color = Color.white;
-        }
+        var profile = m_CardVisuals.Profile(CardDisplayContext.Detail);
+        m_RawCard.color = Color.white;
+        CardOverlayView.BindLimit(m_LimitIcon, m_CardVisuals, profile, entry.CardId);
+        m_surface.BindAsync(m_RawCard, m_CardVisuals, CardDisplayContext.Detail, entry.Appearance,
+            ready: ready => m_BtnCard.interactable = ready && profile.AllowInspect).Forget();
 
         if (!CardCatalog.TryGet(entry.CardId, out Table.CardRow row))
         {
@@ -269,7 +246,7 @@ public class CardDetailView : MonoBehaviour
         BindNameAndDesc(entry.CardId);
         if (m_ImgNameBase != null)
         {
-            m_ImgNameBase.color = FrameColor((CardFrame)row.Frame);
+            m_ImgNameBase.color = m_CardVisuals.FrameColor((CardFrame)row.Frame);
         }
 
         var kind = (CardKind)row.Kind;
@@ -285,6 +262,8 @@ public class CardDetailView : MonoBehaviour
             SetActive(m_GoStatRow, false);
         }
 
+        m_TxtName.gameObject.SetActive(profile.ShowName);
+        if (!profile.ShowStats) SetActive(m_GoStatRow, false);
         SetText(m_TxtType, CardCatalog.FormatTypeLine(row));
         RefreshArrows();
         ForceTexts();
@@ -327,7 +306,7 @@ public class CardDetailView : MonoBehaviour
         Sprite sprite = null;
         if (row != null && kind == CardKind.Monster)
         {
-            sprite = AttrSprite((CardAttribute)row.Attribute);
+            sprite = m_CardVisuals.Attribute((CardAttribute)row.Attribute);
         }
         else if (row != null && kind == CardKind.Spell)
         {
@@ -344,21 +323,6 @@ public class CardDetailView : MonoBehaviour
         {
             m_ImgAttr.sprite = sprite;
             m_ImgAttr.enabled = true;
-        }
-    }
-
-    Sprite AttrSprite(CardAttribute attribute)
-    {
-        switch (attribute)
-        {
-            case CardAttribute.Light: return m_SpriteAttrLight;
-            case CardAttribute.Dark: return m_SpriteAttrDark;
-            case CardAttribute.Fire: return m_SpriteAttrFire;
-            case CardAttribute.Water: return m_SpriteAttrWater;
-            case CardAttribute.Wind: return m_SpriteAttrWind;
-            case CardAttribute.Earth: return m_SpriteAttrEarth;
-            case CardAttribute.Divine: return m_SpriteAttrDivine;
-            default: return null;
         }
     }
 
@@ -507,23 +471,6 @@ public class CardDetailView : MonoBehaviour
         {
             m_BtnNext.gameObject.SetActive(true);
             m_BtnNext.interactable = hasList && m_Index >= 0 && m_Index < m_Cards.Count - 1;
-        }
-    }
-
-    static Color FrameColor(CardFrame frame)
-    {
-        switch (frame)
-        {
-            case CardFrame.Normal: return new Color(0.82f, 0.68f, 0.22f, 1f);
-            case CardFrame.Effect: return new Color(0.76f, 0.48f, 0.22f, 1f);
-            case CardFrame.Ritual: return new Color(0.32f, 0.45f, 0.78f, 1f);
-            case CardFrame.Fusion: return new Color(0.55f, 0.28f, 0.62f, 1f);
-            case CardFrame.Synchro: return new Color(0.86f, 0.86f, 0.86f, 1f);
-            case CardFrame.Xyz: return new Color(0.12f, 0.12f, 0.14f, 1f);
-            case CardFrame.Link: return new Color(0.12f, 0.38f, 0.58f, 1f);
-            case CardFrame.Spell: return new Color(0.12f, 0.52f, 0.32f, 1f);
-            case CardFrame.Trap: return new Color(0.66f, 0.24f, 0.48f, 1f);
-            default: return new Color(0.76f, 0.48f, 0.22f, 1f);
         }
     }
 

@@ -43,7 +43,8 @@ public class ActivityPopupWindow : AWindowController
     void Render()
     {
         if (!Manager.TryGet(Context.ActivityId, out var state)) { m_Detail.gameObject.SetActive(false); if (IsVisible) UI_Close(); return; }
-        m_Detail.Bind(m_UIFrame.Pools, state, Manager, Claim, id => { m_navigation = id; UI_Close(); }, ScreenToken);
+        m_Detail.Bind(m_UIFrame.Pools, state, Manager, Claim, id => { m_navigation = id; UI_Close(); }, ScreenToken,
+            entries => RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(entries, 0)));
     }
     protected override async UniTask PlayEnterTransition(CancellationToken token)
     {

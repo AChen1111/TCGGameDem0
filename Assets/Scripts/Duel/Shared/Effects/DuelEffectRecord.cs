@@ -10,7 +10,8 @@ namespace AChen.Duel.Core
         CannotSpecialSummon, OnlySpecialSummonSet, CannotActivateName, CannotSummonName,
         ReturnControl, DelayedSummon, DelayedDestroy, SkipPhase, Piercing, ExtraAttacks,
         PreventResponses, SummonGroupLimit, SpellResponsesBlocked, EndShuffleHand,
-        DestroyReplacement, CannotUseAsXyzMaterial, CannotUseAsLinkMaterial, DirectAttack, ExtraMonsterAttacks, TreatAsNormal, OnlySummonMethod, RecoverOnSpellActivated, OnlyExtraDeckRace, CannotReturnToExtra, EachMonsterOnce, CannotDirectAttack, DelayedReturn, CannotActivateCard, OnlyExtraDeckSet, BanishWhenLeavesField, OnlySummonRace, EndReturnToHand, OpponentExtraSummonWindow
+        DestroyReplacement, CannotUseAsXyzMaterial, CannotUseAsLinkMaterial, DirectAttack, ExtraMonsterAttacks, TreatAsNormal, OnlySummonMethod, RecoverOnSpellActivated, OnlyExtraDeckRace, CannotReturnToExtra, EachMonsterOnce, CannotDirectAttack, DelayedReturn, CannotActivateCard, OnlyExtraDeckSet, BanishWhenLeavesField, OnlySummonRace, EndReturnToHand, OpponentExtraSummonWindow,
+        GrantedAbility
     }
 
     /// <summary>确定性适用记录；保存原始引用和期限，不持有委托、连接或动画。</summary>
@@ -22,6 +23,7 @@ namespace AChen.Duel.Core
         public CardRef Target;
         public int Player = -1;
         public string NameId = "";
+        public string ProgramId = "";
         public int Value;
         public int ExpiresTurn;
         public DuelPhase ExpiresPhase = DuelPhase.End;

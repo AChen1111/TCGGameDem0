@@ -1,0 +1,39 @@
+{
+  "programs": [
+    {
+      "Id": "08491308.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "DirectAttack",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "08491308.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfAfterDamageCalculation",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "SendChoiceToGrave",
+          "Subject": "OwnDeck",
+          "Filter": "Set=277",
+          "Prompt": "选择送去墓地的闪刀卡"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true
+  }
+}

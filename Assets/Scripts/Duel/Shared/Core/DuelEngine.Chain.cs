@@ -7,70 +7,83 @@ namespace AChen.Duel.Core
     public sealed partial class DuelEngine
     {
         // 通用发动时点检查；各张卡特有的发动条件最后交给对应的能力处理器判断。
-        bool ActivationWindow(IAbilityHandler ability, DuelCardState source, int player)
+        bool ActivationWindow(IAbilityHandler ability, DuelCardState source, int player) =>
+            ActivationBlockReason(ability, source, player).Length == 0;
+
+        // 调试器与查询、提交共用同一批条件。首个阻止原因仅供本地诊断，不通过网络返回。
+        internal string ActivationBlockReason(IAbilityHandler ability, DuelCardState source, int player)
         {
             var definition = m_catalog.Get(source.DefinitionId);
             // 同一魔陷实体的本次卡发动尚在连锁中，不能再次发动同一个发动效果。
             // 按来源世代与效果匹配，保留不同副本及连续魔陷其他效果的合法连锁。
             if (definition.Kind != RuleCardKind.Monster && State.Chain.Any(link => link.IsCardActivation
-                && link.Source.Equals(source.Ref) && link.AbilityId == ability.AbilityId)) return false;
+                && link.Source.Equals(source.Ref) && link.AbilityId == ability.AbilityId)) return "这张魔陷的相同发动已在连锁中";
             var context = new EffectContext(this, player, source.InstanceId);
             // 诱发效果必须来自当前检查点的队列；阶段效果通过自己的阶段条件单独获得发动机会。
             bool queuedTrigger = State.ActiveTrigger != null && State.ActiveTrigger.Source.Equals(source.Ref)
                 && State.ActiveTrigger.AbilityId == ability.AbilityId
                 || State.PendingTriggers.Any(t => !t.Public && t.Source.Equals(source.Ref) && t.Player == player && t.AbilityId == ability.AbilityId);
             bool phaseAbility = State.Chain.Count == 0 && ability is IPhaseAbility phase && phase.AllowsPhase(context);
-            if (ability is ITriggeredAbility && !queuedTrigger && !phaseAbility) return false;
-            if (source.Controller != player || State.Window == TimingWindow.Resolving || State.Window == TimingWindow.Decision) return false;
-            if (OnField(source) && HasEffect(EffectRecordKind.CannotActivateCard, player, source)) return false;
+            if (ability is ITriggeredAbility && !queuedTrigger && !phaseAbility) return "未进入该效果的诱发队列或指定阶段";
+            if (source.Controller != player || State.Window == TimingWindow.Resolving || State.Window == TimingWindow.Decision) return "当前控制权或处理时点不允许发动";
+            if (OnField(source) && HasEffect(EffectRecordKind.CannotActivateCard, player, source)) return "受场上的禁止发动效果限制";
             if (State.Chain.Count > 0)
             {
                 var top = State.Chain[State.Chain.Count - 1];
                 int mask = 1 << ((int)definition.Kind - 1);
                 if (ApplicableEffects().Any(e => e.Kind == EffectRecordKind.PreventResponses && e.ChainId == State.CurrentChainId
-                    && e.ResponseToLink == top.Number && (e.Player < 0 || e.Player == player) && (e.Value & mask) != 0)) return false;
+                    && e.ResponseToLink == top.Number && (e.Player < 0 || e.Player == player) && (e.Value & mask) != 0)) return "该链节禁止此类卡响应";
                 if (top.IsCardActivation && top.ActivationKind == RuleCardKind.Spell
-                    && HasEffect(EffectRecordKind.SpellResponsesBlocked, player)) return false;
+                    && HasEffect(EffectRecordKind.SpellResponsesBlocked, player)) return "当前无法响应魔法卡的发动";
             }
             // 待确认召唤的首个响应只允许召唤无效类效果；伤害步骤另按效果声明的允许时点过滤。
-            if (State.PendingSummonId != 0 && State.Chain.Count == 0 && !(ability is ISummonNegation)) return false;
+            if (State.PendingSummonId != 0 && State.Chain.Count == 0 && !(ability is ISummonNegation)) return "召唤确认前只能发动无效召唤的效果";
             if (!queuedTrigger && State.BattleStep != BattleStep.None && State.BattleStep != BattleStep.Declaration
-                && !(ability is IDamageStepAbility damage && damage.AllowsDamageStep(State.BattleStep))) return false;
+                && !(ability is IDamageStepAbility damage && damage.AllowsDamageStep(State.BattleStep))) return "此效果不允许在当前伤害步骤发动";
             // 通常的一速效果要求主要阶段开放时点；连锁中的响应还必须满足当前链节的速度要求。
-            if (ability.Speed == 1 && !queuedTrigger && !phaseAbility && !MainOpen(player)) return false;
-            if (State.Chain.Count > 0 && !queuedTrigger && (ability.Speed < 2 || ability.Speed < State.Chain[State.Chain.Count - 1].Speed)) return false;
+            if (ability.Speed == 1 && !queuedTrigger && !phaseAbility && !MainOpen(player)) return "一速效果需要自己主要阶段的开放时点";
+            if (State.Chain.Count > 0 && !queuedTrigger && (ability.Speed < 2 || ability.Speed < State.Chain[State.Chain.Count - 1].Speed)) return "效果速度不足，不能响应当前链节";
             if (queuedTrigger && State.PrivateTriggerPlayers.Contains(player)
-                && State.PendingTriggers.Any(t => !t.Public && t.Source.Equals(source.Ref) && t.AbilityId == ability.AbilityId)) return false;
+                && State.PendingTriggers.Any(t => !t.Public && t.Source.Equals(source.Ref) && t.AbilityId == ability.AbilityId)) return "本轮已处理过该玩家的非公开诱发";
             if (ability is IActivationUsageLimit usage && State.UsedAbilities.TryGetValue(UsageKey(player, usage, source.Ref), out int used)
-                && used >= usage.Limit) return false;
+                && used >= usage.Limit) return "本回合可用次数已耗尽";
             if (ability is IActivationSourcePolicy policy)
             {
-                if (!policy.AllowsSource(context)) return false;
+                if (!policy.AllowsSource(context)) return "来源区域或表示形式不符合发动要求";
             }
             else if (definition.Kind == RuleCardKind.Spell)
             {
-                if (source.Zone != DuelZone.Hand && source.Zone != DuelZone.SpellTrap && source.Zone != DuelZone.Field) return false;
+                if (source.Zone != DuelZone.Hand && source.Zone != DuelZone.SpellTrap && source.Zone != DuelZone.Field) return "魔法卡不在手牌、魔陷区或场地区";
                 if (definition.SpellTrapType == RuleSpellTrapType.QuickPlay && (source.Zone == DuelZone.Hand
-                    ? State.TurnPlayer != player : source.SetTurn == State.Turn)) return false;
-                if (definition.SpellTrapType != RuleSpellTrapType.QuickPlay && !MainOpen(player)) return false;
-                if (source.Zone == DuelZone.Hand && !Enumerable.Range(0, 5).Any(slot => FreeSpellSlot(player, slot))) return false;
+                    ? State.TurnPlayer != player : source.SetTurn == State.Turn)) return "速攻魔法从手牌发动须在自己回合，盖放后须等到下一回合";
+                if (definition.SpellTrapType != RuleSpellTrapType.QuickPlay && !MainOpen(player)) return "需要自己主要阶段的开放时点";
+                if (source.Zone == DuelZone.Hand && !Enumerable.Range(0, 5).Any(slot => FreeSpellSlot(player, slot))) return "没有空闲魔陷区";
             }
-            else if (definition.Kind == RuleCardKind.Trap && (source.Zone != DuelZone.SpellTrap || source.SetTurn >= State.Turn)) return false;
+            else if (definition.Kind == RuleCardKind.Trap && (source.Zone != DuelZone.SpellTrap || source.SetTurn >= State.Turn)) return "陷阱须先盖放且不能在盖放回合发动";
             if (definition.Kind == RuleCardKind.Spell && (source.Zone == DuelZone.Hand
                 || source.Zone == DuelZone.SpellTrap && source.Position == CardPosition.FaceDown
                 || source.Zone == DuelZone.Field && source.Position == CardPosition.FaceDown))
             {
                 if (definition.SpellTrapType == RuleSpellTrapType.QuickPlay)
-                { if (source.Zone == DuelZone.Hand ? State.TurnPlayer != player : source.SetTurn >= State.Turn) return false; }
-                else if (!queuedTrigger && !MainOpen(player)) return false;
+                { if (source.Zone == DuelZone.Hand ? State.TurnPlayer != player : source.SetTurn >= State.Turn) return "速攻魔法从手牌发动须在自己回合，盖放后须等到下一回合"; }
+                else if (!queuedTrigger && !MainOpen(player)) return "需要自己主要阶段的开放时点";
                 if (source.Zone == DuelZone.Hand && definition.SpellTrapType != RuleSpellTrapType.Field
-                    && !Enumerable.Range(0, 5).Any(slot => FreeSpellSlot(player, slot))) return false;
+                    && !Enumerable.Range(0, 5).Any(slot => FreeSpellSlot(player, slot))) return "没有空闲魔陷区";
             }
             if (definition.Kind == RuleCardKind.Trap && source.Zone == DuelZone.SpellTrap
-                && source.Position == CardPosition.FaceDown && source.SetTurn >= State.Turn) return false;
-            if (OnField(source) && HasEffect(EffectRecordKind.CannotActivateName, player, source)
-                && ApplicableEffects().Any(e => e.Kind == EffectRecordKind.CannotActivateName && e.NameId == definition.OriginalNameId)) return false;
-            return ability.CanActivate(context);
+                && source.Position == CardPosition.FaceDown && source.SetTurn >= State.Turn) return "本回合刚盖放的陷阱不能发动";
+            if (BlockedByDeclaredName(source)) return "原本卡名受到禁止发动的限制";
+            if (ability is IActivationCondition condition) return condition.ActivationBlockReason(context);
+            return ability.CanActivate(context) ? "" : "未满足卡片自身的发动条件";
+        }
+
+        // 宣言原本卡名只限制场上发动的效果，包含公开的必发与选发诱发效果。
+        bool BlockedByDeclaredName(DuelCardState source)
+        {
+            if (!OnField(source)) return false;
+            var name = m_catalog.Get(source.DefinitionId).OriginalNameId;
+            return ApplicableEffects().Any(e => e.Kind == EffectRecordKind.CannotActivateName
+                && (e.Player < 0 || e.Player == source.Controller) && e.NameId == name);
         }
 
         internal bool FreeSpellSlot(int player, int slot) => slot >= 0 && slot < 5 && !State.Cards.Any(x => x.Controller == player
@@ -80,7 +93,7 @@ namespace AChen.Duel.Core
         string ValidateActivation(DuelCommand command)
         {
             var source = State.Cards.FirstOrDefault(x => x.InstanceId == command.CardId);
-            if (source == null || !m_abilities.TryGet(command.AbilityId, out var ability)
+            if (source == null || !(ActiveAbility(source, command.AbilityId) is IAbilityHandler ability)
                 || ability.CardId != source.DefinitionId || !ActivationWindow(ability, source, command.Player)) return "EFFECT_NOT_AVAILABLE";
             if (m_catalog.Get(source.DefinitionId).Kind == RuleCardKind.Spell && m_catalog.Get(source.DefinitionId).SpellTrapType != RuleSpellTrapType.Field && source.Zone == DuelZone.Hand
                 && !FreeSpellSlot(command.Player, command.Slot)) return "ZONE_OCCUPIED";
@@ -100,7 +113,7 @@ namespace AChen.Duel.Core
         IEnumerable<DuelAction> AbilityActions(int player)
         {
             foreach (var card in State.Cards.Where(x => x.Controller == player))
-            foreach (var ability in m_abilities.Handlers.Where(x => x.CardId == card.DefinitionId))
+            foreach (var (ability, _) in AbilitiesFor(card))
             {
                 if (!ActivationWindow(ability, card, player)) continue;
                 var context = new EffectContext(this, player, card.InstanceId);
@@ -133,7 +146,7 @@ namespace AChen.Duel.Core
             if (State.Chain.Count == 0) State.CurrentChainId = State.NextChainId++;
             var source = Card(command.CardId);
             var definition = m_catalog.Get(source.DefinitionId);
-            var ability = m_abilities.Get(command.AbilityId);
+            var ability = ActiveAbility(source, command.AbilityId);
             bool cardActivation = definition.Kind != RuleCardKind.Monster && (source.Zone == DuelZone.Hand
                 || OnField(source) && source.Position == CardPosition.FaceDown);
             if (definition.Kind == RuleCardKind.Spell && source.Zone == DuelZone.Hand)
@@ -208,7 +221,7 @@ namespace AChen.Duel.Core
                     var context = new EffectContext(this, link.Player, link.Source.InstanceId, link.Source, link.TriggerEvent);
                     if (link.ReplacementCardId.Length != 0)
                         m_rules.Get(link.ReplacementCardId).ResolveReplacement(context, link, link.ReplacementProgram);
-                    else m_abilities.Get(link.AbilityId).Resolve(context, link);
+                    else LinkAbility(link).Resolve(context, link);
                     // 效果尚未完成，不能提前发出结算完成事件或移除该链节。
                     if (State.PendingDecision != null) return;
                 }
@@ -222,7 +235,7 @@ namespace AChen.Duel.Core
                 resolved.ActivationNegated = link.ActivationNegated;
                 resolved.IsCardActivation = link.IsCardActivation;
                 var definition = m_catalog.Get(link.DefinitionId);
-                if (link.ActivationNegated && m_abilities.Get(link.AbilityId) is IActivationUsageLimit usage && !usage.CountNegatedActivation)
+                if (link.ActivationNegated && LinkAbility(link) is IActivationUsageLimit usage && !usage.CountNegatedActivation)
                     State.UsedAbilities[UsageKey(link.Player, usage, link.Source)]--;
                 if (link.ActivationNegated && link.IsCardActivation && source.Ref.Equals(link.Source) && OnField(source))
                     Move(source, DuelZone.Graveyard, source.Owner, cause: MoveCause.ActivationNegated);
@@ -313,13 +326,13 @@ namespace AChen.Duel.Core
                     || definitions.Count(c => c.SpellTrapType != RuleSpellTrapType.Field) > Enumerable.Range(0, 5).Count(slot => FreeSpellSlot(decision.Player, slot)))
                     return "INSUFFICIENT_SET_ZONES";
             }
-            if (decision.Continuation == "trigger.cost" && m_abilities.Get(State.ActiveTrigger.AbilityId) is IActivationSelectedTargets)
+            if (decision.Continuation == "trigger.cost" && TriggerAbility(State.ActiveTrigger) is IActivationSelectedTargets)
             {
                 var trigger = State.ActiveTrigger;
                 var selected = command.Options.Select(id => decision.Options.First(o => o.Id == id).Card.InstanceId).ToArray();
                 var activation = new DuelCommand { Kind = DuelCommandKind.Activate, Player = trigger.Player,
                     CardId = trigger.Source.InstanceId, AbilityId = trigger.AbilityId, Cards = selected };
-                string error = m_abilities.Get(trigger.AbilityId).ValidateActivation(
+                string error = TriggerAbility(trigger).ValidateActivation(
                     new EffectContext(this, trigger.Player, trigger.Source.InstanceId, trigger.Source), activation);
                 if (error.Length != 0) return error;
             }

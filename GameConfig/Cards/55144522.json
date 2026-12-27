@@ -1,0 +1,20 @@
+{
+  "cardId": "55144522",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "55144522",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "強欲な壺",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%BC%B7%E6%AC%B2%E3%81%AA%E5%A3%BA",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

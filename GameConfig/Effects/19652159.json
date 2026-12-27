@@ -1,0 +1,82 @@
+{
+  "programs": [
+    {
+      "Id": "19652159.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "SetAttribute",
+          "Subject": "Source",
+          "Value": 48
+        }
+      ]
+    },
+    {
+      "Id": "19652159.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "StatsAtLeast",
+          "Value": 1000
+        },
+        {
+          "Op": "OncePerChain",
+          "Value": 2
+        },
+        {
+          "Op": "MonsterOrCardChain"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Duration": "UntilLeaves",
+          "Value": -1000
+        },
+        {
+          "Op": "AddDefense",
+          "Subject": "Source",
+          "Duration": "UntilLeaves",
+          "Value": -1000
+        },
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        }
+      ]
+    },
+    {
+      "Id": "19652159.3",
+      "Kind": "Triggered",
+      "Trigger": "SelfDestroyedByBattleOrOpponent",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard",
+        "Banished"
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnGraveyard",
+          "Filter": "Monster;Dragon;Targetable",
+          "Prompt": "选择特殊召唤的龙族"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

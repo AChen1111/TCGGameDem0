@@ -1,0 +1,78 @@
+{
+  "programs": [
+    {
+      "Id": "19324993.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfLinkSummoned",
+      "Conditions": [
+        {
+          "Op": "OnlySummonedSet",
+          "Value": 8
+        },
+        {
+          "Op": "CanAddToHand"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Set=8;HasNamedMaterials"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "OnlySpecialSummonSet",
+          "Subject": "Self",
+          "Value": 8
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Set=8;HasNamedMaterials",
+          "Prompt": "展示英雄融合怪兽"
+        },
+        {
+          "Op": "Reveal",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "SearchNamedMaterials",
+          "Subject": "Selected",
+          "Value": 2,
+          "Prompt": "选择不同卡名的记载素材"
+        }
+      ]
+    },
+    {
+      "Id": "19324993.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "LinkedMonsters",
+          "Value": 100,
+          "Filter": "CurrentRace=8",
+          "ValueFrom": "RecipientLevel"
+        },
+        {
+          "Op": "AddDefense",
+          "Subject": "LinkedMonsters",
+          "Value": 100,
+          "Filter": "CurrentRace=8",
+          "ValueFrom": "RecipientLevel"
+        }
+      ]
+    }
+  ]
+}

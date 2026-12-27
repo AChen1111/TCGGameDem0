@@ -1,0 +1,26 @@
+{
+  "programs": [
+    {
+      "Id": "23434538.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "DrawOnOpponentSpecialSummon",
+          "Subject": "Self",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

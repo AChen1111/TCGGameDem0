@@ -1,0 +1,58 @@
+{
+  "programs": [
+    {
+      "Id": "55171412.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OpponentHand"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "DestroyRandom",
+          "Subject": "OpponentHand"
+        }
+      ]
+    },
+    {
+      "Id": "55171412.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "EndOnField",
+      "Mandatory": true,
+      "Actions": [
+        {
+          "Op": "ReturnToExtra",
+          "Subject": "Source"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Contact"
+    ],
+    "ContactDestination": "Deck"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "cardId": "55063751",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 8,
+  "attribute": "Water",
+  "race": "Aqua",
+  "attack": 2200,
+  "defense": 3000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    211
+  ],
+  "originalNameId": "55063751",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "海亀壊獣ガメシエル",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E6%B5%B7%E4%BA%80%E5%A3%8A%E7%8D%A3%E3%82%AC%E3%83%A1%E3%82%B7%E3%82%A8%E3%83%AB",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

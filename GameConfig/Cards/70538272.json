@@ -1,0 +1,22 @@
+{
+  "cardId": "70538272",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 8,
+  "attribute": "Dark",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [],
+  "originalNameId": "70538272",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "妖竜の禁姫",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E5%A6%96%E7%AB%9C%E3%81%AE%E7%A6%81%E5%A7%AB",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

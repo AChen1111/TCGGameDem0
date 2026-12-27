@@ -1,0 +1,24 @@
+{
+  "cardId": "58481572",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 6,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 2400,
+  "defense": 1800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    40968
+  ],
+  "originalNameId": "58481572",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "Ｍ・ＨＥＲＯ ダーク・ロウ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%AD%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%80%E3%83%BC%E3%82%AF%E3%83%BB%E3%83%AD%E3%82%A6",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

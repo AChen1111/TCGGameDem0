@@ -16,13 +16,33 @@ public static class PublishedConfigBuilder
     public const string Root = "Assets/GameConfiguration";
     public const string SettingsPath = Root + "/LocalizationSettings.asset";
 
+    // The editor, menu and Addressables build share one compiler. Never publish stale rows
+    // after an authoring error; validate the decoded package before touching runtime assets.
+    static void ExportCardSources()
+    {
+        var info = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = Application.platform == RuntimePlatform.WindowsEditor ? "python" : "python3",
+            WorkingDirectory = Path.GetDirectoryName(Application.dataPath),
+            Arguments = "-B -X utf8 Tools/Duel/export_cards.py",
+            RedirectStandardError = true, StandardErrorEncoding = System.Text.Encoding.UTF8,
+            UseShellExecute = false, CreateNoWindow = true
+        };
+        using var process = System.Diagnostics.Process.Start(info);
+        string errors = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0) throw new InvalidDataException("卡牌源数据导出失败\n" + errors);
+    }
+
     [MenuItem("Tools/AddToBytes")]
     public static void Prepare()
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
         try
         {
+            ExportCardSources();
             var files = CompileDirectory(SourceRoot);
+            var snapshot = AChen.Duel.Core.DuelCardCatalog.FromTables(files);
             ValidateAssets(GameConfigTables.Assemble(files));
             var settings = AddressableAssetSettingsDefaultObject.Settings ?? throw new InvalidOperationException("缺少 Addressables 设置");
             var group = settings.FindGroup("Remote_GameConfig");
@@ -82,6 +102,7 @@ public static class PublishedConfigBuilder
                 }
                 EditorUtility.SetDirty(schema); EditorUtility.SetDirty(group); EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssets();
+                AChen.Duel.Core.DuelCardCatalog.Install(snapshot);
             }
             catch
             {

@@ -132,7 +132,8 @@ MonoBehaviour:
   isPopup: 1
   m_ImgDim: {fileID: 4801731656576873274}
   m_RawCard: {fileID: 4062057358741493240}
-  m_StagePrefab: {fileID: 3403963794378004767, guid: 1fd3162e16e25d344b06f9c52f75f84a, type: 3}
+  m_StageAsset: {fileID: 7374520385528749029, guid: 1fd3162e16e25d344b06f9c52f75f84a, type: 3}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
 --- !u!225 &2508714519671093987
 CanvasGroup:
   m_ObjectHideFlags: 0

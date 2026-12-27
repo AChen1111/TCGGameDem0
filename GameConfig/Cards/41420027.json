@@ -1,0 +1,20 @@
+{
+  "cardId": "41420027",
+  "kind": "Trap",
+  "frame": "Trap",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Counter",
+  "setCodes": [],
+  "originalNameId": "41420027",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "神の宣告",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E7%A5%9E%E3%81%AE%E5%AE%A3%E5%91%8A",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

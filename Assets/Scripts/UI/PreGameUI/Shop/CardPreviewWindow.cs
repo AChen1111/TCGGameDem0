@@ -29,9 +29,11 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
     [SerializeField] Button m_BtnNo;
     [SerializeField] Button m_BtnOk;
     // --tag_end: 自动生成--
+    [SerializeField] CardVisualCatalog m_CardVisuals;
     [SerializeField] GridListController m_ListController;
 
     List<CardInUIData> m_Cards;
+    readonly ResourceLease m_art = new(nameof(CardPreviewWindow));
     bool m_Ready;
     int m_LoadVersion;
 
@@ -43,6 +45,7 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
 
     protected override void RemoveListeners()
     {
+        m_art.Dispose();
         m_BtnOk.onClick.RemoveListener(OnBtnOkClicked);
         m_BtnNo.onClick.RemoveListener(OnBtnNoClicked);
     }
@@ -65,15 +68,26 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
         ALog.Log(
             $"卡包预览打开. Id={target.Id}; Title={target.Title}; Pool={target.PoolKey}; PriceGold={target.PriceGold}",
             ALogCategories.UI);
+        LocalizationService.LanguageChanged += OnLanguageChanged;
         LoadPoolAsync(target).Forget();
+    }
+
+    void OnLanguageChanged()
+    {
+        m_ListController.ClearList();
+        m_art.Dispose();
+        m_Ready = m_BtnOk.interactable = false;
+        LoadPoolAsync(Properties.Target).Forget();
     }
 
     protected override void OnClose()
     {
+        LocalizationService.LanguageChanged -= OnLanguageChanged;
         m_LoadVersion++;
         m_Ready = false;
         m_Cards = null;
         m_ListController?.ClearList();
+        m_art.Dispose();
     }
 
     void OnBtnOkClicked()
@@ -114,7 +128,7 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
         for (int i = 0; i < m_Cards.Count; i++)
         {
             CardInUIData item = m_Cards[i];
-            entries[i] = new CardDetailEntry(item.CardId, item.SourcePool, item.Texture);
+            entries[i] = new CardDetailEntry(item.CardId, item.CardId, 0);
         }
 
         RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(entries, index));
@@ -189,7 +203,7 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
         }
     }
 
-    static async UniTask<List<CardInUIData>> LoadCardImagesAsync(GachaPoolData pool, CancellationToken token)
+    async UniTask<List<CardInUIData>> LoadCardImagesAsync(GachaPoolData pool, CancellationToken token)
     {
         var tasks = new UniTask<CardInUIData>[pool.Cards.Count];
         for (int i = 0; i < pool.Cards.Count; i++)
@@ -213,9 +227,10 @@ public class CardPreviewWindow : AWindowController<CardPreviewWindowProperty>
         return cards;
     }
 
-    static async UniTask<CardInUIData> LoadCardImageAsync(GachaPoolCard card, int index)
+    async UniTask<CardInUIData> LoadCardImageAsync(GachaPoolCard card, int index)
     {
-        CardArtwork texture = await CardPoolAddress.LoadCardArtworkAsync(card.SourcePool, card.CardId);
+        CardArtwork texture = await CardAppearanceKey.Original(card.CardId)
+            .LoadAsync(m_CardVisuals.Profile(CardDisplayContext.ShopPreview), m_art);
         if (texture == null)
         {
             ALog.LogWarning($"卡包预览卡图缺失. CardId={card.CardId}; SourcePool={card.SourcePool}", ALogCategories.UI);

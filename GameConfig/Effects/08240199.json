@@ -1,0 +1,59 @@
+{
+  "programs": [
+    {
+      "Id": "08240199.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfNormalSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "OptionalWhen": true,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "ExcludeSourceId;Tuner;Level=1;Attribute=16",
+          "Prompt": "加入光属性等级一调整"
+        }
+      ]
+    },
+    {
+      "Id": "08240199.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "EffectMonster"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SendToGrave",
+          "Subject": "Target",
+          "Filter": "MonsterZone"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Set=221",
+          "Condition": "Moved",
+          "Prompt": "选择青眼怪兽特殊召唤"
+        }
+      ]
+    }
+  ]
+}

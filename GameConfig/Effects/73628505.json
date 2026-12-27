@@ -1,0 +1,21 @@
+{
+  "programs": [
+    {
+      "Id": "73628505.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "FieldSpell",
+          "Prompt": "选择牌库中的卡"
+        }
+      ]
+    }
+  ]
+}

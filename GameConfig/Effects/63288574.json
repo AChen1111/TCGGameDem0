@@ -1,0 +1,46 @@
+{
+  "programs": [
+    {
+      "Id": "63288574.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell;Set=277"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "RecoverTarget",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "63288574.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "ValueFrom": "OwnGraveSpellCount",
+          "Value": 100
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true
+  }
+}

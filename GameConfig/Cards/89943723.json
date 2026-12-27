@@ -1,0 +1,23 @@
+{
+  "cardId": "89943723",
+  "kind": "Monster",
+  "frame": "Normal",
+  "level": 7,
+  "attribute": "Light",
+  "race": "Warrior",
+  "attack": 2500,
+  "defense": 2000,
+  "flags": [],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296,
+    9
+  ],
+  "originalNameId": "89943723",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｅ・ＨＥＲＯ ネオス",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%8D%E3%82%AA%E3%82%B9",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

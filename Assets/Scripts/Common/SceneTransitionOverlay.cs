@@ -27,13 +27,33 @@ public static class SceneTransitionOverlay
     static bool s_fadingIn;
     public static bool IsActivityBlocking => s_activityGate;
     public static void Bind(SceneTransitionOverlayView view) { s_view = view; s_canvasGroup = view.Group; }
+    public static void StartupProgress(string stage, float value)
+    {
+        Show();
+        s_view.Progress(stage, value);
+    }
+
+    public static void StartupProgress(float value)
+    {
+        if (IsVisible && !s_activityGate) s_view.SetProgress(value);
+    }
+
+    public static UniTask<bool> StartupRetryAsync(string message, bool allowLogin, CancellationToken token)
+    {
+        Show();
+        return s_view.WaitForChoiceAsync(message, allowLogin, token);
+    }
+
     public static void ActivityProgress(string text, float value)
     {
         if (!s_activityGate) { s_wasVisible = IsVisible; s_hideRequested = false; s_activityGate = true; }
         Show(); s_view.Progress(text, value);
     }
     public static UniTask ActivityRetryAsync(string reason, System.Threading.CancellationToken token)
-    { ActivityProgress("活动配置加载失败", 0); return s_view.WaitForRetryAsync(reason, token); }
+    {
+        ActivityProgress("活动配置加载失败", 0);
+        return s_view.WaitForChoiceAsync("活动配置加载失败 / Activity loading failed\n" + reason, false, token).AsUniTask();
+    }
     public static void EndActivities()
     {
         bool hide = s_activityGate && (!s_wasVisible || s_hideRequested); s_activityGate = false;
@@ -51,12 +71,12 @@ public static class SceneTransitionOverlay
         s_prefab = default;
     }
 
-    public static async UniTask PreloadAsync()
+    public static async UniTask PreloadAsync(CancellationToken token = default)
     {
         s_prefab = Addressables.LoadAssetAsync<GameObject>(Address);
         try
         {
-            await s_prefab.Task;
+            await s_prefab.Task.AsUniTask().AttachExternalCancellation(token);
             if (s_prefab.Status != AsyncOperationStatus.Succeeded || s_prefab.Result == null)
                 throw new InvalidOperationException("跨场景加载窗口加载失败", s_prefab.OperationException);
         }
@@ -157,6 +177,7 @@ public static class SceneTransitionOverlay
 
         StopOpacityMotion();
         s_root.SetActive(false);
+        s_view.ResetStatus();
         ALog.Log("关闭跨场景 LoadIN 加载界面.", ALogCategories.UI);
     }
 

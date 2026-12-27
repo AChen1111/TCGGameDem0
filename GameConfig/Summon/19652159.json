@@ -1,0 +1,26 @@
+{
+  "cardId": "19652159",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "all": {
+        "printedRace": "Dragon",
+        "level": 8,
+        "hasAttribute": [
+          "Light",
+          "Dark"
+        ]
+      },
+      "anyOfEach": [
+        {
+          "hasAttribute": "Light"
+        },
+        {
+          "hasAttribute": "Dark"
+        }
+      ]
+    }
+  ]
+}

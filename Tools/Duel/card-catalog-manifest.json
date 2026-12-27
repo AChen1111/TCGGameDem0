@@ -1,22 +1,23 @@
 {
-  "schemaVersion": 2,
-  "fingerprint": "a574dcd3f3294ad4e0ef48f858c68a31eceff4b6313d9458aeb5019de3f1bfdc",
-  "sourceFingerprint": "8b8b64fc9c27068334ddbb993a783c82bc0ed0674eca80b2e1d05b13f607c66f",
-  "nameFingerprint": "26bb4a10c96e7a449be91fecac0be2fdc27d45b5200243c2512103b13036b10c",
+  "schemaVersion": 4,
+  "fingerprint": "c2d6782be0095977166b832ea1d49c23eef7deff4e27d0fd25a2166bdb97e423",
+  "sourceFingerprint": "3b87641e45fb63b06ca1bac6732488002e4f81e192255f927a9d8991e976f3ba",
+  "nameFingerprint": "4ffc5eb6c07c2e390701e3dae2e37e2545968c89ebfba6d130e593235426731f",
+  "rulePayloadHash": "2b73a29024a5546e64f62fe3cb39e26a5e976072d57e943d96cc372d3821e372",
+  "summonRecipeFingerprint": "1db7bae670528c51f34208c1fd935a8325aacd49ed46b382a68c31ab94d8b4ad",
   "generatedOutputHashes": {
-    "Assets/Scripts/Duel/Shared/Cards/CardCatalogData.Generated.cs": "ea0c44dae53a1d0e0edf86f67484af291783865cda8e43b3d231e7caf3c70c21",
-    "Assets/Scripts/Duel/Shared/Cards/CardNameCatalogData.Generated.cs": "1f7cf0f2742f82972e440cc4c63d56f5ac56a8fef2692f95ab8a43aa77704807"
+    "TableData/Cards.csv": "6a5decee551b6ffccae4a7227874cbd6ea2defc0373a4be6a00e7d7db882b195",
+    "TableData/card-deck-sections.csv": "518fa20f60c4f5dd04dfe196b0e01b14b382ffefe84e00798f1abe5e67ffd041",
+    "TableData/duel-catalog.csv": "78d5ef88b8ef2de0c2d655f6ba649ec8801b102e691f08f5cf20723d15a9e4ff",
+    "TableData/duel-summon.csv": "5bbd52c4555946df09d49e658dfd4eabba2684d48db131e227ae3277c4b51a45"
   },
   "ruleCardCount": 118,
-  "declarableNameCount": 13382,
+  "declarableNameCount": 118,
   "sourceHashes": {
-    "ja-JP": "f63dc29f4f49057bc689dfe122b506e2ac38ff3bdc13a54a5068bd47d0e36146",
-    "zh-CN": "a873286f37264908d57b4b5495d7113daa4d01ad88a6cee0970c98ac6b404a12",
-    "en-US": "d8e0281df43713870074b9d25db6d026854d4a272aa755adaec886e672fde87d"
+    "GameConfig/Cards": "cb9cd670bc3dab01af6f78c28897cb191dc010bca223a3b92c141f3221e747dc"
   },
   "projectSourceHashes": {
-    "Cards.csv": "6a5decee551b6ffccae4a7227874cbd6ea2defc0373a4be6a00e7d7db882b195",
-    "Translations.csv": "879a1f293388ad21073488582a9bcb14e8581dfe9d1b8f665139dc929877683c",
+    "Translations.csv": "c5edb5692a0a6b18d7e70e74957f156ab25294a5fb0beffec2fd6d3d8ccde75f",
     "card-banlist.csv": "167ac324c42e2d25e2f5adcf15e5a594c04622864b3f5741db38c168c4090b37",
     "card-art-variants.csv": "f125f8cae51c37233c95f27acbccdbb757d7ab40b149136e2a78ca4d44e613f4"
   },

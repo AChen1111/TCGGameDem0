@@ -17,6 +17,6 @@ namespace AChen.Duel.Core
         public bool TryGet(string abilityId, out IAbilityHandler handler) => m_handlers.TryGetValue(abilityId, out handler);
         public static DuelAbilityRegistry Create(CardRuleCatalog rules) =>
             new DuelAbilityRegistry(rules.Cards.SelectMany(card => card.CreateAbilities()));
-        public static DuelAbilityRegistry CreateDefault() => Create(CardRuleCatalog.CreateDefault(DuelCardCatalog.CreateDefault()));
+        public static DuelAbilityRegistry CreateDefault() => DuelCardCatalog.CreateDefault().Abilities;
     }
 }

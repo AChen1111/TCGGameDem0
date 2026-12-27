@@ -1,11 +1,14 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.ResourceProviders;
 
 public static class AddressableCatalogSetup
 {
@@ -21,6 +24,8 @@ public static class AddressableCatalogSetup
     public const string HallFolder = "Assets/UI/Prefab/Hall";
     public const string FontsFolder = "Assets/UI/Fonts";
     public const string SpriteFolder = "Assets/UI/Sprite";
+    public const string ProfileFolder = SpriteFolder + "/ProfileCustomization";
+    public const string ProfileCommonFolder = ProfileFolder + "/Common";
     public const string CardFolder = "Assets/UI/Card";
     public const string ShaderFolder = "Assets/UI/Shader";
     public const string SpineRoot = "Assets/Art/Spine";
@@ -34,8 +39,27 @@ public static class AddressableCatalogSetup
     public const string RemoteSharedGroup = "Remote_Shared";
     public const string RemoteUiAtlasGroup = "Remote_Atlas_UI";
     public const string RemoteAvatarAtlasGroup = "Remote_Atlas_Avatars";
+    public const string RemoteAvatarSpritesGroup = "Remote_Avatar_Sprites";
     public const string RemoteSceneGroup = "Remote_Scene";
     public const string RemoteSpineGroup = "Remote_Spine";
+
+    // 头像本体、列表缩略图、框和遮罩按需加载，只有 Common 里的界面素材进入旧 Avatars 图集。
+    internal static bool IsAvatarSource(string path) =>
+        path.StartsWith(ProfileFolder + "/", System.StringComparison.Ordinal)
+        && path != ProfileCommonFolder && !path.StartsWith(ProfileCommonFolder + "/", System.StringComparison.Ordinal);
+
+    // 首次更新会下载全部包。固定 ID 区间可限制请求数，新增素材也不会让后续分组整体移动。
+    public static string AvatarBundleLabel(string path)
+    {
+        string number = Regex.Match(Path.GetFileNameWithoutExtension(path), @"[0-9]{7}").Value;
+        int index = int.Parse(number, CultureInfo.InvariantCulture) - 1;
+        if (path.StartsWith(AvatarThumbnailBuilder.SourceFolder + "/", System.StringComparison.Ordinal))
+            return "portrait_" + (index / 10);
+        if (path.StartsWith(AvatarThumbnailBuilder.ThumbFolder + "/", System.StringComparison.Ordinal))
+            return "thumb_" + (index / 10);
+        // 框和同 ID 遮罩放在一起，每包至多五对。
+        return "border_" + (index / 5);
+    }
 
     public static string UiGroupForPath(string path)
     {
@@ -48,7 +72,8 @@ public static class AddressableCatalogSetup
 
         if (path.StartsWith(SpriteFolder, System.StringComparison.Ordinal) || path.StartsWith(CardFolder, System.StringComparison.Ordinal))
         {
-            return path.Contains("/ProfileCustomization") ? RemoteAvatarAtlasGroup : RemoteUiAtlasGroup;
+            if (IsAvatarSource(path)) return RemoteAvatarSpritesGroup;
+            return path.StartsWith(ProfileFolder, System.StringComparison.Ordinal) ? RemoteAvatarAtlasGroup : RemoteUiAtlasGroup;
         }
 
         return RemoteUiHallGroup;
@@ -96,6 +121,22 @@ public static class AddressableCatalogSetup
     {
         folderPath = folderPath.Replace('\\', '/').TrimEnd('/');
         AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
+        if (folderPath == ProfileFolder || folderPath.StartsWith(ProfileFolder + "/", System.StringComparison.Ordinal))
+        {
+            // 移除旧的目录条目，防止菜单操作把散图重新装进一个包。
+            settings.RemoveAssetEntry(AssetDatabase.AssetPathToGUID(folderPath));
+            foreach (string child in AssetDatabase.GetSubFolders(folderPath))
+                settings.RemoveAssetEntry(AssetDatabase.AssetPathToGUID(child));
+            var sources = EnsureAvatarSourcesGroup(settings);
+            var common = settings.FindGroup(RemoteAvatarAtlasGroup);
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folderPath }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                MarkAddressable(settings, IsAvatarSource(path) ? sources : common, path, path);
+            }
+            return;
+        }
+
         AddressableAssetGroup group = settings.FindGroup(groupName);
         string[] childGuids = AssetDatabase.FindAssets("", new[] { folderPath });
         for (int i = 0; i < childGuids.Length; i++)
@@ -175,7 +216,8 @@ public static class AddressableCatalogSetup
     public static void MarkInGroup(string groupName, string path, string address)
     {
         AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
-        MarkAddressable(settings, settings.FindGroup(groupName), path, address);
+        var group = groupName == RemoteAvatarSpritesGroup ? EnsureAvatarSourcesGroup(settings) : settings.FindGroup(groupName);
+        MarkAddressable(settings, group, path, address);
     }
 
     public static void EnsureRemoteSceneGroup()
@@ -200,17 +242,30 @@ public static class AddressableCatalogSetup
     public static void EnsureRemoteSpineGroup()
     {
         AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
-        AddressableAssetGroup group = settings.FindGroup(RemoteSpineGroup);
+        EnsureRemoteGroup(settings, RemoteSpineGroup, BundledAssetGroupSchema.BundlePackingMode.PackSeparately);
+    }
+
+    internal static AddressableAssetGroup EnsureAvatarSourcesGroup(AddressableAssetSettings settings)
+    {
+        var group = EnsureRemoteGroup(settings, RemoteAvatarSpritesGroup, BundledAssetGroupSchema.BundlePackingMode.PackTogetherByLabel);
+        group.GetSchema<BundledAssetGroupSchema>().AssetLoadMode = AssetLoadMode.RequestedAssetAndDependencies;
+        return group;
+    }
+
+    static AddressableAssetGroup EnsureRemoteGroup(AddressableAssetSettings settings, string name,
+        BundledAssetGroupSchema.BundlePackingMode packing)
+    {
+        AddressableAssetGroup group = settings.FindGroup(name);
         if (group == null)
         {
-            group = settings.CreateGroup(RemoteSpineGroup, false, false, true, null,
+            group = settings.CreateGroup(name, false, false, true, null,
                 typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
         }
 
         BundledAssetGroupSchema schema = group.GetSchema<BundledAssetGroupSchema>();
         schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kRemoteBuildPath);
         schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kRemoteLoadPath);
-        schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
+        schema.BundleMode = packing;
 
         ContentUpdateGroupSchema updateSchema = group.GetSchema<ContentUpdateGroupSchema>();
         updateSchema.StaticContent = false;
@@ -218,6 +273,7 @@ public static class AddressableCatalogSetup
         EditorUtility.SetDirty(updateSchema);
         EditorUtility.SetDirty(group);
         EditorUtility.SetDirty(settings);
+        return group;
     }
 
     public static void AddSpinePrefab(string prefabPath)
@@ -276,10 +332,17 @@ public static class AddressableCatalogSetup
         sb.AppendLine("    }");
     }
 
-    static AddressableAssetEntry MarkAddressable(AddressableAssetSettings settings, AddressableAssetGroup group, string path, string address)
+    internal static AddressableAssetEntry MarkAddressable(AddressableAssetSettings settings, AddressableAssetGroup group, string path, string address)
     {
         AddressableAssetEntry entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(path), group, false, false);
         entry.SetAddress(address, false);
+        if (group.Name == RemoteAvatarSpritesGroup)
+        {
+            string label = AvatarBundleLabel(path);
+            foreach (var previous in entry.labels)
+                if (previous != label) entry.SetLabel(previous, false, postEvent: false);
+            entry.SetLabel(label, true, force: true, postEvent: false);
+        }
         return entry;
     }
 }

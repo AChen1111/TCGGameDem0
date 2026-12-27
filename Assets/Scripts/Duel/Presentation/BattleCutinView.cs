@@ -27,6 +27,13 @@ namespace AChen.Duel.Presentation
         Transform m_originalParent;
         public void Initialize(Transform canvasRoot) { m_originalParent = transform.parent; transform.SetParent(canvasRoot, false); }
         public void RestoreParent() => transform.SetParent(m_originalParent, false);
+        int m_generation;
+        public void StopPlayback()
+        {
+            ++m_generation;
+            m_overlay.SetActive(false);
+            Playing = false;
+        }
         public bool Playing { get; private set; }
         float m_playbackSpeed = 1f;
         public void SetPlaybackSpeed(float speed)
@@ -35,6 +42,7 @@ namespace AChen.Duel.Presentation
         public async UniTask PlayOnceAsync(string id, CancellationToken cancellationToken)
         {
             var entry = m_entries.Single(e => e.CardId == id);
+            int generation = ++m_generation;
             Playing = true;
             m_overlay.SetActive(true); m_overlay.transform.SetAsLastSibling();
             try
@@ -47,9 +55,9 @@ namespace AChen.Duel.Presentation
                 m_graphic.rectTransform.localScale = Vector3.one * scale;
                 m_graphic.rectTransform.anchoredPosition = -entry.Center * meshScale * scale;
                 var track = m_graphic.AnimationState.SetAnimation(0, entry.Animation, false);
-                await UniTask.WaitUntil(() => track.IsComplete, cancellationToken: cancellationToken);
+                await UniTask.WaitUntil(() => generation != m_generation || track.IsComplete, cancellationToken: cancellationToken);
             }
-            finally { m_overlay.SetActive(false); Playing = false; }
+            finally { if (generation == m_generation) StopPlayback(); }
         }
     }
 }

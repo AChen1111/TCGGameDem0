@@ -1,0 +1,13 @@
+{
+  "cardId": "01948619",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "all": {
+        "setCode": 8
+      }
+    }
+  ]
+}

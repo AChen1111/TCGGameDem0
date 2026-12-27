@@ -1,0 +1,66 @@
+{
+  "programs": [
+    {
+      "Id": "18963306.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "HasOpenMonsterSlot"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters",
+          "Filter": "CanChangeControl"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        },
+        {
+          "Op": "RestrictDirectAttack",
+          "Subject": "Self"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "TakeControl",
+          "Subject": "Target",
+          "Filter": "MonsterZone;Public",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Duration": "Turn",
+          "Condition": "ControlTaken"
+        },
+        {
+          "Op": "SetAttack",
+          "Subject": "Target",
+          "Value": 3000,
+          "Duration": "Turn",
+          "Condition": "ControlTaken"
+        },
+        {
+          "Op": "RenameAsSource",
+          "Subject": "Target",
+          "Duration": "Turn",
+          "Condition": "ControlTaken"
+        }
+      ]
+    }
+  ]
+}

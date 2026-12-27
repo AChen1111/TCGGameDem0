@@ -24,10 +24,17 @@ namespace AChen.Duel.Client
         public int HostAvatarFrameId { get; set; }
         public int PlayerCount { get; set; }
     }
+    [Preserve] public sealed class DuelAppearanceDto
+    {
+        public string ArtId { get; set; } = "";
+        public int Rarity { get; set; }
+    }
     [Preserve] public sealed class DuelDeckDto
     {
         public string[] MainDeck { get; set; }
         public string[] ExtraDeck { get; set; }
+        public DuelAppearanceDto[] MainAppearances { get; set; } = Array.Empty<DuelAppearanceDto>();
+        public DuelAppearanceDto[] ExtraAppearances { get; set; } = Array.Empty<DuelAppearanceDto>();
     }
     [Preserve] public sealed class DuelRoomDto
     {
@@ -52,10 +59,17 @@ namespace AChen.Duel.Client
         public int DeckCount { get; set; }
         public int ExtraDeckCount { get; set; }
     }
-    [Preserve] public sealed class DuelCardDto
+    // 旧的席位回放没有 ArtId，按记录中的基础编号显示，不读取玩家当前收藏。
+    [Preserve] public abstract class DuelVisibleCardDto
+    {
+        string m_artId = "";
+        public string DefinitionId { get; set; } = "";
+        public string ArtId { get => m_artId.Length == 0 ? DefinitionId : m_artId; set => m_artId = value; }
+        public int Rarity { get; set; }
+    }
+    [Preserve] public sealed class DuelCardDto : DuelVisibleCardDto
     {
         public string ViewCardId { get; set; } = "";
-        public string DefinitionId { get; set; } = "";
         public int Owner { get; set; }
         public int Controller { get; set; }
         public Core.DuelZone Zone { get; set; }
@@ -87,14 +101,13 @@ namespace AChen.Duel.Client
         public Core.RuleCardKind DeclarationKind { get; set; }
         public bool SelectionIsTarget { get; set; }
     }
-    [Preserve] public sealed class DuelOptionDto
+    [Preserve] public sealed class DuelOptionDto : DuelVisibleCardDto
     {
         public Core.DuelZone DestinationZone { get; set; }
         public int Slot { get; set; } = -1;
         public string ViewCardId { get; set; } = "";
         public string OptionToken { get; set; }
         public string Label { get; set; }
-        public string DefinitionId { get; set; } = "";
     }
     [Preserve] public sealed class DuelDecisionDto
     {
@@ -132,15 +145,15 @@ namespace AChen.Duel.Client
         public DuelDecisionDto Decision { get; set; }
         public DuelActionDto[] Actions { get; set; } = Array.Empty<DuelActionDto>();
         public string[] MainDeckDefinitions { get; set; } = Array.Empty<string>();
+        public DuelAppearanceDto[] MainDeckAppearances { get; set; } = Array.Empty<DuelAppearanceDto>();
     }
-    [Preserve] public sealed class DuelEventDto
+    [Preserve] public sealed class DuelEventDto : DuelVisibleCardDto
     {
         public string PreviousViewCardId { get; set; } = "";
         public long EventId { get; set; }
         public Core.DuelEventKind Kind { get; set; }
         public int Player { get; set; }
         public string ViewCardId { get; set; } = "";
-        public string DefinitionId { get; set; } = "";
         public Core.DuelZone From { get; set; }
         public Core.DuelZone To { get; set; }
         public int Amount { get; set; }
@@ -176,10 +189,9 @@ namespace AChen.Duel.Client
         public DuelEventDto[] Events { get; set; } = Array.Empty<DuelEventDto>();
         public DuelFrameDto[] Frames { get; set; } = Array.Empty<DuelFrameDto>();
     }
-    [Preserve] public sealed class DuelPreviewEntryDto
+    [Preserve] public sealed class DuelPreviewEntryDto : DuelVisibleCardDto
     {
         public string ViewCardId { get; set; } = "";
-        public string DefinitionId { get; set; } = "";
         public bool Known { get; set; }
         public int Count { get; set; }
         public Core.CardPosition Position { get; set; }
@@ -222,5 +234,7 @@ namespace AChen.Duel.Client
     {
         public string NameId { get; set; }
         public string Chinese { get; set; }
+        public string English { get; set; }
+        public string Japanese { get; set; }
     }
 }

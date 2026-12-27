@@ -1,0 +1,47 @@
+{
+  "programs": [
+    {
+      "Id": "12421694.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfSummoned",
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "CannotAttack",
+          "Subject": "Target",
+          "Duration": "OpponentEnd",
+          "Filter": "MonsterZone;Public"
+        }
+      ]
+    },
+    {
+      "Id": "12421694.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "RecoverOnSpellActivated",
+          "Subject": "Self",
+          "Value": 100,
+          "Filter": "Set=277"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true
+  }
+}

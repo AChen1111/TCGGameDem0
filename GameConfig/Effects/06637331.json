@@ -1,0 +1,62 @@
+{
+  "programs": [
+    {
+      "Id": "06637331.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OwnTurnOrOpponentPresent"
+        },
+        {
+          "Op": "HasSummonZone"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "AllGraveyards",
+          "Filter": "Monster;CurrentAttribute=16|Monster;CurrentAttribute=32"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Banish",
+          "Subject": "Target"
+        },
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source",
+          "Condition": "Moved"
+        }
+      ]
+    },
+    {
+      "Id": "06637331.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfLeftFieldToGrave",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsterZones",
+          "Filter": "SpecialSummoned"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SendToGrave",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ]
+}

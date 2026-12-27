@@ -1,0 +1,24 @@
+{
+  "cardId": "25072579",
+  "kind": "Monster",
+  "frame": "Link",
+  "level": 1,
+  "attribute": "Dark",
+  "race": "Machine",
+  "attack": 1500,
+  "defense": 0,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    4373
+  ],
+  "originalNameId": "25072579",
+  "linkArrows": 2,
+  "canNormalSummon": false,
+  "japaneseName": "試号閃刀姫－アマツ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/faq_search.action?cid=21600&ope=4&request_locale=ja",
+  "reviewStatus": "FAQ reviewed 2026-10-02",
+  "materialLine": true
+}

@@ -1,0 +1,63 @@
+{
+  "procedures": [
+    {
+      "Id": "93039339.overlay",
+      "Op": "OverlayHighest",
+      "RequireOpponentExtraWindow": true,
+      "LockFurtherSummons": true
+    }
+  ],
+  "programs": [
+    {
+      "Id": "93039339.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "SelfSummonMethod",
+          "Filter": "Xyz"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "CannotActivateCard",
+          "Subject": "Field",
+          "Filter": "Public;CurrentAttack>=3000"
+        }
+      ]
+    },
+    {
+      "Id": "93039339.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 1
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "Monster"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ]
+}

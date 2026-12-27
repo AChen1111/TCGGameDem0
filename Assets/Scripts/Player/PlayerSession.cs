@@ -28,6 +28,7 @@ namespace AChen.Player
         public bool IsAuthenticated => !string.IsNullOrEmpty(m_accessToken);
         public AuthUser CurrentUser { get; private set; }
         public PlayerData CurrentPlayer { get; private set; }
+        public CardInventoryIndex Inventory { get; private set; }
 
         /// <summary>每次建立或清理会话都递增; 跨越会话边界的异步操作据此拒绝提交结果.</summary>
         internal long SessionVersion { get; private set; }
@@ -128,6 +129,7 @@ namespace AChen.Player
             m_refreshToken = null;
             CurrentUser = null;
             CurrentPlayer = null;
+            Inventory = null;
             try
             {
                 SessionStore.Clear();
@@ -478,9 +480,8 @@ namespace AChen.Player
             m_accessToken = session.AccessToken;
             m_refreshToken = session.RefreshToken;
             CurrentUser = session.User;
-            CurrentPlayer = player;
+            InstallPlayer(previousPlayer, player);
             ALog.Log($"提交玩家会话完成. Event={(evt.HasValue ? evt.Value.Name : "TokenRefreshed")}; Player={session.User.Id}; Revision={player.Revision}", ALogCategories.Net);
-            PlayerChangePublisher.Publish(previousPlayer, player);
             if (evt.HasValue)
             {
                 EventCenter.Dispatch(evt.Value, CurrentUser, CurrentPlayer);
@@ -501,8 +502,16 @@ namespace AChen.Player
                 return;
             }
 
+            InstallPlayer(previousPlayer, player);
+        }
+
+        void InstallPlayer(PlayerData previous, PlayerData player)
+        {
+            bool changed = PlayerChangePublisher.CardsChanged(previous, player);
+            if (previous?.Id != player.Id) Inventory = new CardInventoryIndex(LocalGameConfiguration.DeckRules);
+            if (changed) Inventory.Synchronize(player.OwnedCards, player.OwnedArtIds);
             CurrentPlayer = player;
-            PlayerChangePublisher.Publish(previousPlayer, player);
+            PlayerChangePublisher.Publish(previous, player, changed);
         }
 
         void EnsureSessionVersion(long sessionVersion)

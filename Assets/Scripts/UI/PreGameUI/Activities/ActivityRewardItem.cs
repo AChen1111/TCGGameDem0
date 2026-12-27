@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AChen.Activities;
+using Cysharp.Threading.Tasks;
 using AChen.Configuration;
 using TMPro;
 using UnityEngine;
@@ -17,22 +18,35 @@ public sealed class ActivityRewardItem : MonoBehaviour, IUIPoolItem
     [SerializeField] Image m_Icon;
     [SerializeField] Sprite m_GoldIcon;
     [SerializeField] Sprite m_CardIcon;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    [SerializeField] RawImage m_Card;
+    [SerializeField] Button m_Inspect;
+    readonly CardSurfaceBinding m_surface = new();
+    Action m_inspect;
     [SerializeField] GameObject m_Claimed;
     [SerializeField] TMP_Text m_Description;
     Action m_click;
     ActivitySnapshot m_state;
     ActivityEntryDefinition m_entry;
     ActivityEntryState m_progress;
-    void Awake() => m_Button.onClick.AddListener(() => m_click());
+    void Awake()
+    {
+        m_Button.onClick.AddListener(() => m_click());
+        m_Inspect.onClick.AddListener(() => m_inspect());
+    }
+    void OnDestroy() => m_surface.Dispose();
     public void ResetForPool()
     {
+        m_surface.Dispose();
+        m_Card.texture = null;
+        m_inspect = null;
         m_click = null;
         m_state = null;
         m_entry = null;
         m_progress = null;
         m_Description.text = string.Empty;
     }
-    public void Bind(ActivitySnapshot state, ActivityEntryDefinition entry, ActivityEntryState progress, ActivityManager manager, Action action)
+    public void Bind(ActivitySnapshot state, ActivityEntryDefinition entry, ActivityEntryState progress, ActivityManager manager, Action action, Action<IReadOnlyList<CardDetailEntry>> inspect)
     {
         m_click = action;
         m_state = state; m_entry = entry; m_progress = progress;
@@ -53,6 +67,20 @@ public sealed class ActivityRewardItem : MonoBehaviour, IUIPoolItem
         }
         m_Amount.SetKey("ui.activities.reward_summary", new Dictionary<string, object> { ["rewards"] = string.Join("\n", descriptions) });
         m_Icon.sprite = entry.Rewards[0].RewardType == ActivityRewardType.Gold ? m_GoldIcon : m_CardIcon;
+        // 单张卡奖励直接预览发放版本，整包奖励保留原礼包图标和摘要。
+        bool singleCard = cardRewards.Length == 1 && entry.Rewards.Count == 1;
+        m_Icon.gameObject.SetActive(!singleCard);
+        m_Card.gameObject.SetActive(singleCard);
+        m_surface.Dispose();
+        m_Card.texture = null;
+        if (singleCard)
+        {
+            var card = cardRewards[0];
+            var key = CardAppearanceKey.ForArt(card.RewardId, card.CardVariant);
+            m_inspect = () => inspect(new[] { new CardDetailEntry(key) });
+            m_surface.BindAsync(m_Card, m_CardVisuals, CardDisplayContext.Reward, key,
+                ready: ready => m_Inspect.interactable = ready && m_CardVisuals.Profile(CardDisplayContext.Reward).AllowInspect).Forget();
+        }
         m_Description.text = entry.Description;
         m_Cost.gameObject.SetActive(entry.CostGold > 0);
         m_Cost.SetKey("ui.activities.cost", new Dictionary<string, object> { ["amount"] = entry.CostGold });

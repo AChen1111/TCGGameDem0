@@ -1,0 +1,13 @@
+{
+  "cardId": "24361622",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "all": {
+        "printedRace": "Dragon"
+      }
+    }
+  ]
+}

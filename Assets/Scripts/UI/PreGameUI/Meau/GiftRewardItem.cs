@@ -12,11 +12,17 @@ public class GiftRewardItem : MonoBehaviour
     [SerializeField] RawImage m_ImgCard;
     [SerializeField] TMP_Text m_TxtCount;
 
-    int m_Bind;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
+    [SerializeField] Button m_Inspect;
+    readonly CardSurfaceBinding m_surface = new();
+    Action m_inspect;
+    void Awake() => m_Inspect.onClick.AddListener(() => m_inspect());
+    void OnDestroy() => m_surface.Dispose();
 
     public void ResetForPool()
     {
-        ++m_Bind;
+        m_surface.Dispose();
+        m_inspect = null;
         m_ImgCard.texture = null;
         m_TxtCount.text = string.Empty;
     }
@@ -28,59 +34,25 @@ public class GiftRewardItem : MonoBehaviour
         m_ImgGold.gameObject.SetActive(true);
         ApplyNativeSize(m_ImgGold);
         m_ImgCard.gameObject.SetActive(false);
+        m_TxtCount.gameObject.SetActive(true);
         m_TxtCount.text = count.ToString();
     }
 
-    public void SetCard(string cardId, long count)
+    public void SetCard(string cardId, int rarity, long count, Action inspect)
     {
         ResetForPool();
+        m_inspect = inspect;
         m_ImgGold.gameObject.SetActive(false);
         m_ImgCard.gameObject.SetActive(true);
-        m_TxtCount.text = count.ToString();
-        LoadArtAsync(cardId, m_Bind).Forget();
-    }
-
-    async UniTaskVoid LoadArtAsync(string cardId, int version)
-    {
-        try
-        {
-            CardArtwork texture = await CardPoolAddress.LoadCardArtworkAsync(ResolvePool(cardId), cardId);
-            if (this == null || version != m_Bind || m_ImgCard == null)
+        var profile = m_CardVisuals.Profile(CardDisplayContext.Reward);
+        m_TxtCount.gameObject.SetActive(profile.Count != CardCountMode.Hidden);
+        m_TxtCount.text = profile.Quantity(0, 0, count).ToString();
+        m_surface.BindAsync(m_ImgCard, m_CardVisuals, CardDisplayContext.Reward,
+            CardAppearanceKey.ForArt(cardId, rarity), ready: ready =>
             {
-                return;
-            }
-
-            if (texture != null)
-            {
-                texture.ApplyTo(m_ImgCard);
-                ApplyNativeSize(m_ImgCard);
-            }
-        }
-        catch (Exception exception)
-        {
-            ALog.LogWarning($"礼品卡图加载失败. CardId={cardId}; Error={exception.Message}", ALogCategories.UI);
-        }
-    }
-
-    static string ResolvePool(string cardId)
-    {
-        try
-        {
-            GachaPoolData all = LocalGameConfiguration.GetPool("CardAll");
-            for (int i = 0; i < all.Cards.Count; i++)
-            {
-                if (all.Cards[i].CardId == cardId)
-                {
-                    return all.Cards[i].SourcePool;
-                }
-            }
-        }
-        catch (Exception)
-        {
-            // 配置未就绪时仍尝试默认卡包路径.
-        }
-
-        return "Card01";
+                m_Inspect.interactable = ready && profile.AllowInspect;
+                if (ready) ApplyNativeSize(m_ImgCard);
+            }).Forget();
     }
 
     // 先按贴图像素定尺寸, 超出奖励格时等比缩小以免撑破行高.

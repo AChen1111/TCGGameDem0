@@ -1,0 +1,77 @@
+{
+  "programs": [
+    {
+      "Id": "50005218.0",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "Field"
+      ],
+      "Actions": [
+        {
+          "Op": "ActivatePersistent"
+        }
+      ]
+    },
+    {
+      "Id": "50005218.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Field"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "Public"
+        },
+        {
+          "Op": "CountAtLeast",
+          "Subject": "OwnDeck",
+          "Value": 3
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Excavate",
+          "Subject": "OwnDeck",
+          "Filter": "Set=277",
+          "Value": 3,
+          "Prompt": "可以将翻开的闪刀卡加入手卡"
+        },
+        {
+          "Op": "SendWhenExcavated",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "50005218.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfFieldSpellSentByEffect",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=4373",
+          "Prompt": "选择卡组的闪刀姬特殊召唤"
+        }
+      ]
+    }
+  ]
+}

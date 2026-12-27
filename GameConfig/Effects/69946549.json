@@ -1,0 +1,56 @@
+{
+  "programs": [
+    {
+      "Id": "69946549.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "PlaceCounter",
+          "Subject": "Target",
+          "Filter": "Public",
+          "ValueFrom": "predator",
+          "Value": 1
+        },
+        {
+          "Op": "SetLevel",
+          "Subject": "Target",
+          "Filter": "Public;CurrentLevel>=2",
+          "Duration": "UntilLeaves",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "Id": "69946549.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "OpponentMonsters",
+          "Filter": "Counter=predator"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

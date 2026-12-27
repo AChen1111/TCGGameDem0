@@ -7,7 +7,7 @@ using Cysharp.Threading.Tasks;
 public class CardPickController : MonoBehaviour
 {
     [SerializeField] GameObjectHorizontalLayout _gameObjectHorizontalLayout;
-    [SerializeField] GameObject _cardPrefab;
+    [SerializeField] CardPickView _viewPrefab;
     [SerializeField] Camera _pickCamera;
 
     readonly List<CardPickView> _cardObjects = new List<CardPickView>();
@@ -23,7 +23,13 @@ public class CardPickController : MonoBehaviour
 
     public Camera PickCamera => _pickCamera;
 
-    public GameObject CardPrefab => _cardPrefab;
+    public CardPickView SpawnCard(Transform parent)
+    {
+        _gameObjectHorizontalLayout.enabled = false;
+        var view = Instantiate(_viewPrefab, parent);
+        view.BindController(this);
+        return view;
+    }
 
     public void BindPointer(ICardPickPointer pointer)
     {
@@ -55,7 +61,7 @@ public class CardPickController : MonoBehaviour
             _gameObjectHorizontalLayout.enabled = false;
         }
 
-        if (cards == null || cards.Count == 0 || _cardPrefab == null)
+        if (cards == null || cards.Count == 0)
         {
             ALog.LogWarning("抽卡效果无卡可播", ALogCategories.UI);
             return;
@@ -64,9 +70,8 @@ public class CardPickController : MonoBehaviour
         int layer = gameObject.layer;
         for (int i = 0; i < cards.Count; i++)
         {
-            GameObject card = Instantiate(_cardPrefab, transform);
-            SetLayerRecursively(card, layer);
-            CardPickView view = card.GetComponent<CardPickView>();
+            var view = SpawnCard(transform);
+            SetLayerRecursively(view.gameObject, layer);
             view.Init(cards[i]);
             view.SetIndex(i);
             view.gameObject.SetActive(false);

@@ -1,0 +1,25 @@
+{
+  "cardId": "23204029",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 9,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 3000,
+  "defense": 2600,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296,
+    207
+  ],
+  "originalNameId": "23204029",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "Ｃ・ＨＥＲＯ カオス",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A3%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%82%AB%E3%82%AA%E3%82%B9",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using AChen.Events;
 using AChen.Networking;
 using AChen.Player;
@@ -83,11 +82,20 @@ public sealed class PlayerStateEventTests
         }
     }
 
-    static PlayerData CreatePlayer(Guid id, long gold, int[] avatars = null, int frame = 1030001, int[] frames = null, long ur = 0)
+    [Test]
+    public void Artwork_unlock_on_unchanged_card_counts_refreshes_the_inventory()
+    {
+        var id = Guid.NewGuid();
+        using var recorder = new Recorder();
+        Publish(CreatePlayer(id, 100), CreatePlayer(id, 100, arts: new[] { "14558128" }));
+        CollectionAssert.AreEqual(new[] { "ownedCards" }, recorder.Events);
+    }
+
+    static PlayerData CreatePlayer(Guid id, long gold, int[] avatars = null, int frame = 1030001, int[] frames = null, long ur = 0, string[] arts = null)
     {
         DateTimeOffset now = DateTimeOffset.UtcNow;
-        return (PlayerData)Activator.CreateInstance(typeof(PlayerData), BindingFlags.Instance | BindingFlags.NonPublic,
-            null, new object[] { id, "player", (int?)1, avatars ?? new[] { 1 }, (int?)10, new[] { 10 }, Array.Empty<OwnedCardData>(), gold, 1L, now, now, frame, frames ?? new[] { 1030001 }, ur }, null);
+        return new PlayerData(id, "player", 1, avatars ?? new[] { 1 }, 10, new[] { 10 },
+            Array.Empty<OwnedCardData>(), gold, 1L, now, now, frame, frames ?? new[] { 1030001 }, ur, arts);
     }
 
     static void Publish(PlayerData previous, PlayerData current) =>

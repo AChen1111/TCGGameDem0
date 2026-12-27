@@ -17,6 +17,8 @@ public sealed class LobbyWallpaperView : MonoBehaviour
     Image m_heroImage;
     Image m_wallpaperImage;
     int? m_backgroundId;
+    readonly ResourceLease m_images = new(nameof(LobbyWallpaperView));
+    void OnDestroy() => m_images.Dispose();
     int m_backgroundVersion;
     UniTask m_backgroundLoad = UniTask.CompletedTask;
 
@@ -32,8 +34,6 @@ public sealed class LobbyWallpaperView : MonoBehaviour
         if (backgroundId == null)
         {
             Clear();
-            m_heroImage.sprite = null;
-            m_wallpaperImage.sprite = null;
             m_heroSprite.SetActive(false);
             return;
         }
@@ -48,10 +48,13 @@ public sealed class LobbyWallpaperView : MonoBehaviour
         m_backgroundLoad = LoadAsync(backgroundId.Value, version, token).Preserve();
     }
 
-    /// <summary>丢弃进行中的加载并重置状态; 不改动当前显示的图片.</summary>
+    /// <summary>关闭大厅或清空背景时丢弃进行中的加载并交还已显示的图片。</summary>
     public void Clear()
     {
         m_backgroundVersion++;
+        m_heroImage.sprite = null;
+        m_wallpaperImage.sprite = null;
+        m_images.Dispose();
         m_backgroundId = null;
         m_backgroundLoad = UniTask.CompletedTask;
     }
@@ -104,18 +107,23 @@ public sealed class LobbyWallpaperView : MonoBehaviour
         await sequence.Run().AddTo(this);
     }
 
+    internal static UniTask<(Sprite, Sprite)> LoadImagesAsync(int backgroundId, ResourceLease lease, CancellationToken token) =>
+        UniTask.WhenAll(
+            AddressableLoader.Instance.LoadSprite(AddressKeys.GetBackgroundDownAddress(backgroundId), lease),
+            AddressableLoader.Instance.LoadSprite(AddressKeys.GetBackgroundSpriteAddress(backgroundId), lease))
+            .AttachExternalCancellation(token);
+
     async UniTask LoadAsync(int backgroundId, int version, CancellationToken token)
     {
         try
         {
-            var images = await UniTask.WhenAll(
-                AddressableLoader.Instance.LoadSprite(AddressKeys.GetBackgroundDownAddress(backgroundId)),
-                AddressableLoader.Instance.LoadSprite(AddressKeys.GetBackgroundSpriteAddress(backgroundId)))
-                .AttachExternalCancellation(token);
+            using var pending = new ResourceLease(nameof(LobbyWallpaperView));
+            var images = await LoadImagesAsync(backgroundId, pending, token);
             token.ThrowIfCancellationRequested();
             if (this == null || version != m_backgroundVersion) return;
 
             // 两张图片全部就绪后一起替换, 防止新旧壁纸与立绘混用.
+            m_images.ReplaceWith(pending);
             m_wallpaperImage.sprite = images.Item1;
             m_heroImage.sprite = images.Item2;
             m_heroImage.SetNativeSize();

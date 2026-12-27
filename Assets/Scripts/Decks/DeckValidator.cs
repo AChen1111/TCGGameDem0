@@ -5,6 +5,12 @@ using AChen.Configuration;
 
 namespace AChen.Decks
 {
+    public interface IDeckInventory : IReadOnlyList<DeckCardEntry>
+    {
+        int GetCount(string id, int rarity);
+        bool HasArt(string id, string artId);
+    }
+
     // 草稿允许主卡组不足 40 张；上场检查在此基础上要求满足最低张数。
     public enum DeckValidationMode { Draft, Playable }
     public enum DeckIssueCode
@@ -45,10 +51,10 @@ namespace AChen.Decks
                 deck.Revision, deck.CreatedAt, deck.UpdatedAt);
         }
 
-        // 先解析配置中的卡牌别名，再合并同一卡牌、同一稀有度的重复条目。
+        // 仅相同外观合并保存。禁限和库存使用各自的计数粒度。
         static IEnumerable<DeckCardEntry> Normalize(IReadOnlyList<DeckCardEntry> cards, DeckRulesConfiguration rules) => cards
-            .GroupBy(x => (CardId: rules.ResolveCardId(x.CardId), x.Rarity))
-            .Select(x => new DeckCardEntry(x.Key.CardId, x.Key.Rarity, x.Sum(card => card.Count)));
+            .GroupBy(x => (CardId: rules.ResolveCardId(x.CardId), x.ArtId, x.Rarity))
+            .Select(x => new DeckCardEntry(x.Key.CardId, x.Key.Rarity, x.Sum(card => card.Count), x.Key.ArtId));
 
         public static DeckValidationResult Validate(DeckData deck, DeckRulesConfiguration rules,
             IReadOnlyList<DeckCardEntry> ownedCards, DeckValidationMode mode = DeckValidationMode.Draft)
@@ -82,13 +88,18 @@ namespace AChen.Decks
             if (ownedCards != null)
             {
                 // 持有量则区分稀有度：某一稀有度的卡不能由另一稀有度的库存抵扣。
-                var inventory = ownedCards.Where(ValidEntry).GroupBy(x => (CardId: rules?.ResolveCardId(x.CardId), x.Rarity))
-                    .ToDictionary(x => x.Key, x => x.Sum(card => (long)card.Count));
+                var indexed = ownedCards as IDeckInventory;
+                var inventory = indexed == null || rules == null
+                    ? ownedCards.Where(ValidEntry).GroupBy(x => (CardId: rules?.ResolveCardId(x.CardId), x.Rarity))
+                        .ToDictionary(x => x.Key, x => x.Sum(card => (long)card.Count))
+                    : null;
                 foreach (var group in cards.GroupBy(x => (CardId: rules?.ResolveCardId(x.CardId), x.Rarity)))
                 {
-                    inventory.TryGetValue(group.Key, out long available);
+                    long available;
+                    if (inventory == null) available = indexed.GetCount(group.Key.CardId, group.Key.Rarity);
+                    else inventory.TryGetValue(group.Key, out available);
                     long used = group.Sum(x => (long)x.Count);
-                    if (used > available)
+                    if (used > available || indexed != null && group.Any(card => !indexed.HasArt(card.CardId, card.ArtId)))
                         issues.Add(new DeckValidationIssue(DeckIssueCode.NotOwned, used, available, group.Key.CardId, group.Key.Rarity));
                 }
             }
@@ -113,6 +124,8 @@ namespace AChen.Decks
                 {
                     if (!rules.TryGetSection(card.CardId, out var expected))
                         issues.Add(new DeckValidationIssue(DeckIssueCode.UnknownCard, cardId: card.CardId, rarity: card.Rarity, section: section));
+                    else if (rules.ResolveCardId(card.ArtId) != rules.ResolveCardId(card.CardId))
+                        issues.Add(new DeckValidationIssue(DeckIssueCode.InvalidEntry, cardId: card.CardId, rarity: card.Rarity, section: section));
                     else if (expected != section)
                         issues.Add(new DeckValidationIssue(DeckIssueCode.WrongSection, cardId: card.CardId, rarity: card.Rarity, section: section));
                 }

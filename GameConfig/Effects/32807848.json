@@ -1,0 +1,21 @@
+{
+  "programs": [
+    {
+      "Id": "32807848.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Race=1;Level>=1;Level<=4",
+          "Prompt": "选择牌库中的卡"
+        }
+      ]
+    }
+  ]
+}

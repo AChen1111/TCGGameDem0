@@ -7,7 +7,7 @@ namespace AChen.Duel.Core
     public interface IActivationTargetRequirement { bool RequiresTarget { get; } }
 
     /// <summary>不可变卡规则组合的处理程序。局内执行位置只存储于 link，不保存在委托或处理器字段。</summary>
-    public class ProgramAbility : IAbilityHandler, IActivationSourcePolicy, IActivationUsageLimit,
+    public class ProgramAbility : IAbilityHandler, IActivationCondition, IActivationSourcePolicy, IActivationUsageLimit,
         IActivationTargetSelection, IActivationTargetRequirement, IActivationCostSelection, IEffectCategoryProvider
     {
         readonly DuelZone[] m_zones;
@@ -45,8 +45,14 @@ namespace AChen.Duel.Core
                 || context.Source.Position == CardPosition.FaceUpAttack || context.Source.Position == CardPosition.FaceUpDefense);
         public IEnumerable<DuelCardState> TargetCandidates(EffectContext context) => m_targets(context);
         public IEnumerable<DuelCardState> CostCandidates(EffectContext context) => m_costCards(context);
-        public bool CanActivate(EffectContext context) => AllowsSource(context) && m_can(context)
-            && (!RequiresTarget || m_targets(context).Any()) && m_costCards(context).Count() >= MinCosts;
+        public bool CanActivate(EffectContext context) => ActivationBlockReason(context).Length == 0;
+        public string ActivationBlockReason(EffectContext context)
+        {
+            if (!AllowsSource(context)) return "来源区域或表示形式不符合要求";
+            if (!m_can(context)) return "卡片自身的发动条件未满足";
+            if (RequiresTarget && !m_targets(context).Any()) return "没有可选的效果对象";
+            return m_costCards(context).Count() >= MinCosts ? "" : "可选的代价卡数量不足";
+        }
         public string ValidateActivation(EffectContext context, DuelCommand command)
         {
             var candidates = m_costCards(context).Select(c => c.InstanceId).ToArray();
@@ -59,13 +65,6 @@ namespace AChen.Duel.Core
         public void Resolve(EffectContext context, DuelChainLink link) => m_resolve(context, link);
     }
 
-    public sealed class InstanceProgramAbility : ProgramAbility, IActivationInstanceUsageLimit
-    {
-        public InstanceProgramAbility(string id, int number, int speed, DuelZone[] zones,
-            Func<EffectContext, bool> can, Action<EffectContext, DuelChainLink> resolve)
-            : base(id, number, speed, zones, can, resolve) { Once(AbilityId, false); }
-    }
-
     public class TriggerProgramAbility : ProgramAbility, ITriggeredAbility
     {
         readonly Func<EffectContext, DuelEvent, bool> m_trigger;
@@ -76,13 +75,6 @@ namespace AChen.Duel.Core
             : base(id, number, 1, zones, can, resolve)
         { Mandatory = mandatory; OptionalWhen = optionalWhen; m_trigger = trigger; }
         public bool IsTriggered(EffectContext context, DuelEvent fact) => m_trigger(context, fact);
-    }
-
-    public sealed class InstanceTriggerProgramAbility : TriggerProgramAbility, IActivationInstanceUsageLimit
-    {
-        public InstanceTriggerProgramAbility(string id, int number, DuelZone[] zones, bool mandatory, bool optionalWhen,
-            Func<EffectContext, DuelEvent, bool> trigger, Func<EffectContext, bool> can, Action<EffectContext, DuelChainLink> resolve)
-            : base(id, number, zones, mandatory, optionalWhen, trigger, can, resolve) { Once(AbilityId, false); }
     }
 
     public sealed class ContinuousProgram : ICardContinuousRule
@@ -101,13 +93,5 @@ namespace AChen.Duel.Core
             Func<EffectContext, bool> can, Action<EffectContext, DuelChainLink> resolve)
             : base(id, number, zones, mandatory, optionalWhen, trigger, can, resolve) { m_phase = phase; }
         public bool AllowsPhase(EffectContext context) => m_phase(context);
-    }
-
-    public sealed class InstancePhaseTriggerProgramAbility : PhaseTriggerProgramAbility, IActivationInstanceUsageLimit
-    {
-        public InstancePhaseTriggerProgramAbility(string id, int number, DuelZone[] zones, bool mandatory, bool optionalWhen,
-            Func<EffectContext, DuelEvent, bool> trigger, Func<EffectContext, bool> phase,
-            Func<EffectContext, bool> can, Action<EffectContext, DuelChainLink> resolve)
-            : base(id, number, zones, mandatory, optionalWhen, trigger, phase, can, resolve) { Once(AbilityId, false); }
     }
 }

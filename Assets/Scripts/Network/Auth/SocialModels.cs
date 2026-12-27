@@ -13,7 +13,8 @@ namespace AChen.Networking
     {
         Accept,
         Reject,
-        Claim
+        Claim,
+        Inspect
     }
 
     public static class FriendRowKeys

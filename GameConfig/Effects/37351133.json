@@ -1,0 +1,74 @@
+{
+  "programs": [
+    {
+      "Id": "37351133.1",
+      "Kind": "Triggered",
+      "Trigger": "OtherSummonedExceptFlip",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "TriggeredSet",
+          "Value": 4373
+        },
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "CanSpecialSummon"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "37351133.2",
+      "Kind": "Triggered",
+      "Trigger": "OpponentExtraMonsterRemoved",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "CanSpecialSummon"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "OwnGraveyard"
+        },
+        {
+          "Op": "AskIfCount",
+          "Subject": "OpponentMonsters",
+          "Value": 1,
+          "ValueFrom": "SourceSummoned",
+          "Prompt": "是否无效一只对方怪兽？"
+        },
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters",
+          "Condition": "Accepted",
+          "Prompt": "选择无效的对方怪兽"
+        },
+        {
+          "Op": "TargetNegate",
+          "Subject": "Selected",
+          "Filter": "Public;MonsterZone",
+          "Condition": "Accepted",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

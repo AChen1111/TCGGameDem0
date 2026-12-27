@@ -50,14 +50,8 @@ public class CardDetailWindow : AWindowController<CardDetailWindowProperty>
         ALog.Log("卡牌详情窗口关闭", ALogCategories.UI);
     }
 
-    void OpenZoom(CardArtwork texture, int rarity)
-    {
-        if (texture == null)
-        {
-            ALog.LogWarning("卡图放大打开失败. 原因=贴图缺失", ALogCategories.UI);
-            return;
-        }
+    protected override void OnResume() => m_View.RefreshCurrent();
 
-        RequestOpenWindow(AddressKeys.Prefab.CardZoomWindow, new CardZoomWindowProperty(texture, rarity));
-    }
+    void OpenZoom(CardArtwork texture, int rarity) =>
+        RequestOpenWindow(AddressKeys.Prefab.CardZoomWindow, new CardZoomWindowProperty(m_View.Current.Appearance));
 }

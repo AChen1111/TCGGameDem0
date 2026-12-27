@@ -1,0 +1,64 @@
+{
+  "programs": [
+    {
+      "Id": "24799107.1",
+      "Kind": "Triggered",
+      "Trigger": "StandbyStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307;Level>=1;Level<=9",
+          "Prompt": "选择特殊召唤的半龙女仆"
+        }
+      ]
+    },
+    {
+      "Id": "24799107.2",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "OpposingChain"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "DestroyRespondedSource",
+          "Subject": "ChainTop"
+        },
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnExtraDeck",
+          "Filter": "Id=41232647",
+          "Condition": "ResolveOnly",
+          "Prompt": "选择特殊召唤的龙女管家"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

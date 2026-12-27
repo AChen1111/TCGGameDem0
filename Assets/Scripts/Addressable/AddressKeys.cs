@@ -727,8 +727,22 @@ public static class AddressKeys
     public static class Atlas
     {
         public static readonly string Avatars = "Avatars";
-        public static readonly string Cards_CN = "Cards_CN";
-        public static readonly string Cards_EN = "Cards_EN";
+        public static readonly string Cards_CN_Card01_Standard = "Cards_CN_Card01_Standard";
+        public static readonly string Cards_CN_Card01_Thumbnail = "Cards_CN_Card01_Thumbnail";
+        public static readonly string Cards_CN_Card02_Standard = "Cards_CN_Card02_Standard";
+        public static readonly string Cards_CN_Card02_Thumbnail = "Cards_CN_Card02_Thumbnail";
+        public static readonly string Cards_CN_Card03_Standard = "Cards_CN_Card03_Standard";
+        public static readonly string Cards_CN_Card03_Thumbnail = "Cards_CN_Card03_Thumbnail";
+        public static readonly string Cards_CN_Card04_Standard = "Cards_CN_Card04_Standard";
+        public static readonly string Cards_CN_Card04_Thumbnail = "Cards_CN_Card04_Thumbnail";
+        public static readonly string Cards_EN_Card01_Standard = "Cards_EN_Card01_Standard";
+        public static readonly string Cards_EN_Card01_Thumbnail = "Cards_EN_Card01_Thumbnail";
+        public static readonly string Cards_EN_Card02_Standard = "Cards_EN_Card02_Standard";
+        public static readonly string Cards_EN_Card02_Thumbnail = "Cards_EN_Card02_Thumbnail";
+        public static readonly string Cards_EN_Card03_Standard = "Cards_EN_Card03_Standard";
+        public static readonly string Cards_EN_Card03_Thumbnail = "Cards_EN_Card03_Thumbnail";
+        public static readonly string Cards_EN_Card04_Standard = "Cards_EN_Card04_Standard";
+        public static readonly string Cards_EN_Card04_Thumbnail = "Cards_EN_Card04_Thumbnail";
         public static readonly string UI = "UI";
     }
 //--tag:auto-generated-end

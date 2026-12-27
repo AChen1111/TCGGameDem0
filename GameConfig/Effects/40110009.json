@@ -1,0 +1,47 @@
+{
+  "programs": [
+    {
+      "Id": "40110009.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "FusionSummon",
+          "Subject": "OwnHand",
+          "Filter": "Fusion;Dragon"
+        }
+      ]
+    },
+    {
+      "Id": "40110009.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Set=307"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Target",
+          "Condition": "Moved"
+        }
+      ]
+    }
+  ]
+}

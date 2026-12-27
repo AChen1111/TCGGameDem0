@@ -673,7 +673,7 @@ MonoBehaviour:
   m_RawCardPick: {fileID: 6225062845448433600}
   m_TxtNum: {fileID: 8187966736914172269}
   m_BtnNext: {fileID: 2345180064996021718}
-  _stagePrefab: {fileID: 3403963794378004767, guid: 1fd3162e16e25d344b06f9c52f75f84a, type: 3}
+  m_Stage: {fileID: 7374520385528749029, guid: 1fd3162e16e25d344b06f9c52f75f84a, type: 3}
   _fadeDuration: 0.5
 --- !u!1 &8336789081632795941
 GameObject:

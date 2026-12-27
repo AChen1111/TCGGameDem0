@@ -1,0 +1,21 @@
+{
+  "cardId": "50954680",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 0,
+      "matchTotalLevel": true,
+      "all": {
+        "minLevel": 1
+      },
+      "anchor": {
+        "tuner": true
+      },
+      "others": {
+        "tuner": false,
+        "monsterType": "Synchro"
+      }
+    }
+  ]
+}

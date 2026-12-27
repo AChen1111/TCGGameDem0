@@ -1,0 +1,20 @@
+{
+  "cardId": "39701395",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "39701395",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "調和の宝札",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E8%AA%BF%E5%92%8C%E3%81%AE%E5%AE%9D%E6%9C%AD",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

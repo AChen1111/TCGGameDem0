@@ -73,6 +73,7 @@ public static partial class BattleSceneBuilder
         Ref(hudScreen, "m_replayView", Button("ReplayView", toolbar, 220, 0, 150, 50, "切换视角"));
         Ref(hudScreen, "m_replayExit", Button("ReplayExit", toolbar, 380, 0, 150, 50, "退出回放"));
         ConfigureReplaySpeed(hud);
+        ConfigureTimeline(hudScreen, (RectTransform)hud.transform);
         var cutinRoot = Rect("SummonCutin", hud.transform, 0, 0, 1706, 960); Stretch(cutinRoot);
         var blocker = cutinRoot.gameObject.AddComponent<UnityEngine.UI.Image>(); blocker.color = new Color(0, 0, 0, .5f); blocker.raycastTarget = true;
         var cutin = cutinRoot.gameObject.AddComponent<BattleCutinView>(); var graphicRect = Rect("Skeleton", cutinRoot, 0, 0, 1706, 960);

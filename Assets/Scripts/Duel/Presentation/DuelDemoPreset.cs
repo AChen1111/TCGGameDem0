@@ -22,6 +22,10 @@ namespace AChen.Duel.Presentation
             m_players.Select(player => new DuelPlayerView(player.Name, player.AvatarId, player.LP)));
         public LocalDuelSession CreateLocalSession()
         {
+#if UNITY_EDITOR
+            if (ClientTesting.DuelDebugScenario.IsQueued)
+                return ClientTesting.DuelDebugScenario.Consume(m_players.Select(player => new DuelPlayerView(player.Name, player.AvatarId)));
+#endif
             var main = new[] { Expand(m_main), Expand(m_opponentMain) };
             var extra = new[] { Expand(m_extra), Expand(m_opponentExtra) };
             var catalog = Core.DuelCardCatalog.CreateDefault();

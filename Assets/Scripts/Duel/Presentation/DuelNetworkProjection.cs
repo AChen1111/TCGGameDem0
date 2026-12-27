@@ -51,6 +51,14 @@ namespace AChen.Duel.Presentation
                 : new ZoneRef(kind, Display(card.Controller));
         }
         public DuelCardSpec Spec(string id) => m_specs[id];
+        public static ZonePreviewCard[] PreviewMainDeck(DuelSeatDto snapshot)
+        {
+            var appearances = snapshot.MainDeckAppearances;
+            return snapshot.MainDeckDefinitions.Select((id, i) =>
+                appearances.Length == 0 ? new ZonePreviewCard(0, id, true)
+                    : new ZonePreviewCard(0, id, true, 1, appearances[i].ArtId, appearances[i].Rarity))
+                .OrderBy(card => card.DefinitionId, StringComparer.Ordinal).ToArray();
+        }
         public static DuelPhase Phase(Core.DuelPhase phase) => (DuelPhase)(int)phase;
         public static Core.DuelZone RuleZone(DuelZone zone) => zone switch
         {
@@ -85,7 +93,8 @@ namespace AChen.Duel.Presentation
                     actions.Any(a => a.Kind is DuelActionKind.Activate or DuelActionKind.SpecialSummon), Array.Empty<ZoneRef>(),
                     actions.Where(a => a.Kind == DuelActionKind.ChangePosition).SelectMany(a => a.Positions), actions)
                 {
-                    Known = known, Negated = known && card.Negated, Attack = card.Attack.GetValueOrDefault(), Defense = card.Defense,
+                    Known = known, ArtId = card.ArtId, Rarity = card.Rarity,
+                    Negated = known && card.Negated, Attack = card.Attack.GetValueOrDefault(), Defense = card.Defense,
                     Level = !known ? 0 : printed.MonsterType == Core.RuleMonsterType.Link ? printed.LinkRating
                         : printed.MonsterType == Core.RuleMonsterType.Xyz ? printed.Rank : card.Level,
                     HostInstanceId = Handle(card.HostViewCardId), MaterialCount = card.MaterialCount
@@ -142,7 +151,8 @@ namespace AChen.Duel.Presentation
             }
             return new DuelViewChange(kind, view, id)
             {
-                DefinitionId = evt.DefinitionId, ChainId = evt.ChainId, LinkNumber = evt.LinkNumber,
+                DefinitionId = evt.DefinitionId, ArtId = evt.ArtId, Rarity = evt.Rarity,
+                ChainId = evt.ChainId, LinkNumber = evt.LinkNumber,
                 AttackerId = Handle(evt.AttackerViewCardId), TargetId = Handle(evt.TargetViewCardId),
                 Origin = origin, IsNegated = evt.Kind == Core.DuelEventKind.Negated
             };

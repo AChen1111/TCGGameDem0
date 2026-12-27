@@ -1,0 +1,80 @@
+{
+  "programs": [
+    {
+      "Id": "60461804.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "OpponentMonsters",
+          "Value": -200,
+          "ValueFrom": "Count:OwnGraveyard:Set=8"
+        }
+      ]
+    },
+    {
+      "Id": "60461804.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "CountAtLeast",
+          "Subject": "Field",
+          "Value": 2
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnField"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Prompt": "选择自己场上的卡"
+        },
+        {
+          "Op": "StoreSelection",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "SelectDistinct",
+          "Subject": "Field",
+          "Prompt": "选择场上的另一张卡"
+        },
+        {
+          "Op": "Destroy",
+          "Subject": "StoredAndSelected"
+        }
+      ]
+    },
+    {
+      "Id": "60461804.3",
+      "Kind": "Triggered",
+      "Zones": [
+        "Graveyard",
+        "Banished"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfDestroyedByBattleOrEffect",
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "DelayedSummon",
+          "Subject": "Self",
+          "Value": 49160,
+          "Duration": "NextTurn"
+        }
+      ]
+    }
+  ]
+}

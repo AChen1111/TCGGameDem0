@@ -712,6 +712,18 @@ ui.content.restart_required,游戏内容已更新，请退出并重新启动游�
 ui.content.check_failed,检查游戏内容失败，请检查网络后重试。,Unable to check game content. Check your connection and retry.
 ui.content.exit,退出游戏,Quit game
 ui.content.retry,重试,Retry
+ui.startup.flow,初始化游戏流程,Preparing the game
+ui.startup.AddressableLoader,加载资源目录,Loading resource catalogs
+ui.startup.GameConfigManager,初始化游戏配置,Preparing game settings
+ui.startup.PlayerSession,初始化玩家资料,Preparing player data
+ui.startup.session,恢复登录状态,Restoring your session
+ui.startup.activities,准备活动配置,Preparing events
+ui.startup.interface,加载界面资源,Loading interface resources
+ui.startup.login,进入登录界面,Opening the login screen
+ui.startup.lobby,进入大厅,Entering the lobby
+ui.startup.battle,进入对局,Opening the duel
+ui.startup.failed,{stage}失败,Could not finish this step — {stage}
+ui.startup.timeout,等待超时，请重试。,This step timed out. Please try again.
 shop.avatar.1010001,红衣飞行员,Character Portrait 001
 shop.avatar.1010002,银发少年,Character Portrait 002
 shop.avatar.1010003,青发剑士,Character Portrait 003

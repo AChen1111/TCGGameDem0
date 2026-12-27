@@ -1,0 +1,32 @@
+{
+  "programs": [
+    {
+      "Id": "73642296.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Limit": 1,
+      "DamageStep": true,
+      "Conditions": [
+        {
+          "Op": "ChainAny",
+          "Filter": "AddFromGraveyardToHandDeckExtra;SpecialSummonFromGraveyard;BanishFromGraveyard"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "NegateActivation",
+          "Subject": "ChainTop"
+        }
+      ]
+    }
+  ]
+}

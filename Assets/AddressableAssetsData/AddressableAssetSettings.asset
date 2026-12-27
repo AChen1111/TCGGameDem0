@@ -70,6 +70,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8690250420fbe9c46bd612ec0862d837, type: 2}
   - {fileID: 11400000, guid: a9ff526e3b21e274b8ea8b6b3bbc9cd0, type: 2}
   - {fileID: 11400000, guid: c291d3b6a46b2114dadc001b394ff5ad, type: 2}
+  - {fileID: 11400000, guid: 570b7d2e389b51a499ee826d099260b8, type: 2}
   - {fileID: 11400000, guid: 0badf84778caad44c8cba6412bf6d67c, type: 2}
   - {fileID: 11400000, guid: 3dc214b6ca5ba98409e04c14c6790ce2, type: 2}
   - {fileID: 11400000, guid: c10d72079fcda07488912e25e9f0592a, type: 2}
@@ -124,6 +125,71 @@ MonoBehaviour:
     - GameConfigGenerated
     - ActivityConfig
     - ActivityConfig.Generated
+    - border_206000
+    - border_206001
+    - border_206002
+    - border_206003
+    - border_206004
+    - border_206005
+    - border_206006
+    - border_206200
+    - border_206201
+    - border_206202
+    - border_206400
+    - border_206401
+    - border_206600
+    - portrait_101000
+    - portrait_101001
+    - portrait_101002
+    - portrait_101003
+    - portrait_101004
+    - portrait_101005
+    - portrait_101006
+    - portrait_101007
+    - portrait_101008
+    - portrait_101009
+    - portrait_101010
+    - portrait_101100
+    - portrait_101101
+    - portrait_101102
+    - portrait_101103
+    - portrait_101104
+    - portrait_101105
+    - portrait_101200
+    - portrait_101201
+    - portrait_101202
+    - portrait_101203
+    - portrait_101204
+    - portrait_101205
+    - portrait_101206
+    - portrait_101207
+    - portrait_101300
+    - thumb_101000
+    - thumb_101001
+    - thumb_101002
+    - thumb_101003
+    - thumb_101004
+    - thumb_101005
+    - thumb_101006
+    - thumb_101007
+    - thumb_101008
+    - thumb_101009
+    - thumb_101010
+    - thumb_101100
+    - thumb_101101
+    - thumb_101102
+    - thumb_101103
+    - thumb_101104
+    - thumb_101105
+    - thumb_101200
+    - thumb_101201
+    - thumb_101202
+    - thumb_101203
+    - thumb_101204
+    - thumb_101205
+    - thumb_101206
+    - thumb_101207
+    - thumb_101300
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 88bba1e31a6b8794794d4bbe4784c6cb, type: 2}

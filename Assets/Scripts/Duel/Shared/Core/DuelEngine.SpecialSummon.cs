@@ -131,6 +131,10 @@ namespace AChen.Duel.Core
             return 0;
         }
 
+        internal void OverlayForSummon(DuelCardState material, DuelCardState host) =>
+            TryMove(material, DuelZone.Material, material.Owner, cause: MoveCause.SummonMaterial,
+                wasSummonMaterial: true, materialMethod: SummonMethod.Xyz, materialHost: host);
+
         internal void ExecuteSpecialSummon(DuelCommand command, bool openResponse = true, CardRef effectSource = default)
         {
             var source = Card(command.CardId);
@@ -144,22 +148,15 @@ namespace AChen.Duel.Core
             var definition = m_catalog.Get(source.DefinitionId);
             var method = ProcedureMethod(definition);
             var before = Snapshot(source);
-            bool xyz = definition.MonsterType == RuleMonsterType.Xyz;
             var history = command.Cards.Select(id => Card(id).DefinitionId).ToList();
             var destination = method == SummonMethod.Contact ? Rules.Get(source.DefinitionId).ContactMaterialDestination
-                : xyz ? DuelZone.Material : DuelZone.Graveyard;
+                : DuelZone.Graveyard;
             foreach (int id in command.Cards)
             {
                 var material = Card(id);
-                if (xyz)
-                {
-                    foreach (int attached in material.Materials)
-                    { Card(attached).HostInstanceId = source.InstanceId; source.Materials.Add(attached); }
-                    material.Materials.Clear();
-                }
-                Move(material, destination, material.Owner, cause: MoveCause.SummonMaterial,
+                if (method == SummonMethod.Xyz) OverlayForSummon(material, source);
+                else Move(material, destination, material.Owner, cause: MoveCause.SummonMaterial,
                     wasSummonMaterial: true, materialMethod: method);
-                if (xyz) { material.HostInstanceId = source.InstanceId; source.Materials.Add(id); }
             }
             if (method == SummonMethod.Contact && destination == DuelZone.Deck)
             { Shuffle(State.Players[command.Player].Deck); Emit(DuelEventKind.Shuffled, command.Player); }

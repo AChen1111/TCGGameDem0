@@ -1,0 +1,24 @@
+{
+  "cardId": "17955766",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 3,
+  "attribute": "Water",
+  "race": "Warrior",
+  "attack": 600,
+  "defense": 800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    31
+  ],
+  "originalNameId": "17955766",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｎ・アクア・ドルフィン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%AE%E3%83%BB%E3%82%A2%E3%82%AF%E3%82%A2%E3%83%BB%E3%83%89%E3%83%AB%E3%83%95%E3%82%A3%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

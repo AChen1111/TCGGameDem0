@@ -39,7 +39,7 @@ public class ShopOwnedItemData
 }
 
 /// <summary>商城可拥有商品格子，头像和头像框共享带裁剪的头像组合。</summary>
-public class ShopOwnedItem : MonoBehaviour
+public class ShopOwnedItem : MonoBehaviour, IUIPoolItem
 {
     [SerializeField] Button m_BtnAll;
     [SerializeField] Image m_ImgMain;
@@ -67,6 +67,7 @@ public class ShopOwnedItem : MonoBehaviour
         m_Data = data;
         m_OnSelected = onSelected;
         bool wallpaper = data.CatalogType == ShopCatalogTypes.Wallpaper;
+        if (wallpaper && m_portraitBound) m_Portrait.ResetForPool();
         m_portraitBound = !wallpaper;
         m_ImgMain.gameObject.SetActive(wallpaper);
         if (wallpaper) m_ImgMain.sprite = data.Sprite;

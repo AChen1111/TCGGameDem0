@@ -1,0 +1,24 @@
+{
+  "cardId": "50954680",
+  "kind": "Monster",
+  "frame": "Synchro",
+  "level": 8,
+  "attribute": "Wind",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    8215
+  ],
+  "originalNameId": "50954680",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "クリスタルウィング・シンクロ・ドラゴン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%AB%E3%82%A6%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%BB%E3%82%B7%E3%83%B3%E3%82%AF%E3%83%AD%E3%83%BB%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

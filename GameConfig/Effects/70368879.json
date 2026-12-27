@@ -1,0 +1,25 @@
+{
+  "programs": [
+    {
+      "Id": "70368879.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 1,
+      "Actions": [
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 1
+        },
+        {
+          "Op": "RecoverLP",
+          "Subject": "Opponent",
+          "Value": 1000
+        }
+      ]
+    }
+  ]
+}

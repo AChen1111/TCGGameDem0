@@ -1,0 +1,45 @@
+{
+  "programs": [
+    {
+      "Id": "65681983.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "DeclareName",
+          "Filter": "OwnDeck"
+        }
+      ],
+      "UsageKey": "65681983",
+      "Limit": 1,
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnDeck",
+          "Filter": "DeclaredName",
+          "Prompt": "选择宣言同名卡并除外"
+        },
+        {
+          "Op": "Banish",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "NameNegate",
+          "Subject": "Both",
+          "Condition": "Moved",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "Shuffle",
+          "Subject": "Self",
+          "Condition": "Moved"
+        }
+      ]
+    }
+  ]
+}

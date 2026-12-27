@@ -38,6 +38,8 @@ public class CardPickView : MonoBehaviour
     [SerializeField] private CardShaderType _cardShaderType;
     [SerializeField] private MeshRenderer _meshFrontRenderer;
     [SerializeField] private MeshRenderer _meshBackRenderer;
+    [SerializeField] private MeshRenderer _meshEdgeRenderer;
+    bool _ownsMaterials;
     [SerializeField] private CardOverflowBadge _overflowBadge;
     [SerializeField] private Material _matFront;
     [SerializeField] private Material _matBack;
@@ -115,24 +117,24 @@ public class CardPickView : MonoBehaviour
     {
         _matFront.SetFloat(DissolveId, value);
         _matBack.SetFloat(DissolveId, value);
-        BindEdgeMaterial().SetFloat(DissolveId, value);
+        _matEdge.SetFloat(DissolveId, value);
     }
 
-    // 夹层材质从子物体 Edge 取, 不另挂序列化引用, 避免热更程序集新增字段后预制体对不上
-    Material BindEdgeMaterial()
+    void OnDestroy()
     {
-        if (_matEdge != null)
-        {
-            return _matEdge;
-        }
-
-        var edgeRenderer = transform.Find("Edge").GetComponent<MeshRenderer>();
-        _matEdge = new Material(edgeRenderer.sharedMaterial);
-        edgeRenderer.material = _matEdge;
-        return _matEdge;
+        if (!_ownsMaterials) return;
+        Destroy(_matFront);
+        Destroy(_matBack);
+        Destroy(_matEdge);
     }
 
-
+    public void SetArtwork(CardArtwork artwork)
+    {
+        _data.cardTexture = artwork;
+        _matFront.SetTexture(BaseMapId, artwork.Texture);
+        _matFront.SetTextureScale("_BaseMap", artwork.UvRect.size);
+        _matFront.SetTextureOffset("_BaseMap", artwork.UvRect.position);
+    }
 
     public void Init(CardPickViewData cardPickViewData)
     {
@@ -142,14 +144,10 @@ public class CardPickView : MonoBehaviour
         _matBack = new Material(_matBack);
         _meshFrontRenderer.material = _matFront;
         _meshBackRenderer.material = _matBack;
-        BindEdgeMaterial();
-        if (cardPickViewData.cardTexture != null)
-        {
-            var artwork = cardPickViewData.cardTexture;
-            _matFront.SetTexture(BaseMapId, artwork.Texture);
-            _matFront.SetTextureScale("_BaseMap", artwork.UvRect.size);
-            _matFront.SetTextureOffset("_BaseMap", artwork.UvRect.position);
-        }
+        _matEdge = new Material(_meshEdgeRenderer.sharedMaterial);
+        _meshEdgeRenderer.sharedMaterial = _matEdge;
+        _ownsMaterials = true;
+        SetArtwork(cardPickViewData.cardTexture);
 
         ApplyEffect(_cardShaderType);
         ApplyDissolve(0f);
@@ -225,9 +223,18 @@ public class CardPickView : MonoBehaviour
     }
 
     
-    void Awake()
+    public void BindController(CardPickController controller)
     {
-        _controller = GetComponentInParent<CardPickController>();
+        _controller = controller;
+        _cardMouseTilt.BindController(controller);
+    }
+
+    public CardMouseTilt ShowFront()
+    {
+        _cardFlip.SetShowBack(false);
+        _cardFlip.enabled = false;
+        _cardMouseTilt.enabled = false;
+        return _cardMouseTilt;
     }
 
     //检测卡牌是否被点击
@@ -265,22 +272,8 @@ public class CardPickView : MonoBehaviour
         }
     }
 
-    bool TryGetPickRay(out Ray ray)
-    {
-        if (_controller == null)
-        {
-            _controller = GetComponentInParent<CardPickController>();
-        }
+    bool TryGetPickRay(out Ray ray) => _controller.TryGetPointerRay(out ray);
 
-        if (_controller == null)
-        {
-            ray = default;
-            return false;
-        }
-
-        return _controller.TryGetPointerRay(out ray);
-    }
-    
     void OnDisable()
     {
         _translateZHandle.TryCancel();

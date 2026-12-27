@@ -1,0 +1,24 @@
+{
+  "cardId": "33854624",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 6,
+  "attribute": "Dark",
+  "race": "Dragon",
+  "attack": 2500,
+  "defense": 2000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    392
+  ],
+  "originalNameId": "33854624",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "深淵の獣マグナムート",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E6%B7%B1%E6%B7%B5%E3%81%AE%E7%8D%A3%E3%83%9E%E3%82%B0%E3%83%8A%E3%83%A0%E3%83%BC%E3%83%88",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

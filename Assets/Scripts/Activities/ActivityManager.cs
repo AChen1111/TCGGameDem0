@@ -66,7 +66,9 @@ namespace AChen.Activities
             Changed?.Invoke();
         }
         /// <summary>同步活动总表与当前开放的子表；visit 表示本次同步同时记录大厅访问。</summary>
-        public async UniTask RefreshAsync(bool visit, CancellationToken token)
+        public UniTask RefreshAsync(bool visit, CancellationToken token) => RefreshAsync(visit, token, true);
+
+        async UniTask RefreshAsync(bool visit, CancellationToken token, bool interactive)
         {
             if (m_version != m_session.SessionVersion) Reset();
             // 调用方退出或整个会话重置，都应终止这次刷新。
@@ -88,9 +90,14 @@ namespace AChen.Activities
                         if (version != m_session.SessionVersion) throw new OperationCanceledException();
                         // 首次加载、状态过期或开放活动发生变化时，暂时阻止使用旧配置领取。
                         bool gate = !IsReady || IsStale || m_configuration.RequiresLoading(index);
-                        if (gate) { IsStale = true; SceneTransitionOverlay.ActivityProgress("正在准备活动配置", 0); Changed?.Invoke(); }
+                        if (gate)
+                        {
+                            IsStale = true;
+                            if (interactive) SceneTransitionOverlay.ActivityProgress("正在准备活动配置", 0);
+                            Changed?.Invoke();
+                        }
                         var response = await m_configuration.PrepareAsync(index,
-                            (text, value) => { if (gate) SceneTransitionOverlay.ActivityProgress(text, value); }, ct);
+                            (text, value) => { if (gate && interactive) SceneTransitionOverlay.ActivityProgress(text, value); }, ct);
                         ct.ThrowIfCancellationRequested();
                         // 把下载耗时补到总表的服务器时间上，再检查排期与日切边界。
                         var preparedTime = index.ServerTime.AddSeconds((Stopwatch.GetTimestamp() - received) / (double)Stopwatch.Frequency);
@@ -100,7 +107,7 @@ namespace AChen.Activities
                         return;
                     }
                     catch (OperationCanceledException) { throw; }
-                    catch (Exception error)
+                    catch (Exception error) when (interactive)
                     {
                         IsStale = true; Changed?.Invoke();
                         if (ContentSession.RestartRequired)
@@ -116,11 +123,20 @@ namespace AChen.Activities
             catch { IsStale = true; Changed?.Invoke(); throw; }
             finally { IsLoading = false; m_sync.Release(); Changed?.Invoke(); }
         }
+        // 启动阶段的失败由 SingletonManager 处理，切入大厅后再开始定时刷新。
+        internal UniTask PrepareStartupAsync(CancellationToken token) => RefreshAsync(false, token, false);
+
         public async UniTask WaitUntilReadyAsync(CancellationToken token)
         {
             await RefreshAsync(false, token);
+            BeginWatching();
+        }
+
+        internal void BeginWatching()
+        {
             if (!m_watching) { m_watching = true; WatchAsync(m_lifetime.Token).Forget(); }
         }
+
         async UniTaskVoid WatchAsync(CancellationToken token)
         {
             try

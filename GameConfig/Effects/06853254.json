@@ -1,0 +1,40 @@
+{
+  "programs": [
+    {
+      "Id": "06853254.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "CurrentDragon;CurrentLevel=7;CanSpecialSummon|CurrentDragon;CurrentLevel=8;CanSpecialSummon"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SpecialSummonTarget",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "06853254.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Graveyard"
+      ],
+      "Actions": [
+        {
+          "Op": "DestroyReplacement",
+          "Subject": "Self",
+          "Value": 8192
+        }
+      ]
+    }
+  ]
+}

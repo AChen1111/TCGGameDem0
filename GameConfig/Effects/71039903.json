@@ -1,0 +1,50 @@
+{
+  "programs": [
+    {
+      "Id": "71039903.1",
+      "Kind": "Triggered",
+      "Trigger": "EndAfterSentToGrave",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeck",
+          "Filter": "Set=221",
+          "Prompt": "特殊召唤青眼怪兽"
+        }
+      ]
+    },
+    {
+      "Id": "71039903.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "Set=221"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "RecoverTarget",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ]
+}

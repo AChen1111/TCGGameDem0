@@ -1,0 +1,24 @@
+{
+  "cardId": "60461804",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 8,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 2500,
+  "defense": 2100,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    49160
+  ],
+  "originalNameId": "60461804",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "Ｄ－ＨＥＲＯ デストロイフェニックスガイ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A4%EF%BC%8D%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%87%E3%82%B9%E3%83%88%E3%83%AD%E3%82%A4%E3%83%95%E3%82%A7%E3%83%8B%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AC%E3%82%A4",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

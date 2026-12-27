@@ -53,14 +53,14 @@ public sealed class DeckValidatorTests
     }
 
     [Test]
-    public void Alternate_art_uses_one_rule_id_for_limits_inventory_and_saved_deck()
+    public void Alternate_art_shares_one_rule_id_but_keeps_each_saved_appearance()
     {
         var rules = Rules(2, new CardArtVariant { CardId = "M00", ArtId = "ALT00", SourcePool = "Card03" });
         var owned = new[] { new DeckCardEntry("M00", 0, 1), new DeckCardEntry("ALT00", 0, 2) };
         var valid = new DeckData(Guid.NewGuid(), "Deck", new[] { new DeckCardEntry("M00", 0, 1), new DeckCardEntry("ALT00", 0, 1) }, Array.Empty<DeckCardEntry>());
         var prepared = DeckValidator.PrepareSave(valid, rules, owned);
-        Assert.AreEqual(2, prepared.MainDeck.Single().Count);
-        Assert.AreEqual("M00", prepared.MainDeck.Single().CardId);
+        CollectionAssert.AreEquivalent(new[] { "M00", "ALT00" }, prepared.MainDeck.Select(x => x.ArtId));
+        Assert.IsTrue(prepared.MainDeck.All(x => x.CardId == "M00" && x.Rarity == 0 && x.Count == 1));
         var invalid = new DeckData(Guid.NewGuid(), "Deck", new[] { new DeckCardEntry("M00", 0, 1), new DeckCardEntry("ALT00", 0, 2) }, Array.Empty<DeckCardEntry>());
         Assert.IsTrue(DeckValidator.Validate(invalid, rules, owned).Issues.Any(x => x.Code == DeckIssueCode.CopyLimitExceeded));
     }

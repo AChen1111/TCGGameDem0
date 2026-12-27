@@ -1,0 +1,70 @@
+{
+  "programs": [
+    {
+      "Id": "24361622.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OpponentTurn"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "TributeCost",
+          "Subject": "OwnHandOrField",
+          "Filter": "Monster",
+          "Value": 1
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "Public"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Target",
+          "Filter": "Public"
+        }
+      ]
+    },
+    {
+      "Id": "24361622.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfTributedFromField",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHandOrDeck",
+          "Filter": "Monster;Dragon",
+          "Prompt": "选择攻击力守备力变成0的龙族"
+        },
+        {
+          "Op": "SetAttack",
+          "Subject": "Selected",
+          "Duration": "UntilLeaves",
+          "Value": 0
+        },
+        {
+          "Op": "SetDefense",
+          "Subject": "Selected",
+          "Duration": "UntilLeaves",
+          "Value": 0
+        }
+      ]
+    }
+  ]
+}

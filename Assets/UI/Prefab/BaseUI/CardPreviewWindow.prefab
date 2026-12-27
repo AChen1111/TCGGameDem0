@@ -727,6 +727,7 @@ MonoBehaviour:
   m_TxtMessage: {fileID: 7249435883062365388}
   m_BtnNo: {fileID: 8395716447765510784}
   m_BtnOk: {fileID: 8470347110549745283}
+  m_CardVisuals: {fileID: 11400000, guid: 228e50e4ca823cc44ae17823c42198e6, type: 2}
   m_ListController: {fileID: 5258998349231781953}
 --- !u!225 &3992306983542629050
 CanvasGroup:

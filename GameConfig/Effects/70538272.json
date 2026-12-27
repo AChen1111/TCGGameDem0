@@ -1,0 +1,91 @@
+{
+  "programs": [
+    {
+      "Id": "70538272.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "MainPhase"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentFieldOrGraveyard"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "BanishRememberField",
+          "Subject": "Target"
+        },
+        {
+          "Op": "SelectIfWasOnField",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Dragon;Targetable",
+          "Prompt": "选择回到手卡的龙族"
+        },
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Selected"
+        }
+      ]
+    },
+    {
+      "Id": "70538272.2",
+      "Kind": "Triggered",
+      "Trigger": "BattleStart",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OpponentTurn"
+        },
+        {
+          "Op": "ProperlySummoned"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Dragon;Targetable"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "CanSpecialSummon"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Filter": "Monster;Dragon;Targetable",
+          "Prompt": "选择回到手卡或额外卡组的龙族"
+        },
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowProperRevival": true,
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

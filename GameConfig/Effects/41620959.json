@@ -1,0 +1,25 @@
+{
+  "programs": [
+    {
+      "Id": "41620959.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Limit": 1,
+      "UsageKey": "41620959",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "MillThenOptional",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Dragon",
+          "ValueFrom": "TreatedAsNormal",
+          "Prompt": "选择送去墓地的龙族怪兽"
+        }
+      ]
+    }
+  ]
+}

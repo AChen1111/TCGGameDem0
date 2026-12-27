@@ -1,0 +1,72 @@
+{
+  "programs": [
+    {
+      "Id": "22908820.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSpecialSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Id=45906428"
+        }
+      ]
+    },
+    {
+      "Id": "22908820.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "OwnMonsters",
+          "ValueFrom": "OwnAttributeCount",
+          "Value": 200
+        }
+      ]
+    },
+    {
+      "Id": "22908820.3",
+      "Kind": "Triggered",
+      "Trigger": "AttackDeclared",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OtherBattlingSet",
+          "Value": 8
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

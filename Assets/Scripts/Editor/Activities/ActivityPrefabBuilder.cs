@@ -137,6 +137,7 @@ public static class ActivityPrefabBuilder
         var button = Btn("ClaimButton", root, 16, 269, 204, 36); Ref(item, "m_Button", button);
         Ref(item, "m_Action", Local("ActionLabel", button.transform, 24, 0, 156, 36, "ui.activities.claim", 20, true, TextAlignmentOptions.Center));
         Ref(item, "m_Claimed", Img("Claimed", root, 181, 57, 36, 36, S("checked"), Color.white, false).gameObject);
+        CardPresentationInstaller.BindActivity(item, AssetDatabase.LoadAssetAtPath<CardVisualCatalog>(CardPresentationInstaller.CatalogPath));
         Save(root.gameObject, "ActivityRewardItem");
     }
     static void BuildDetail()

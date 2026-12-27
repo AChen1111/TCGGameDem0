@@ -1,0 +1,34 @@
+{
+  "programs": [
+    {
+      "Id": "24224830.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentGraveyard",
+          "Filter": "Monster"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Banish",
+          "Subject": "Target",
+          "Filter": "InGraveyard"
+        },
+        {
+          "Op": "NegateMovedName",
+          "Subject": "Self",
+          "Value": 1,
+          "Condition": "Moved",
+          "Duration": "NextTurn"
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,9 @@ public sealed class CardMouseTilt : MonoBehaviour
     Quaternion m_tilt = Quaternion.identity;
     // 卡面半宽半高, 用来判断鼠标是否还在牌面上
     Vector2 m_half;
-    CardFlip m_flip;
+    [SerializeField] CardFlip m_flip;
+    [SerializeField] Collider m_cardCollider;
+    public void BindController(CardPickController controller) => m_controller = controller;
     CardPickController m_controller;
 
     const float MobileMaxTilt = 18f;
@@ -33,10 +35,7 @@ public sealed class CardMouseTilt : MonoBehaviour
     void Awake()
     {
         m_rest = transform.localRotation;
-        m_flip = GetComponent<CardFlip>();
-        m_controller = GetComponentInParent<CardPickController>();
-        var collider = GetComponentInChildren<Collider>();
-        var extents = collider != null ? collider.bounds.extents : new Vector3(0.5f, 0.73f, 0f);
+        var extents = m_cardCollider.bounds.extents;
         m_half = new Vector2(extents.x, extents.y);
     }
 
@@ -162,11 +161,6 @@ public sealed class CardMouseTilt : MonoBehaviour
     bool TryHover(out Vector2 offset)
     {
         offset = default;
-        if (m_controller == null)
-        {
-            m_controller = GetComponentInParent<CardPickController>();
-        }
-
         if (m_controller == null || !m_controller.TryGetPointerRay(out Ray ray))
         {
             return false;

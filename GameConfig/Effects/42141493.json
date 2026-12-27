@@ -1,0 +1,41 @@
+{
+  "programs": [
+    {
+      "Id": "42141493.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "Empty",
+          "Subject": "OwnField"
+        }
+      ],
+      "UsageKey": "mulcharmy.effects",
+      "Limit": 2,
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "DrawOnOpponentSpecialSummon",
+          "Subject": "Self",
+          "Value": 129,
+          "Duration": "Turn"
+        },
+        {
+          "Op": "EndShuffleHand",
+          "Subject": "Self",
+          "Value": 6,
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

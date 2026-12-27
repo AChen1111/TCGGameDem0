@@ -1,0 +1,20 @@
+{
+  "cardId": "38120068",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "38120068",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "トレード・イン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%88%E3%83%AC%E3%83%BC%E3%83%89%E3%83%BB%E3%82%A4%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

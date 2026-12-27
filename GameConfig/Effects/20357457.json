@@ -1,0 +1,99 @@
+{
+  "programs": [
+    {
+      "Id": "20357457.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "CanSpecialSummon"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Filter": "Spell",
+          "Value": 1
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "20357457.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummonedExceptFlip",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OnlyExtraRaceThisTurn",
+          "Value": 32
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "OnlyExtraDeckRace",
+          "Subject": "Self",
+          "Value": 32,
+          "Duration": "Turn"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnDeckOrGraveyard",
+          "Filter": "OriginalNameId=37351133",
+          "Prompt": "选择特殊召唤的露世"
+        }
+      ]
+    },
+    {
+      "Id": "20357457.3",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "BanishSelf"
+        }
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnGraveyardOrBanished",
+          "Filter": "FaceUpOrGrave;OriginalNameId=37351133"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyardOrBanished",
+          "Filter": "FaceUpOrGrave;OriginalNameId=37351133",
+          "Prompt": "选择回收或特殊召唤的露世"
+        },
+        {
+          "Op": "RecoverOrSummon",
+          "Subject": "Selected",
+          "Prompt": "选择露世的处理方式"
+        }
+      ]
+    }
+  ]
+}

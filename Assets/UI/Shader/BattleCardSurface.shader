@@ -3,6 +3,8 @@ Shader "TCG/Battle/CardSurface"
     Properties
     {
         _BaseMap("Card / pile texture", 2D) = "white" {}
+        _GoldNoiseMap("Gold Noise", 2D) = "gray" {}
+        _Rarity("Version", Float) = 0
         _CardUvRect("Card atlas UV", Vector) = (0,0,1,1)
         _SpriteAtlasUV("Sprite atlas UV input", Float) = 0
         _Tint("Tint", Color) = (1,1,1,1)
@@ -27,11 +29,16 @@ Shader "TCG/Battle/CardSurface"
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_GoldNoiseMap); SAMPLER(sampler_GoldNoiseMap);
+            #define TCG_SAMPLE_ART(coord) SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, coord)
+            #define TCG_SAMPLE_NOISE(coord) SAMPLE_TEXTURE2D(_GoldNoiseMap, sampler_GoldNoiseMap, coord)
+            #include "CardFinish.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST, _Tint, _GlowColor;
+            float4 _BaseMap_ST, _BaseMap_TexelSize, _Tint, _GlowColor;
             CBUFFER_END
             UNITY_INSTANCING_BUFFER_START(CardProperties)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _CardUvRect)
+                UNITY_DEFINE_INSTANCED_PROP(float, _Rarity)
                 UNITY_DEFINE_INSTANCED_PROP(float, _SpriteAtlasUV)
                 UNITY_DEFINE_INSTANCED_PROP(float, _EffectAvailable)
                 UNITY_DEFINE_INSTANCED_PROP(float, _Selected)
@@ -67,6 +74,8 @@ Shader "TCG/Battle/CardSurface"
                     return half4(float3(1,0.87,0.05) * (1.1+0.2*sin(_Time.y*4)),1);
                 }
                 clip(c.a - 0.04);
+                c.rgb = ApplyCardFinish(c.rgb, UNITY_ACCESS_INSTANCED_PROP(CardProperties, _Rarity),
+                    i.uv, rect, _BaseMap_TexelSize.xy);
                 c.rgb = lerp(c.rgb, dot(c.rgb, float3(0.2126,0.7152,0.0722)).xxx, negated);
                 float border = 1 - smoothstep(0.025, 0.065, edge);
                 float pulse = 0.65 + 0.35 * sin(_Time.y * 4);

@@ -1,0 +1,52 @@
+{
+  "programs": [
+    {
+      "Id": "01948619.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "LinkedSummon",
+      "Conditions": [
+        {
+          "Op": "TriggeredSet",
+          "Value": 8
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell;Set=70|QuickPlay;Set=165"
+        }
+      ],
+      "Mandatory": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SetFromGrave",
+          "Subject": "Target"
+        }
+      ]
+    },
+    {
+      "Id": "01948619.2",
+      "Kind": "Triggered",
+      "Zones": [
+        "Graveyard"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfDestroyedByOpponent",
+      "Actions": [
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHand",
+          "Filter": "Set=8",
+          "Prompt": "选择手卡中的英雄"
+        }
+      ]
+    }
+  ]
+}

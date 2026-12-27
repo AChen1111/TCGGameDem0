@@ -1,0 +1,36 @@
+{
+  "programs": [
+    {
+      "Id": "33698022.1",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SpecialSummoned",
+      "Mandatory": true,
+      "Conditions": [
+        {
+          "Op": "SummonOrOpponentLevel",
+          "Value": 5
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters",
+          "Filter": "SpecialSummoned"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Target",
+          "Filter": "MonsterZone"
+        }
+      ]
+    }
+  ]
+}

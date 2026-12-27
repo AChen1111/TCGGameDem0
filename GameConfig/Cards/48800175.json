@@ -1,0 +1,20 @@
+{
+  "cardId": "48800175",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "48800175",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ドラゴン・目覚めの旋律",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3%E3%83%BB%E7%9B%AE%E8%A6%9A%E3%82%81%E3%81%AE%E6%97%8B%E5%BE%8B",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

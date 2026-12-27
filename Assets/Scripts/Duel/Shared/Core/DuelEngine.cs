@@ -18,7 +18,7 @@ namespace AChen.Duel.Core
         readonly List<DuelEvent> m_events = new List<DuelEvent>();
 
         public DuelEngine(DuelCardCatalog catalog, DuelStartRecord start)
-            : this(catalog, start, DuelAbilityRegistry.CreateDefault()) { }
+            : this(catalog, start, catalog.Abilities) { }
 
         public DuelEngine(DuelCardCatalog catalog, DuelStartRecord start, DuelAbilityRegistry abilities)
         {
@@ -33,8 +33,8 @@ namespace AChen.Duel.Core
                 NameCatalogHash = start.NameCatalogHash, BanlistHash = start.BanlistHash };
             for (int player = 0; player < 2; player++)
             {
-                foreach (string id in start.MainDecks[player]) AddCard(player, id, DuelZone.Deck);
-                foreach (string id in start.ExtraDecks[player]) AddCard(player, id, DuelZone.ExtraDeck);
+                AddDeck(player, start.MainDecks[player], start.MainAppearances[player], DuelZone.Deck);
+                AddDeck(player, start.ExtraDecks[player], start.ExtraAppearances[player], DuelZone.ExtraDeck);
                 if (start.Shuffle) Shuffle(State.Players[player].Deck);
                 Draw(player, start.OpeningHand);
             }
@@ -44,10 +44,23 @@ namespace AChen.Duel.Core
             State.PendingFacts.Clear();
         }
 
-        void AddCard(int player, string id, DuelZone zone)
+        void AddDeck(int player, string[] ids, DuelAppearance[] appearances, DuelZone zone)
         {
-            var definition = m_catalog.Get(id);
+            if (appearances.Length != 0 && appearances.Length != ids.Length)
+                throw new ArgumentException("卡组与外观数量不一致", nameof(appearances));
+            // 外观在洗牌前绑定到副本，移区和控制权变更只改变场上状态。
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var definition = m_catalog.Get(ids[i]);
+                var appearance = appearances.Length == 0 ? new DuelAppearance(definition.CardId, 0) : appearances[i];
+                AddCard(player, definition, appearance, zone);
+            }
+        }
+
+        void AddCard(int player, CardDefinition definition, DuelAppearance appearance, DuelZone zone)
+        {
             var card = new DuelCardState { InstanceId = State.NextInstanceId++, Generation = 1,
+                ArtId = appearance.ArtId, Rarity = appearance.Rarity,
                 DefinitionId = definition.CardId, Owner = player, Controller = player, Zone = zone,
                 Position = CardPosition.FaceDown, CurrentAtk = definition.Attack, CurrentDef = definition.Defense,
                 CurrentLevel = definition.Level, CurrentAttribute = definition.Attribute,
@@ -78,7 +91,8 @@ namespace AChen.Duel.Core
 
         internal void Emit(DuelEventKind kind, int player, DuelCardState card = null, int mask = 3,
             DuelZone from = DuelZone.Deck, int amount = 0, string detail = "", MoveCause cause = MoveCause.Rule,
-            CardRef effectSource = default, int effectPlayer = -1, CardLastKnown before = null, CardLastKnown after = null)
+            CardRef effectSource = default, int effectPlayer = -1, CardLastKnown before = null, CardLastKnown after = null,
+            bool wasSummonMaterial = false, SummonMethod materialMethod = SummonMethod.Normal)
         {
             // 保存事件发生时的卡牌快照，诱发条件和表现层无需用之后已经变化的场面反推当时状态。
             var fact = new DuelEvent { Id = State.NextEventId++, Kind = kind, Player = player, TurnAtEvent = State.Turn,
@@ -88,6 +102,7 @@ namespace AChen.Duel.Core
                 From = from, To = card == null ? default : card.Zone, Amount = amount,
                 Attack = card == null ? 0 : card.CurrentAtk, Defense = card == null ? null : card.CurrentDef, Detail = detail,
                 GroupId = State.CurrentEventGroupId, Cause = cause, EffectSource = effectSource, EffectPlayer = effectPlayer,
+                WasSummonMaterial = wasSummonMaterial, MaterialMethod = materialMethod,
                 Before = before, After = after ?? (card == null ? null : Snapshot(card)), SummonMethod = card == null ? default : card.SummonMethod,
                 PresentCards = State.Cards.Select(Snapshot).ToList(), BattleAttacker = State.Attacker, BattleTarget = State.AttackTarget };
             // 三份记录分别服务于本条命令返回、下一个诱发检查点和本回合累计条件。

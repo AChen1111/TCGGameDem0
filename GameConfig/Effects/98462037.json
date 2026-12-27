@@ -1,0 +1,68 @@
+{
+  "programs": [
+    {
+      "Id": "98462037.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "OnField"
+        },
+        {
+          "Op": "SendSourceIfCountAtMost",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell",
+          "Value": 3,
+          "Condition": "Destroyed"
+        }
+      ]
+    },
+    {
+      "Id": "98462037.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfDamageStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Costs": [
+        {
+          "Op": "BanishCost",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell",
+          "Value": 1
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "BattleOpponent",
+          "Filter": "MonsterZone"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true,
+    "AllowedMethods": [
+      "Link"
+    ]
+  }
+}

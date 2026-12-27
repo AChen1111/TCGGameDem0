@@ -1,0 +1,70 @@
+.duel-debug {
+    --dim: #a4b6c9;
+    --outline: #364659;
+    --accent: #67deca;
+    --ink: #e2ebf7;
+    --tile: #222e3c;
+    flex-grow: 1;
+    padding: 12px;
+    background-color: #19212c;
+    color: var(--ink);
+    font-size: 13px;
+}
+.duel-debug .row { flex-direction: row; align-items: center; flex-shrink: 0; }
+.duel-debug .body { flex-grow: 1; min-height: 0; flex-direction: row; }
+.duel-debug .panel {
+    background-color: var(--tile);
+    border-color: var(--outline);
+    border-width: 1px;
+    border-radius: 6px;
+    padding: 10px;
+    min-height: 0;
+    min-width: 0;
+}
+.duel-debug .expand { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.duel-debug .spacer { flex-grow: 1; }
+.duel-debug .gap-right { margin-right: 9px; }
+.duel-debug .gap-bottom { margin-bottom: 8px; }
+.duel-debug .hide { display: none; }
+.duel-debug .heading { font-size: 15px; -unity-font-style: bold; margin-bottom: 7px; }
+.duel-debug .title { font-size: 19px; -unity-font-style: bold; margin-right: 20px; }
+.duel-debug .muted { color: var(--dim); font-size: 12px; }
+.duel-debug .good { color: var(--accent); }
+.duel-debug .warn { color: #ffc984; }
+.duel-debug .text { white-space: normal; margin: 3px 0 6px 0; }
+.duel-debug .footer { margin-top: 8px; min-height: 19px; white-space: normal; }
+.duel-debug .unity-button {
+    background-color: #303f53;
+    color: var(--ink);
+    border-width: 1px;
+    border-color: #42546a;
+    border-radius: 4px;
+    min-height: 26px;
+    padding: 3px 10px;
+    margin: 0 4px 0 0;
+}
+.duel-debug .unity-button:hover { background-color: #40536b; }
+.duel-debug .unity-button:disabled { opacity: 0.5; }
+.duel-debug .unity-button.active { background-color: #154e51; color: #8ef5df; border-color: #328b82; }
+.duel-debug .unity-button.primary { background-color: var(--accent); color: #102631; -unity-font-style: bold; }
+.duel-debug .unity-button.primary:hover { background-color: #9ff5e6; }
+.duel-debug .unity-button.item {
+    -unity-text-align: middle-left;
+    margin: 2px 0;
+    white-space: normal;
+    padding: 6px 8px;
+    min-height: 30px;
+}
+.duel-debug .unity-base-field__label { min-width: 58px; color: #c5d2e0; }
+.duel-debug .data .unity-base-field__label { min-width: 28px; }
+.duel-debug .unity-base-field__input { min-height: 24px; color: var(--ink); }
+.duel-debug .data { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 8px; }
+.duel-debug .picker { flex-basis: 26%; }
+.duel-debug .inspect { flex-basis: 36%; }
+.duel-debug .section {
+    border-top-width: 1px;
+    border-color: var(--outline);
+    margin-top: 8px;
+    padding-top: 9px;
+}
+.duel-debug .entry { padding: 6px 3px; white-space: normal; border-bottom-color: var(--outline); border-bottom-width: 1px; }

@@ -1,0 +1,43 @@
+{
+  "programs": [
+    {
+      "Id": "97268402.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand"
+      ],
+      "Speed": 2,
+      "Conditions": [
+        {
+          "Op": "OpponentTurn"
+        },
+        {
+          "Op": "MainPhase"
+        },
+        {
+          "Op": "CanSendSelfToGrave"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "DiscardSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsters",
+          "Filter": "EffectMonster"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ]
+}

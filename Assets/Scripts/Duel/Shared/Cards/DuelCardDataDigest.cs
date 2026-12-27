@@ -41,6 +41,21 @@ namespace AChen.Duel.Core
             }
         }
 
+        internal static string ComputeNames(IReadOnlyList<CardNameDefinition> names)
+        {
+            using var bytes = new MemoryStream();
+            using var writer = new BinaryWriter(bytes, new UTF8Encoding(false, true), true);
+            foreach (var name in names)
+            {
+                Text(writer, name.NameId);
+                Text(writer, ((int)name.Kind).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                Text(writer, name.Chinese); Text(writer, name.Japanese); Text(writer, name.English);
+            }
+            writer.Flush();
+            using var sha = SHA256.Create();
+            return System.BitConverter.ToString(sha.ComputeHash(bytes.ToArray())).Replace("-", "").ToLowerInvariant();
+        }
+
         static void Text(BinaryWriter writer, string value)
         { var bytes = Encoding.UTF8.GetBytes(value); writer.Write(bytes.Length); writer.Write(bytes); }
     }

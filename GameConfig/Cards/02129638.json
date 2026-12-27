@@ -1,0 +1,24 @@
+{
+  "cardId": "02129638",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 10,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    221
+  ],
+  "originalNameId": "02129638",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "青眼の双爆裂龍",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%9D%92%E7%9C%BC%E3%81%AE%E5%8F%8C%E7%88%86%E8%A3%82%E9%BE%8D",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

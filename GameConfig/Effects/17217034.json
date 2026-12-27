@@ -1,0 +1,63 @@
+{
+  "programs": [
+    {
+      "Id": "17217034.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "MonsterZone;Public;CurrentAttack>=2500"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "TargetNegate",
+          "Subject": "Target",
+          "Filter": "MonsterZone;Public",
+          "Duration": "Turn"
+        }
+      ]
+    },
+    {
+      "Id": "17217034.2",
+      "Kind": "Triggered",
+      "Trigger": "AttackingMonsterDamageStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnGraveyard",
+          "Filter": "CurrentName=26077387"
+        },
+        {
+          "Op": "Exists",
+          "Subject": "OwnGraveyard",
+          "Filter": "CurrentName=37351133"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "OpponentMonsterZones"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true,
+    "ForbiddenMaterialFor": [
+      "Link"
+    ]
+  }
+}

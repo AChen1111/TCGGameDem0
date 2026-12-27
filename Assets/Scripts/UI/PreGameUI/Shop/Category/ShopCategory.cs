@@ -44,6 +44,7 @@ public abstract class ShopCategory
     public abstract UniTask BindAsync(
         UIPoolManager pools, GridListController list,
         Action<int> onSelected,
+        ResourceLease lease,
         CancellationToken cancellationToken = default);
 
     public virtual bool TryGetPurchaseTarget(int index, out ShopPurchaseTarget target)

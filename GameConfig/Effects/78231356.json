@@ -1,0 +1,28 @@
+{
+  "programs": [
+    {
+      "Id": "78231356.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "UsageKey": "78231356",
+      "Actions": [
+        {
+          "Op": "SummonDefenseChoice",
+          "Subject": "OwnHandOrGraveyard",
+          "Filter": "Monster;Set=307",
+          "Prompt": "选择特殊召唤的半龙女仆"
+        },
+        {
+          "Op": "OptionalSendMatching",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Set=307",
+          "Prompt": "是否从卡组把半龙女仆送去墓地"
+        }
+      ]
+    }
+  ]
+}

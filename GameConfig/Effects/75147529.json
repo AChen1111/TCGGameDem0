@@ -1,0 +1,67 @@
+{
+  "programs": [
+    {
+      "Id": "75147529.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfLinkSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "MonsterZone;Public"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "BanishUntilEnd",
+          "Subject": "Target",
+          "Filter": "MonsterZone;Public",
+          "Duration": "OpponentEnd"
+        }
+      ]
+    },
+    {
+      "Id": "75147529.2",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "AddAttack",
+          "Subject": "Source",
+          "Value": 1000,
+          "Duration": "UntilLeavesOrNegated"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Target",
+          "Filter": "OnField"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "OncePerTurn": true,
+    "AllowedMethods": [
+      "Link"
+    ]
+  }
+}

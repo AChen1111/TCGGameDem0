@@ -1,0 +1,30 @@
+{
+  "programs": [
+    {
+      "Id": "75047173.1",
+      "Kind": "Activated",
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Limit": 1,
+      "UsageKey": "75047173",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "ReturnFusionMaterials",
+          "Subject": "OwnExtraDeck",
+          "Value": 2,
+          "Filter": "Set=8",
+          "Prompt": "选择至爱接触的融合怪兽"
+        },
+        {
+          "Op": "SummonPrepared",
+          "Subject": "OwnExtraDeck",
+          "Condition": "Moved",
+          "Filter": "89943723"
+        }
+      ]
+    }
+  ]
+}

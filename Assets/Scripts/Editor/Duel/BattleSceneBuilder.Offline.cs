@@ -86,6 +86,7 @@ public static partial class BattleSceneBuilder
         Ref(screen, "m_next", next); Ref(screen, "m_search", search); Ref(screen, "m_reset", reset);
         Ref(screen, "m_itemPrefab", item); Ref(screen, "m_content", content);
         Generate(root.gameObject, nameof(BattleSelectionPanel), false);
+        ConfigureNameControls(screen);
         return Save(root.gameObject, nameof(BattleSelectionPanel));
     }
     static BattleChainBadge OfflineChainBadge()

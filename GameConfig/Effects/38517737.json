@@ -1,0 +1,66 @@
+{
+  "procedures": [
+    {
+      "Id": "38517737.summon",
+      "Op": "RevealHand",
+      "Filter": "CurrentName=89631139",
+      "OncePerTurn": true
+    }
+  ],
+  "programs": [
+    {
+      "Id": "38517737.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster",
+        "Field",
+        "SpellTrap",
+        "Graveyard"
+      ],
+      "Actions": [
+        {
+          "Op": "SetName",
+          "Subject": "Source",
+          "Filter": "89631139"
+        }
+      ]
+    },
+    {
+      "Id": "38517737.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "HasNotAttacked"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "ForbidAttack",
+          "Subject": "Source"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsterZones"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Destroy",
+          "Subject": "Target",
+          "Filter": "MonsterZone"
+        }
+      ]
+    }
+  ]
+}

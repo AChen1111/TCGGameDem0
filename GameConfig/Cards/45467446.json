@@ -1,0 +1,24 @@
+{
+  "cardId": "45467446",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 8,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 2500,
+  "defense": 2000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    221
+  ],
+  "originalNameId": "45467446",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "白き霊龍",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E7%99%BD%E3%81%8D%E9%9C%8A%E9%BE%8D",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -1,0 +1,75 @@
+{
+  "programs": [
+    {
+      "Id": "15848542.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Costs": [
+        {
+          "Op": "DiscardSelf"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "Field",
+          "Filter": "MonsterZone;Public"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "CannotActivateCard",
+          "Subject": "Target",
+          "Duration": "Turn"
+        }
+      ]
+    },
+    {
+      "Id": "15848542.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "OwnField",
+          "Filter": "Fusion"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "EffectIndestructible",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "15848542.3",
+      "Kind": "Triggered",
+      "Trigger": "Main2Start",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "ReturnToHand",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SpecialSummonChoice",
+          "Subject": "OwnHand",
+          "Filter": "Monster;Set=307;Level=3"
+        }
+      ]
+    }
+  ]
+}

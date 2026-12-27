@@ -149,7 +149,8 @@ namespace AChen.Duel.Core
             State.PendingSummonFrom = before.Zone;
             State.PendingSummonBefore = before;
             State.Window = TimingWindow.FastResponse;
-            State.WaitingSeat = 1 - card.Controller;
+            // 坏兽可召唤到对方场上。召唤者看入场前的控制者，入场后的控制权仍归落点一方。
+            State.WaitingSeat = 1 - before.Controller;
             State.ConsecutivePasses = 0;
         }
 
@@ -162,7 +163,7 @@ namespace AChen.Duel.Core
             State.PendingSummonBefore = null;
             if (card != null && OnField(card))
             {
-                Emit(DuelEventKind.Summoned, card.Controller, card, from: from, before: before, after: Snapshot(card));
+                Emit(DuelEventKind.Summoned, before.Controller, card, from: from, before: before, after: Snapshot(card));
                 Rules.Get(card.DefinitionId).AfterSummonConfirmed(new EffectContext(this, card.Controller, card.InstanceId));
             }
             OpenResponse();

@@ -1,0 +1,28 @@
+{
+  "programs": [
+    {
+      "Id": "39701395.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1,
+          "Filter": "Monster;Dragon;Tuner;Attack<=1000"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 2
+        }
+      ]
+    }
+  ]
+}

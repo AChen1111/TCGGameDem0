@@ -1,0 +1,32 @@
+{
+  "programs": [
+    {
+      "Id": "63356631.1",
+      "Kind": "Activated",
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentField"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "TopDeck",
+          "Subject": "Target",
+          "Filter": "OpponentControlled;OnField"
+        }
+      ]
+    }
+  ]
+}

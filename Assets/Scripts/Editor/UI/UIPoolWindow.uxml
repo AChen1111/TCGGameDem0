@@ -5,6 +5,7 @@
             <ui:Label text="UI 对象池" class="headline" />
             <ui:Button name="monitorTab" text="实时监视" />
             <ui:Button name="rulesTab" text="策略配置" />
+            <ui:Button name="resourcesTab" text="资源监视" />
             <ui:VisualElement class="space" />
             <ui:Label name="source" class="sub" />
             <ui:Button name="locate" text="定位配置" />
@@ -59,6 +60,34 @@
                     <ui:Label text="新事件在前，时间从本次运行开始计算" class="sub end" />
                 </ui:VisualElement>
                 <ui:ScrollView name="events" class="scroll" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="resources" class="grow hide">
+            <ui:VisualElement class="line box">
+                <ui:VisualElement class="stat"><ui:Label text="已跟踪资源" class="sub" /><ui:Label name="resourceCount" class="big" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="引用总数" class="sub" /><ui:Label name="resourceRefs" class="big teal" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="缓存卡图" class="sub" /><ui:Label name="cachedCards" class="big key" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="可释放" class="sub" /><ui:Label name="idleResources" class="big gold" /></ui:VisualElement>
+                <ui:VisualElement class="stat"><ui:Label text="对象内存（去重）" class="sub" /><ui:Label name="resourceBytes" class="big" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="box spaced grow">
+                <ui:VisualElement class="line">
+                    <ui:Label text="资源与持有者" class="heading" />
+                    <ui:VisualElement class="space" />
+                    <ui:Label text="筛选" class="sub" />
+                    <ui:TextField name="resourceSearch" class="filter" />
+                </ui:VisualElement>
+                <ui:VisualElement class="line head">
+                    <ui:Label text="资源名称 / 类型" class="col-resource" />
+                    <ui:Label text="引用" class="col-number" />
+                    <ui:Label text="使用位置" class="col-owner" />
+                    <ui:Label text="内存" class="col-memory" />
+                    <ui:Label text="状态" class="col-release" />
+                    <ui:Label text="操作" class="col-actions" />
+                </ui:VisualElement>
+                <ui:ScrollView name="resourceRows" class="scroll" />
+                <ui:Label name="resourceHint" class="teal wrap resource-help" />
+                <ui:Label text="每个界面或控件对同一图集只计一次。悬停查看持有者。内存统计已加载对象和已读取的贴图页，共享贴图只在合计中去重。释放会交还空闲句柄，共用资源可继续驻留。" class="sub wrap resource-help" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="rules" class="grow hide">

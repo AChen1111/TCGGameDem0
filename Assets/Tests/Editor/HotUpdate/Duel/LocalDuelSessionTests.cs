@@ -16,7 +16,12 @@ public sealed class LocalDuelSessionTests
             var card = catalog.Get(id);
             return new DuelCardSpec(id, "Card01", card.Kind == Core.RuleCardKind.Monster ? CardKind.Monster
                 : card.Kind == Core.RuleCardKind.Spell ? CardKind.Spell : CardKind.Trap,
-                card.IsNormal ? CardFrame.Normal : CardFrame.Effect, CardSpellTrapType.None, CardFlags.None, Array.Empty<DuelActionProfile>());
+                card.MonsterType switch
+                {
+                    Core.RuleMonsterType.Xyz => CardFrame.Xyz,
+                    Core.RuleMonsterType.Link => CardFrame.Link,
+                    _ => card.IsNormal ? CardFrame.Normal : CardFrame.Effect
+                }, CardSpellTrapType.None, CardFlags.None, Array.Empty<DuelActionProfile>());
         });
         var session = new LocalDuelSession(() => new Core.DuelStartRecord { MainDecks = new[] { first, second },
             ExtraDecks=new[]{extraCards,Array.Empty<string>()},OpeningHand = hand, Shuffle = false, FirstPlayer = 0 }, specs,
@@ -180,6 +185,78 @@ public sealed class LocalDuelSessionTests
         Assert.That(session.Current.Card(raye.InstanceId).Zone.Kind,Is.EqualTo(DuelZone.Graveyard));
     }
     [Test]
+    public void DugaresMaterialsHaveAHostFromTheirFirstMoveAndDetachToDoubleAttack()
+    {
+        const string roze = "37351133", dugares = "66011101";
+        var session = Create(new[] { roze, roze, "89631139", "89631139" },
+            new[] { "89631139", "89631139", "89631139" }, extra: new[] { dugares });
+
+        int SummonRoze()
+        {
+            var card = session.Current.Cards.Single(c => c.Zone.Kind == DuelZone.Hand && c.Definition.CardId == roze);
+            var summon = card.Actions.Single(a => a.Kind == DuelActionKind.NormalSummon);
+            session.Submit(new BeginCardAction(card.InstanceId, summon.Id));
+            session.Submit(new ConfirmActionTarget(session.Current.PendingAction.Targets[0]));
+            Drain(session);
+            return card.InstanceId;
+        }
+
+        // 两个己方回合各通常召唤一张露世，沿用引擎的抽牌、召唤次数和区域选择。
+        int first = SummonRoze();
+        session.Submit(new ChangePhase(DuelPhase.End)); Drain(session);
+        session.Submit(new ChangePhase(DuelPhase.End)); Drain(session);
+        int second = SummonRoze();
+        var host = session.Current.Cards.Single(c => c.Definition.CardId == dugares);
+        var counts = new List<int>();
+        session.Changed += change =>
+        {
+            if (change.Kind != DuelChangeKind.Move || (change.InstanceId != first && change.InstanceId != second)) return;
+            // 场景在移动首帧即按宿主定位，不能等主卡出场后才补足素材关系。
+            var material = change.View.Card(change.InstanceId);
+            if (material.Zone.Kind == DuelZone.Material)
+                Assert.That(material.HostInstanceId, Is.EqualTo(host.InstanceId));
+            else
+            {
+                Assert.That(material.Zone.Kind, Is.EqualTo(DuelZone.Graveyard));
+                Assert.That(material.HostInstanceId, Is.Zero);
+            }
+            counts.Add(change.View.Card(host.InstanceId).MaterialCount);
+        };
+
+        void SelectBothMaterials()
+        {
+            var choice = session.Current.Choice;
+            Assert.That(choice.Options.Select(o => o.CardId), Is.EquivalentTo(new[] { first, second }));
+            session.Submit(new ConfirmDuelSelection(choice.Id, choice.Options.Select(o => o.Key)));
+        }
+
+        session.Submit(new BeginCardAction(host.InstanceId, host.Actions.Single(a => a.Kind == DuelActionKind.SpecialSummon).Id));
+        Assert.That(session.Current.Choice.Prompt, Does.Contain("叠放"));
+        SelectBothMaterials();
+        session.Submit(new ConfirmDuelSelection(session.Current.Choice.Id, new[] { nameof(CardPosition.FaceUpAttack) }));
+        session.Submit(new ConfirmActionTarget(session.Current.PendingAction.Targets[0]));
+        Drain(session);
+        Assert.That(counts, Is.EqualTo(new[] { 1, 2 }));
+        var summoned = session.Current.Card(host.InstanceId);
+        Assert.That(summoned.Zone.Kind, Is.EqualTo(DuelZone.Monster));
+        Assert.That(summoned.MaterialCount, Is.EqualTo(2));
+
+        var effect = summoned.Actions.Single(a => a.Kind == DuelActionKind.Activate && a.Label == "攻击力变成两倍");
+        session.Submit(new BeginCardAction(host.InstanceId, effect.Id));
+        Assert.That(session.Current.Choice.Prompt, Does.Contain("取除"));
+        SelectBothMaterials();
+        Drain(session);
+        Assert.That(counts, Is.EqualTo(new[] { 1, 2, 1, 0 }));
+        Assert.That(session.Current.Card(host.InstanceId).MaterialCount, Is.Zero);
+        Assert.That(session.Current.InZone(new ZoneRef(DuelZone.Graveyard, 0)).Select(c => c.InstanceId),
+            Is.EquivalentTo(new[] { first, second }));
+        var target = session.Current.Choice;
+        session.Submit(new ConfirmDuelSelection(target.Id, new[] { target.Options.Single(o => o.CardId == host.InstanceId).Key }));
+        Drain(session);
+        Assert.That(session.Current.Card(host.InstanceId).Attack, Is.EqualTo(2400));
+        Assert.That(session.Current.CanInteract, Is.True);
+    }
+    [Test]
     public void ResponseAllowsBrowsingCardsButMandatorySelectionKeepsInputLocked()
     {
         var session=Create(new[]{"70368879","08240199","89631139"},new[]{"14558127","08240199"});
@@ -196,5 +273,40 @@ public sealed class LocalDuelSessionTests
         session.Submit(new ResetDuel()); Drain(session);
         Assert.That(session.Current.Finished, Is.False); Assert.That(session.Current.Seconds, Is.EqualTo(new[] { 180f, 180f }));
         Assert.That(session.Current.Phase, Is.EqualTo(DuelPhase.Main1));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    public void LinkSummonCanReplaceItsMaterialInTheSameExtraMonsterZone(int slot)
+    {
+        const string roze = "37351133", hayate = "08491308", kaina = "12421694";
+        var session = Create(new[] { roze, "89631139" }, new[] { "89631139", "89631139" },
+            extra: new[] { hayate, kaina });
+        var zone = new ZoneRef(DuelZone.ExtraMonster, -1, slot);
+        var starter = session.Current.Cards.Single(c => c.Definition.CardId == roze);
+        session.Submit(new BeginCardAction(starter.InstanceId, starter.Actions.Single(a => a.Kind == DuelActionKind.NormalSummon).Id));
+        session.Submit(new ConfirmActionTarget(new ZoneRef(DuelZone.Monster, 0, 0)));
+        Drain(session);
+
+        int LinkSummon(string definition, int materialId)
+        {
+            var link = session.Current.Cards.Single(c => c.Definition.CardId == definition);
+            session.Submit(new BeginCardAction(link.InstanceId, link.Actions.Single(a => a.Kind == DuelActionKind.SpecialSummon).Id));
+            var choice = session.Current.Choice;
+            Assert.That(choice.Prompt, Does.Contain("连接素材"));
+            session.Submit(new ConfirmDuelSelection(choice.Id, new[] { choice.Options.Single(o => o.CardId == materialId).Key }));
+            // 选区时素材尚未离场，第二次召唤必须允许选择它当前占据的格子。
+            if (definition == kaina) Assert.That(session.Current.Card(materialId).Zone, Is.EqualTo(zone));
+            Assert.That(session.Current.PendingAction.Targets, Does.Contain(zone));
+            session.Submit(new ConfirmActionTarget(zone));
+            Drain(session);
+            Assert.That(session.Current.Card(materialId).Zone.Kind, Is.EqualTo(DuelZone.Graveyard));
+            Assert.That(session.Current.InZone(zone).Single().InstanceId, Is.EqualTo(link.InstanceId));
+            return link.InstanceId;
+        }
+
+        int previous = LinkSummon(hayate, starter.InstanceId);
+        LinkSummon(kaina, previous);
+        Assert.That(session.Current.CanInteract, Is.True);
     }
 }

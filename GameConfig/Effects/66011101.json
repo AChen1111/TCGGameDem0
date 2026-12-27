@@ -1,0 +1,85 @@
+{
+  "programs": [
+    {
+      "Id": "66011101.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Costs": [
+        {
+          "Op": "DetachMaterial",
+          "Subject": "OwnMaterials",
+          "Value": 2
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "Mode",
+          "Program": "draw",
+          "Prompt": "抽卡并弃牌"
+        },
+        {
+          "Op": "Draw",
+          "Subject": "Self",
+          "Value": 2
+        },
+        {
+          "Op": "Select",
+          "Subject": "OwnHand",
+          "Prompt": "选择丢弃的手卡"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Selected"
+        },
+        {
+          "Op": "SkipPhase",
+          "Subject": "Self",
+          "Filter": "Draw"
+        },
+        {
+          "Op": "Mode",
+          "Program": "revive",
+          "Prompt": "守备表示特殊召唤"
+        },
+        {
+          "Op": "ReviveAfterDetach",
+          "Subject": "OwnGraveyard",
+          "Prompt": "选择守备表示特殊召唤的怪兽"
+        },
+        {
+          "Op": "SkipPhase",
+          "Subject": "Self",
+          "Filter": "Main1"
+        },
+        {
+          "Op": "Mode",
+          "Subject": "OwnMonsters",
+          "Program": "double",
+          "Prompt": "攻击力变成两倍"
+        },
+        {
+          "Op": "Select",
+          "Subject": "OwnMonsters",
+          "Prompt": "选择攻击力变成两倍的怪兽"
+        },
+        {
+          "Op": "SetAttack",
+          "Subject": "Selected",
+          "Value": 2,
+          "ValueFrom": "SelectedAttack",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "SkipPhase",
+          "Subject": "Self",
+          "Filter": "Battle"
+        }
+      ]
+    }
+  ]
+}

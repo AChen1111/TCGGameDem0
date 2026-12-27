@@ -1,0 +1,67 @@
+{
+  "programs": [
+    {
+      "Id": "33854624.1",
+      "Kind": "Activated",
+      "Speed": 2,
+      "Zones": [
+        "Hand"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "OwnTurnOrOpponentPresent"
+        },
+        {
+          "Op": "HasSummonZone"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "AllGraveyards",
+          "Filter": "Monster;CurrentAttribute=16|Monster;CurrentAttribute=32"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "Banish",
+          "Subject": "Target"
+        },
+        {
+          "Op": "SpecialSummonSource",
+          "Subject": "Source",
+          "Condition": "Moved"
+        }
+      ]
+    },
+    {
+      "Id": "33854624.2",
+      "Kind": "Triggered",
+      "Trigger": "EndStart",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster",
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "Conditions": [
+        {
+          "Op": "SummonedThisTurn"
+        },
+        {
+          "Op": "CanAddToHand"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeckOrGraveyard",
+          "Filter": "ExcludeSource;Monster;Dragon",
+          "Prompt": "选择加入手卡的龙族"
+        }
+      ]
+    }
+  ]
+}

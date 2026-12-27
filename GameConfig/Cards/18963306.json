@@ -1,0 +1,25 @@
+{
+  "cardId": "18963306",
+  "kind": "Monster",
+  "frame": "Xyz",
+  "level": 8,
+  "attribute": "Light",
+  "race": "Dragon",
+  "attack": 3000,
+  "defense": 2500,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    4219,
+    4325
+  ],
+  "originalNameId": "18963306",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "銀河眼の光波竜",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E9%8A%80%E6%B2%B3%E7%9C%BC%E3%81%AE%E5%85%89%E6%B3%A2%E7%AB%9C",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

@@ -1,0 +1,24 @@
+{
+  "cardId": "09411399",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 6,
+  "attribute": "Dark",
+  "race": "Warrior",
+  "attack": 800,
+  "defense": 800,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    49160
+  ],
+  "originalNameId": "09411399",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "Ｄ－ＨＥＲＯ ディアボリックガイ",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A4%EF%BC%8D%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%83%87%E3%82%A3%E3%82%A2%E3%83%9C%E3%83%AA%E3%83%83%E3%82%AF%E3%82%AC%E3%82%A4",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

@@ -90,9 +90,9 @@ namespace AChen.Duel.Presentation
         { for (var seat = 0; seat < 2; seat++) m_seconds[seat] = (float)room.RemainingSeconds[seat]; }
         void Rebuild()
         {
-            Current = m_projection.View(m_display, m_room, m_animating, m_sent || m_loadingNames, m_seconds, m_choice, m_pending);
-            if (!Current.Cards.Any(c => c.InstanceId == DeclaredAttacker)) DeclaredAttacker = DeclaredTarget = 0;
-            else if (DeclaredTarget != 0 && !Current.Cards.Any(c => c.InstanceId == DeclaredTarget)) DeclaredTarget = 0;
+            Current = m_projection.View(m_display, m_room, m_animating, m_sent || (m_loadingNames && !m_choice.RemoteNames), m_seconds, m_choice, m_pending);
+            if (!Current.TryCard(DeclaredAttacker, out _)) DeclaredAttacker = DeclaredTarget = 0;
+            else if (DeclaredTarget != 0 && !Current.TryCard(DeclaredTarget, out _)) DeclaredTarget = 0;
         }
         void Notify(DuelChangeKind kind, string message = "") => Changed(new DuelViewChange(kind, Current, message: message));
         void Reject(string reason) => Notify(DuelChangeKind.Rejected, reason);
@@ -154,7 +154,7 @@ namespace AChen.Duel.Presentation
                 if (m_steps.Count != 0) { Advance(); return; }
                 m_animating = false; Rebuild(); Notify(DuelChangeKind.AnimationCompleted); Settle(); return;
             }
-            var previous = Current; var beforeLife = previous.Players.Select(p => p.LP).ToArray();
+            var previous = Current;
             m_projection.Alias(step.Frame.Event); m_display = step.Frame.Snapshot; m_animating = true; Rebuild();
             var evt = step.Frame.Event;
             if (evt.Kind == Core.DuelEventKind.AttackDeclared)
@@ -163,7 +163,7 @@ namespace AChen.Duel.Presentation
                 DeclaredAttacker = DeclaredTarget = 0;
             if (step.Attack)
             {
-                Current = WithLife(Current, beforeLife);
+                Current = Current.WithLife(new[] { previous.Players[0].LP, previous.Players[1].LP });
                 Changed(new DuelViewChange(DuelChangeKind.Attack, Current, m_projection.Handle(evt.AttackerViewCardId))
                 {
                     AttackerId = m_projection.Handle(evt.AttackerViewCardId), TargetId = m_projection.Handle(evt.TargetViewCardId),
@@ -172,15 +172,11 @@ namespace AChen.Duel.Presentation
             }
             else
             {
-                if (step.Impact != null) Current = WithLife(Current, new[] { step.Impact[m_projection.Seat], step.Impact[1 - m_projection.Seat] });
+                if (step.Impact != null) Current = Current.WithLife(new[] { step.Impact[m_projection.Seat], step.Impact[1 - m_projection.Seat] });
                 Changed(m_projection.Change(step.Frame, Current, previous));
             }
         }
-        static DuelView WithLife(DuelView view, IReadOnlyList<int> life) => new(view.Cards, view.AvailablePiles, view.ActivePlayer,
-            view.Turn, view.Phase, view.Animating, view.Placement, view.Seconds.ToArray(), view.TimerPaused,
-            view.AvailablePhases, view.PendingAction, view.Players.Select((p, i) => new DuelPlayerView(p.Name, p.AvatarId, life[i], p.AvatarFrameId)))
-        { ViewingSeat = view.ViewingSeat, ReadOnly = view.ReadOnly, Choice = view.Choice, Finished = view.Finished, Outcome = view.Outcome };
-        public void PresentImpact(IReadOnlyList<int> life) { Current = WithLife(Current, life); Notify(DuelChangeKind.Timer); }
+        public void PresentImpact(IReadOnlyList<int> life) { Current = Current.WithLife(life); Notify(DuelChangeKind.LifePoints); }
         public void Tick(float seconds)
         {
             var waiting = m_authority.Duel.WaitingSeat;
@@ -191,19 +187,17 @@ namespace AChen.Duel.Presentation
         }
         void UpdateClockView()
         {
-            var view = Current;
-            Current = new DuelView(view.Cards, view.AvailablePiles, view.ActivePlayer, view.Turn, view.Phase, view.Animating,
-                view.Placement, new[] { m_seconds[m_projection.Seat], m_seconds[1 - m_projection.Seat] }, m_authority.Paused,
-                view.AvailablePhases, view.PendingAction, view.Players)
-            { ViewingSeat = view.ViewingSeat, ReadOnly = view.ReadOnly, Choice = view.Choice, Finished = view.Finished, Outcome = view.Outcome };
-            Notify(DuelChangeKind.Timer);
+            bool pauseChanged = Current.TimerPaused != m_authority.Paused;
+            Changed(Current.SetClock(m_seconds[m_projection.Seat], m_seconds[1 - m_projection.Seat], m_authority.Paused));
+            if (pauseChanged) Notify(DuelChangeKind.Connection);
         }
         public async UniTask<ZonePreviewCard[]> PreviewZoneAsync(ZoneRef zone, CancellationToken token)
         {
             if (zone.Kind == DuelZone.MainDeck && zone.Player == 0)
-                return m_display.MainDeckDefinitions.OrderBy(id => id, StringComparer.Ordinal).Select(id => new ZonePreviewCard(0, id, true)).ToArray();
+                return DuelNetworkProjection.PreviewMainDeck(m_display);
             var result = await m_preview(m_projection.Actual(zone.Player), DuelNetworkProjection.RuleZone(zone.Kind), token);
-            return result.Cards.Select(c => new ZonePreviewCard(m_projection.Handle(c.ViewCardId), c.DefinitionId, c.Known, c.Count)).ToArray();
+            return result.Cards.Select(c => new ZonePreviewCard(m_projection.Handle(c.ViewCardId), c.DefinitionId,
+                c.Known, c.Count, c.ArtId, c.Rarity)).ToArray();
         }
         public void Submit(DuelInputCommand command)
         {
@@ -220,6 +214,12 @@ namespace AChen.Duel.Presentation
                     return;
                 }
                 ClearAction(); Rebuild(); Notify(DuelChangeKind.CancelAction); Settle(); return;
+            }
+            if (command is QueryDuelNames page && m_stage == Stage.Name && m_choice.RemoteNames)
+            {
+                m_draft.Cancel(); m_draft.Dispose(); m_draft = new CancellationTokenSource();
+                LoadNamesAsync(m_action.ActionToken, m_draft.Token, page.Query, page.Offset, true).Forget();
+                return;
             }
             if (command is PreviewDuelTarget preview)
             { AttackPreviewTarget = preview.CardId; HasAttackPreview = preview.CardId >= 0; Notify(DuelChangeKind.State); return; }
@@ -279,7 +279,7 @@ namespace AChen.Duel.Presentation
         {
             var card = m_display.Cards.Single(c => c.ViewCardId == handle);
             return new DuelSelectionOption(key, card.DefinitionId.Length == 0 ? "未知卡牌" : Core.DuelCardCatalog.CreateDefault().Get(card.DefinitionId).Name,
-                card.DefinitionId, m_projection.Handle(handle));
+                card.DefinitionId, m_projection.Handle(handle), card.ArtId, card.Rarity);
         }
         void Choice(Stage stage, string prompt, int min, int max, bool cancel, IEnumerable<DuelSelectionOption> options,
             bool ordered = false, bool searchable = false, bool preview = false)
@@ -296,7 +296,9 @@ namespace AChen.Duel.Presentation
             switch (m_stage)
             {
                 case Stage.Selection:
-                    Choice(m_stage, m_action.SelectionIsTarget ? "请选择效果对象" : "请选择费用、祭品或召唤素材", m_action.MinSelections,
+                    var prompt = BattleLabels.Selection(Current, DuelNetworkProjection.ActionKind(m_action.Kind), m_projection.Handle(m_action.SourceViewCardId),
+                        m_action.SelectionIsTarget, m_action.SelectionViewCardIds.Select(m_projection.Handle));
+                    Choice(m_stage, prompt, m_action.MinSelections,
                         m_action.MaxSelections, true, m_action.SelectionViewCardIds.Select(h => CardOption(h, h))); break;
                 case Stage.Target:
                     var targets = m_action.TargetViewCardIds.Select(h => CardOption(h, h)).ToList();
@@ -318,27 +320,34 @@ namespace AChen.Duel.Presentation
                     Rebuild(); Notify(DuelChangeKind.Action); break;
             }
         }
-        async UniTask LoadNamesAsync(string token, CancellationToken cancellation)
+        async UniTask LoadNamesAsync(string token, CancellationToken cancellation, string query = "", int offset = 0, bool remote = false)
         {
             m_loadingNames = true; Rebuild(); Notify(DuelChangeKind.Action);
             try
             {
-                var options = new List<DuelSelectionOption>(); var offset = 0;
-                while (true)
-                {
-                    var page = await m_names(token, "", offset, cancellation); cancellation.ThrowIfCancellationRequested();
-                    options.AddRange(page.Items.Select(n => new DuelSelectionOption(n.NameId, n.Chinese)));
-                    offset += page.Items.Length; if (offset >= page.TotalCount) break;
-                }
+                // 一次只读取一页。小卡池直接在本页检索，候选超过服务端页长才继续按需请求。
+                var page = await m_names(token, query, offset, cancellation);
+                cancellation.ThrowIfCancellationRequested();
                 m_loadingNames = false;
-                Choice(Stage.Name, "请选择宣言的卡名", 1, 1, true, options, searchable: true);
+                m_stage = Stage.Name;
+                m_choice = new DuelSelectionView(++m_choiceId, "请选择宣言的卡名", 1, 1, true,
+                    page.Items.Select(n => new DuelSelectionOption(n.NameId, n.Chinese, n.English, n.Japanese)), searchable: true)
+                {
+                    NameQuery = query, NameOffset = page.Offset, NameTotal = page.TotalCount,
+                    RemoteNames = remote || page.TotalCount > page.Items.Length
+                };
+                Rebuild(); Notify(DuelChangeKind.Action);
             }
-            catch (OperationCanceledException) { }
-            catch (Exception e) { ClearAction(); Rebuild(); Reject(e.Message); Settle(); }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            catch (Exception e)
+            {
+                if (cancellation.IsCancellationRequested) return;
+                ClearAction(); Rebuild(); Reject(e.Message); Settle();
+            }
         }
         void SubmitChoice(ConfirmDuelSelection selection)
         {
-            if (selection.ChoiceId != m_choice.Id) { Reject("选择已变化，请重新选择"); return; }
+            if (m_loadingNames || selection.ChoiceId != m_choice.Id) { Reject("选择已变化，请重新选择"); return; }
             if (selection.Keys.Length < m_choice.Min || selection.Keys.Length > m_choice.Max || selection.Keys.Distinct().Count() != selection.Keys.Length
                 || selection.Keys.Any(key => !m_choice.Options.Any(o => o.Key == key))) { Reject("请选择规定数量的选项"); return; }
             switch (m_stage)
@@ -346,8 +355,12 @@ namespace AChen.Duel.Presentation
                 case Stage.Response:
                     var abilities = m_room.Duel.Actions.Where(a => a.Kind == Core.DuelCommandKind.Activate && a.SourceViewCardId == selection.Keys[0]).ToArray();
                     if (abilities.Length == 1) Begin(abilities[0].ActionToken);
-                    else Choice(Stage.Ability, "请选择发动的效果", 1, 1, true, abilities.Select(a => new DuelSelectionOption(a.ActionToken, a.Label,
-                        m_display.Cards.Single(c => c.ViewCardId == a.SourceViewCardId).DefinitionId, m_projection.Handle(a.SourceViewCardId))));
+                    else Choice(Stage.Ability, "请选择发动的效果", 1, 1, true, abilities.Select(a =>
+                    {
+                        var source = m_display.Cards.Single(c => c.ViewCardId == a.SourceViewCardId);
+                        return new DuelSelectionOption(a.ActionToken, a.Label, source.DefinitionId,
+                            m_projection.Handle(a.SourceViewCardId), source.ArtId, source.Rarity);
+                    }));
                     return;
                 case Stage.Ability: Begin(selection.Keys[0]); return;
                 case Stage.Selection: m_input.SelectionViewCardIds = selection.Keys; break;
@@ -393,9 +406,10 @@ namespace AChen.Duel.Presentation
                         CardPosition.FaceUpAttack, Array.Empty<CardPosition>(), m_zoneAnswers.Keys);
                     Rebuild(); Notify(DuelChangeKind.Action); return;
                 }
-                var options = decision.Options.Select(o => new DuelSelectionOption(o.OptionToken, o.Label, o.DefinitionId, m_projection.Handle(o.ViewCardId)));
+                var options = decision.Options.Select(o => new DuelSelectionOption(o.OptionToken, o.Label,
+                    o.DefinitionId, m_projection.Handle(o.ViewCardId), o.ArtId, o.Rarity));
                 if (decision.Kind == Core.DecisionKind.DeclareName)
-                    options = Core.CardNameCatalog.CreateDefault().Names.Select(n => new DuelSelectionOption(n.NameId, n.Chinese));
+                    options = Core.DuelCardCatalog.CreateDefault().DeclarationNames.Select(DuelSelectionOption.Declaration);
                 Choice(Stage.Decision, decision.Prompt, decision.Kind == Core.DecisionKind.DeclareName ? 1 : decision.Min,
                     decision.Kind == Core.DecisionKind.DeclareName ? 1 : decision.Max, decision.CanCancel && decision.Min == 0,
                     options, ordered: decision.Kind == Core.DecisionKind.OrderCards, searchable: decision.Kind == Core.DecisionKind.DeclareName); return;

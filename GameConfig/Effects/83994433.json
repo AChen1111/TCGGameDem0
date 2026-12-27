@@ -1,0 +1,32 @@
+{
+  "programs": [
+    {
+      "Id": "83994433.1",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 2,
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Filter": "Public"
+        }
+      ],
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "PreventDestruction",
+          "Subject": "Target",
+          "Value": 1,
+          "Duration": "Turn",
+          "Filter": "OnField;Public"
+        }
+      ]
+    }
+  ]
+}

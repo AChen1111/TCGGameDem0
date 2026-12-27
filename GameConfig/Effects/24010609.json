@@ -1,0 +1,83 @@
+{
+  "programs": [
+    {
+      "Id": "24010609.0",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Actions": [
+        {
+          "Op": "ActivatePersistent"
+        }
+      ]
+    },
+    {
+      "Id": "24010609.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "Public"
+        }
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OwnField",
+          "Filter": "ExcludeSource"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SpellResponsesBlocked",
+          "Subject": "Opponent",
+          "Duration": "Turn"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Target",
+          "Filter": "OnField"
+        }
+      ]
+    },
+    {
+      "Id": "24010609.2",
+      "Kind": "Triggered",
+      "Trigger": "EndPhaseStart",
+      "Speed": 1,
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Conditions": [
+        {
+          "Op": "Exists",
+          "Subject": "Source",
+          "Filter": "Public"
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SetDistinctFromGrave",
+          "Subject": "OwnGraveyard",
+          "Filter": "Set=277;Spell",
+          "Value": 277,
+          "Prompt": "选择不同名的闪刀魔法盖放"
+        }
+      ]
+    }
+  ]
+}

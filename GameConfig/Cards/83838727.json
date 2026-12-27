@@ -1,0 +1,20 @@
+{
+  "cardId": "83838727",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "83838727",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ドローパン",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%89%E3%83%AD%E3%83%BC%E3%83%91%E3%83%B3",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

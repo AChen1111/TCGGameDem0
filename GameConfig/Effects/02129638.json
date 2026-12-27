@@ -1,0 +1,56 @@
+{
+  "programs": [
+    {
+      "Id": "02129638.1",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "BattleIndestructible",
+          "Subject": "Source"
+        }
+      ]
+    },
+    {
+      "Id": "02129638.2",
+      "Kind": "Continuous",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Actions": [
+        {
+          "Op": "ExtraMonsterAttacks",
+          "Subject": "Source",
+          "Value": 1
+        }
+      ]
+    },
+    {
+      "Id": "02129638.3",
+      "Kind": "Triggered",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Trigger": "SelfAttackedDamageEnd",
+      "DamageStep": true,
+      "Actions": [
+        {
+          "Op": "BanishBattleTarget",
+          "Subject": "BattleTarget"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion",
+      "Contact"
+    ]
+  }
+}

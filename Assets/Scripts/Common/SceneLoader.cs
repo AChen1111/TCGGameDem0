@@ -11,7 +11,8 @@ public static class SceneLoader
 
     public static async UniTask<SceneInstance> LoadScene(
         string sceneName,
-        LoadSceneMode loadMode = LoadSceneMode.Single)
+        LoadSceneMode loadMode = LoadSceneMode.Single,
+        IProgress<float> progress = null)
     {
         if (string.IsNullOrWhiteSpace(sceneName))
         {
@@ -25,7 +26,7 @@ public static class SceneLoader
             if (loadMode == LoadSceneMode.Single && sceneName == AddressKeys.Scene.BattleScene)
                 await SceneTransitionOverlay.ShowAsync();
             EventCenter.Dispatch(GameEvent.SceneLoadStarted, sceneName, loadMode);
-            return await AddressableLoader.Instance.LoadScene(sceneName, loadMode);
+            return await AddressableLoader.Instance.LoadScene(sceneName, loadMode, progress);
         }
         catch (Exception exception)
         {

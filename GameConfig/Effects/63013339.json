@@ -1,0 +1,71 @@
+{
+  "programs": [
+    {
+      "Id": "63013339.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Conditions": [
+        {
+          "Op": "CountAtMost",
+          "Subject": "OwnGraveyard",
+          "Filter": "Spell",
+          "Value": 3
+        }
+      ],
+      "Limit": 1,
+      "UsageKey": "$instance",
+      "RefundOnNegate": true,
+      "Actions": [
+        {
+          "Op": "SendChoiceToGrave",
+          "Subject": "OwnDeck",
+          "Filter": "Set=277",
+          "Prompt": "选择送去墓地的闪刀卡"
+        }
+      ]
+    },
+    {
+      "Id": "63013339.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfMovedToGraveyard",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Targets": [
+        {
+          "Op": "Select",
+          "Subject": "OpponentMonsterZones"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SummonSourceToOpponent",
+          "Subject": "Source"
+        },
+        {
+          "Op": "SendToGrave",
+          "Subject": "Target",
+          "Filter": "MonsterZone",
+          "Condition": "Moved"
+        },
+        {
+          "Op": "ReturnSourceControl",
+          "Subject": "Source",
+          "Duration": "Turn"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "MethodsOnlyFromExtra": true,
+    "OncePerTurn": true,
+    "AllowedMethods": [
+      "Link"
+    ]
+  }
+}

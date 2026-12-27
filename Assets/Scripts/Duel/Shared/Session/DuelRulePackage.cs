@@ -8,7 +8,7 @@ namespace AChen.Duel.Core
     /// <summary>Immutable identity of the data and rule implementation selected for a duel.</summary>
     public sealed class DuelRulePackage
     {
-        public const string CurrentRuleVersion = "ocg-2026-10-03-v1";
+        public const string CurrentRuleVersion = "project-cards-v3";
         public const int CurrentProtocolVersion = 1;
         public string RuleVersion { get; }
         public int ProtocolVersion { get; }
@@ -27,8 +27,8 @@ namespace AChen.Duel.Core
                     + "\n" + catalogHash + "\n" + nameCatalogHash + "\n" + banlistHash))).Replace("-", "").ToLowerInvariant();
         }
 
-        public static DuelRulePackage CreateDefault(DuelCardCatalog cards) => new DuelRulePackage(CurrentRuleVersion,
-            CurrentProtocolVersion, cards.Fingerprint, CardNameCatalog.CreateDefault().Fingerprint, cards.BanlistFingerprint);
+        public static DuelRulePackage CreateDefault(DuelCardCatalog cards) => new DuelRulePackage(CurrentRuleVersion + "-" + cards.EffectFingerprint,
+            CurrentProtocolVersion, cards.Fingerprint, cards.NameFingerprint, cards.BanlistFingerprint);
 
         public DuelStartRecord Freeze(DuelStartRecord start)
         {

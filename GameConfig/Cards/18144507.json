@@ -1,0 +1,22 @@
+{
+  "cardId": "18144507",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [
+    100
+  ],
+  "originalNameId": "18144506",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ハーピィの羽根帚",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E3%83%8F%E3%83%BC%E3%83%94%E3%82%A3%E3%81%AE%E7%BE%BD%E6%A0%B9%E5%B8%9A",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

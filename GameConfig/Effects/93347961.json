@@ -1,0 +1,56 @@
+{
+  "programs": [
+    {
+      "Id": "93347961.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfNonNormalSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeckOrGraveyard",
+          "Filter": "Set=404"
+        }
+      ]
+    },
+    {
+      "Id": "93347961.2",
+      "Kind": "Activated",
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Speed": 1,
+      "Conditions": [
+        {
+          "Op": "UsedNormalMaterial"
+        }
+      ],
+      "Costs": [
+        {
+          "Op": "ReleaseSelf",
+          "Subject": "Source"
+        }
+      ],
+      "Limit": 1,
+      "Actions": [
+        {
+          "Op": "SummonIgnoringConditions",
+          "Subject": "OwnDeckOrExtra",
+          "Filter": "Set=12296;Level<=7;CannotNormalSummon",
+          "Prompt": "选择无视条件特殊召唤的元素英雄"
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "AllowedMethods": [
+      "Fusion"
+    ]
+  }
+}

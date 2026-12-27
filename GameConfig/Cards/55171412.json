@@ -1,0 +1,25 @@
+{
+  "cardId": "55171412",
+  "kind": "Monster",
+  "frame": "Fusion",
+  "level": 7,
+  "attribute": "Water",
+  "race": "Warrior",
+  "attack": 2500,
+  "defense": 2000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    12296,
+    9
+  ],
+  "originalNameId": "55171412",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "Ｅ・ＨＥＲＯ アクア・ネオス",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%E3%83%BB%EF%BC%A8%EF%BC%A5%EF%BC%B2%EF%BC%AF%20%E3%82%A2%E3%82%AF%E3%82%A2%E3%83%BB%E3%83%8D%E3%82%AA%E3%82%B9",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": true
+}

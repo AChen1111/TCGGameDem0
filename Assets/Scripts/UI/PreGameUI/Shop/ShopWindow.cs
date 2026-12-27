@@ -16,6 +16,7 @@ public class ShopWindow : AWindowController
     static readonly Color s_tabSelectedColor = Color.yellow;
 
     [SerializeField] GridListController m_ListController;
+    [SerializeField] CardVisualCatalog m_CardVisuals;
     [SerializeField] CardWorkshopPanel m_Workshop;
     [SerializeField] GameObject m_RegularContent;
     [SerializeField] Button m_CloseButton;
@@ -23,6 +24,7 @@ public class ShopWindow : AWindowController
     [SerializeField] SkeletonGraphic m_TransitionSpine;
 
     ShopCategory[] m_Categories;
+    readonly ResourceLease m_catalogLease = new(nameof(ShopWindow));
     int m_SelectedChooseIndex;
     bool m_IsSwitching;
     const int DrawCount = 5;
@@ -106,6 +108,7 @@ public class ShopWindow : AWindowController
     {
         PauseRefresh();
         m_ListController.ClearList();
+        m_catalogLease.Dispose();
         m_Workshop.Close();
     }
 
@@ -139,6 +142,7 @@ public class ShopWindow : AWindowController
         EventCenter.RemoveListener(GameEvent.PlayerOwnedWallpapersChanged, OnOwnedWallpapersChanged);
         EventCenter.RemoveListener(GameEvent.GameConfigChanged, OnConfigChanged);
         PauseRefresh();
+        m_catalogLease.Dispose();
         m_CloseButton.onClick.RemoveListener(UI_Close);
         for (int i = 0; i < m_ChooseButtons.Length; i++)
         {
@@ -176,6 +180,7 @@ public class ShopWindow : AWindowController
         {
             PauseRefresh();
             m_ListController.ClearList();
+            m_catalogLease.Dispose();
             m_RegularContent.SetActive(false);
             m_Workshop.Open(m_UIFrame.Pools);
             m_IsShown = true;
@@ -221,10 +226,13 @@ public class ShopWindow : AWindowController
                         if (PlayerSession.Instance.CurrentPlayer == null)
                         {
                             m_ListController.ClearList();
+                            m_catalogLease.Dispose();
                             continue;
                         }
-                        await category.BindAsync(m_UIFrame.Pools, m_ListController, OnShopItemClicked, cancellation.Token);
+                        using var pending = new ResourceLease(nameof(ShopWindow));
+                        await category.BindAsync(m_UIFrame.Pools, m_ListController, OnShopItemClicked, pending, cancellation.Token);
                         cancellation.Token.ThrowIfCancellationRequested();
+                        m_catalogLease.ReplaceWith(pending);
                         m_AreItemsCurrent = true;
                         ALog.Log($"商城刷新品类成功: Index={index}, 品类={category.DisplayName}", ALogCategories.UI);
                     }
@@ -375,7 +383,8 @@ public class ShopWindow : AWindowController
             ALog.Log(
                 $"抽卡成功. Id={target.Id}; Pool={target.PoolKey}; Count={response.Results.Count}; Gold={response.Player.Gold}; Revision={response.Player.Revision}",
                 ALogCategories.Net);
-            List<CardPickViewData> cards = await LoadDrawCardsAsync(target.PoolKey, response.Results);
+            using var draw = new ResourceLease(nameof(ShopWindow));
+            List<CardPickViewData> cards = await LoadDrawCardsAsync(response.Results, draw);
             if (this == null || !IsOpened)
             {
                 return;
@@ -410,7 +419,7 @@ public class ShopWindow : AWindowController
         }
     }
 
-    async UniTask<List<CardPickViewData>> LoadDrawCardsAsync(string requestPoolKey, IReadOnlyList<CardDrawResult> results)
+    async UniTask<List<CardPickViewData>> LoadDrawCardsAsync(IReadOnlyList<CardDrawResult> results, ResourceLease draw)
     {
         SceneTransitionOverlay.Show();
         try
@@ -418,7 +427,7 @@ public class ShopWindow : AWindowController
             var tasks = new UniTask<CardPickViewData>[results.Count];
             for (int i = 0; i < results.Count; i++)
             {
-                tasks[i] = LoadDrawCardAsync(requestPoolKey, results[i]);
+                tasks[i] = LoadDrawCardAsync(results[i], draw);
             }
 
             CardPickViewData[] cards = await UniTask.WhenAll(tasks);
@@ -439,10 +448,10 @@ public class ShopWindow : AWindowController
         }
     }
 
-    static async UniTask<CardPickViewData> LoadDrawCardAsync(string requestPoolKey, CardDrawResult result)
+    async UniTask<CardPickViewData> LoadDrawCardAsync(CardDrawResult result, ResourceLease draw)
     {
-        string poolKey = string.IsNullOrEmpty(result.SourcePool) ? requestPoolKey : result.SourcePool;
-        CardArtwork texture = await CardPoolAddress.LoadCardArtworkAsync(poolKey, result.ArtId);
+        var appearance = new CardAppearanceKey(result.CardId, result.ArtId, result.Rarity);
+        var texture = await appearance.LoadAsync(m_CardVisuals.Profile(CardDisplayContext.DrawResult), draw);
         return new CardPickViewData
         {
             cardId = result.CardId,

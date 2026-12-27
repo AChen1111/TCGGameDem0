@@ -1,0 +1,29 @@
+{
+  "programs": [
+    {
+      "Id": "48800175.1",
+      "Kind": "Activated",
+      "Speed": 1,
+      "Zones": [
+        "Hand",
+        "SpellTrap"
+      ],
+      "Costs": [
+        {
+          "Op": "Discard",
+          "Subject": "OwnHand",
+          "Value": 1
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "Monster;Dragon;Attack>=3000;Defense<=2500",
+          "Value": 2,
+          "Prompt": "选择最多两只龙族怪兽加入手牌"
+        }
+      ]
+    }
+  ]
+}

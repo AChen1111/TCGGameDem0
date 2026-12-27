@@ -1,0 +1,17 @@
+{
+  "cardId": "32828466",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 0,
+      "anchor": {
+        "monsterType": "Fusion",
+        "setCode": 12296
+      },
+      "others": {
+        "currentRace": "Warrior"
+      }
+    }
+  ]
+}

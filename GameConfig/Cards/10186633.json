@@ -1,0 +1,20 @@
+{
+  "cardId": "10186633",
+  "kind": "Spell",
+  "frame": "Spell",
+  "level": 0,
+  "attribute": "None",
+  "race": "None",
+  "attack": 0,
+  "defense": 0,
+  "flags": [],
+  "spellTrapType": "Normal",
+  "setCodes": [],
+  "originalNameId": "10186633",
+  "linkArrows": 0,
+  "canNormalSummon": false,
+  "japaneseName": "ＥＮシャッフル",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%EF%BC%A5%EF%BC%AE%E3%82%B7%E3%83%A3%E3%83%83%E3%83%95%E3%83%AB",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

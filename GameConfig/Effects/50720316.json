@@ -1,0 +1,41 @@
+{
+  "programs": [
+    {
+      "Id": "50720316.1",
+      "Kind": "Triggered",
+      "Trigger": "SelfNonNormalSummoned",
+      "Speed": 1,
+      "Zones": [
+        "Monster",
+        "ExtraMonster"
+      ],
+      "Limit": 1,
+      "UsageKey": "50720316",
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "QuickPlay;Set=165"
+        }
+      ]
+    },
+    {
+      "Id": "50720316.2",
+      "Kind": "Triggered",
+      "Trigger": "SelfMovedToGraveyard",
+      "Speed": 1,
+      "Zones": [
+        "Graveyard"
+      ],
+      "Limit": 1,
+      "UsageKey": "50720316",
+      "Actions": [
+        {
+          "Op": "SearchToHand",
+          "Subject": "OwnDeck",
+          "Filter": "ExcludeSourceId;Monster;Set=8"
+        }
+      ]
+    }
+  ]
+}

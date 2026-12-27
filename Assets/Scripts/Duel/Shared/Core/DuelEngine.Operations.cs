@@ -15,7 +15,7 @@ namespace AChen.Duel.Core
         internal bool TryMove(DuelCardState card, DuelZone zone, int controller, int slot = 0,
             CardPosition position = CardPosition.FaceUp, MoveCause cause = MoveCause.Rule,
             CardRef effectSource = default, int effectPlayer = -1, bool wasSummonMaterial = false,
-            SummonMethod materialMethod = SummonMethod.Normal)
+            SummonMethod materialMethod = SummonMethod.Normal, DuelCardState materialHost = null)
         {
             var before = Snapshot(card);
             var from = card.Zone;
@@ -47,9 +47,12 @@ namespace AChen.Duel.Core
             }
             if (previousField && !nextField)
             {
-                foreach (int attached in card.Materials.ToArray())
-                    Move(Card(attached), DuelZone.Graveyard, Card(attached).Owner, cause: MoveCause.Rule);
-                card.Materials.Clear();
+                if (zone != DuelZone.Material || !wasSummonMaterial)
+                {
+                    foreach (int attached in card.Materials.ToArray())
+                        Move(Card(attached), DuelZone.Graveyard, Card(attached).Owner, cause: MoveCause.Rule);
+                    card.Materials.Clear();
+                }
                 foreach (var equip in State.Cards.Where(c => c.EquipTarget.Equals(before.Ref)).ToArray())
                     if (State.PendingDestruction == null || !Destructible(State.PendingDestruction).Contains(equip))
                         Move(equip, DuelZone.Graveyard, equip.Owner, cause: MoveCause.Rule);
@@ -63,18 +66,30 @@ namespace AChen.Duel.Core
             if (from != zone) card.EquipTarget = default;
             if (zone == DuelZone.Deck || zone == DuelZone.Hand || zone == DuelZone.ExtraDeck)
             { card.ProperlySummoned = false; card.Counters.Clear(); }
+            if (zone == DuelZone.Material)
+            {
+                // 叠放召唤先继承原有顺序，再叠上原宿主。移动事件一发出，两个席位就会同步取快照。
+                foreach (int attached in card.Materials)
+                {
+                    Card(attached).HostInstanceId = materialHost.InstanceId;
+                    materialHost.Materials.Add(attached);
+                }
+                card.Materials.Clear();
+                card.HostInstanceId = materialHost.InstanceId;
+                materialHost.Materials.Add(card.InstanceId);
+            }
             var after = Snapshot(card);
             Emit(DuelEventKind.Moved, controller, card,
                 before.VisibleToMask | after.VisibleToMask, from, cause: cause,
-                effectSource: effectSource, effectPlayer: effectPlayer, before: before, after: after);
-            var move = m_events[m_events.Count - 1];
-            move.WasSummonMaterial = wasSummonMaterial; move.MaterialMethod = materialMethod;
+                effectSource: effectSource, effectPlayer: effectPlayer, before: before, after: after,
+                wasSummonMaterial: wasSummonMaterial, materialMethod: materialMethod);
             return true;
         }
 
         internal CardLastKnown Snapshot(DuelCardState card) => new CardLastKnown
         {
             Ref = card.Ref, DefinitionId = card.DefinitionId, Owner = card.Owner, Controller = card.Controller,
+            ArtId = card.ArtId, Rarity = card.Rarity,
             Negated = card.Negated, HostInstanceId = card.HostInstanceId, MaterialCount = card.Materials.Count,
             Zone = card.Zone, Slot = card.Slot, Position = card.Position, Attack = card.CurrentAtk,
             Defense = card.CurrentDef, Level = card.CurrentLevel, Race = card.CurrentRace,

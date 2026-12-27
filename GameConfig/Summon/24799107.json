@@ -1,0 +1,20 @@
+{
+  "cardId": "24799107",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "anyOfEach": [
+        {
+          "monsterOnly": true,
+          "setCode": 307
+        },
+        {
+          "printedRace": "Dragon",
+          "minLevel": 5
+        }
+      ]
+    }
+  ]
+}

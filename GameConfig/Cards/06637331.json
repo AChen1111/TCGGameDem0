@@ -1,0 +1,24 @@
+{
+  "cardId": "06637331",
+  "kind": "Monster",
+  "frame": "Effect",
+  "level": 6,
+  "attribute": "Dark",
+  "race": "Dragon",
+  "attack": 2500,
+  "defense": 2000,
+  "flags": [
+    "Effect"
+  ],
+  "spellTrapType": "None",
+  "setCodes": [
+    392
+  ],
+  "originalNameId": "06637331",
+  "linkArrows": 0,
+  "canNormalSummon": true,
+  "japaneseName": "深淵の獣ドルイドヴルム",
+  "officialSourceUrl": "https://www.db.yugioh-card.com/yugiohdb/card_search.action?ope=1&stype=1&request_locale=ja&keyword=%E6%B7%B1%E6%B7%B5%E3%81%AE%E7%8D%A3%E3%83%89%E3%83%AB%E3%82%A4%E3%83%89%E3%83%B4%E3%83%AB%E3%83%A0",
+  "reviewStatus": "Official ruling review required",
+  "materialLine": false
+}

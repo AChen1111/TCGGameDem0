@@ -1,0 +1,17 @@
+{
+  "cardId": "69946549",
+  "namedFusionMaterials": [],
+  "alternatives": [
+    {
+      "min": 2,
+      "max": 2,
+      "distinctInstances": true,
+      "anchor": {
+        "monsterType": "Fusion"
+      },
+      "others": {
+        "hasAttribute": "Dark"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "programs": [
+    {
+      "Id": "41420027.1",
+      "Kind": "Activated",
+      "Speed": 3,
+      "Zones": [
+        "SpellTrap"
+      ],
+      "Costs": [
+        {
+          "Op": "PayHalfRoundUp",
+          "Subject": "Self"
+        }
+      ],
+      "Actions": [
+        {
+          "Op": "NegateSummonOrCard",
+          "Subject": "ChainTop"
+        }
+      ]
+    }
+  ]
+}

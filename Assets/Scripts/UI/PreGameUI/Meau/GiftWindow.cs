@@ -45,6 +45,12 @@ public class GiftWindow : AWindowController
         var nameArgs = new Dictionary<string, object> { ["name"] = data.Nickname };
         switch (action)
         {
+            case InboxRowAction.Inspect:
+                var entries = new List<CardDetailEntry>();
+                foreach (var card in data.Cards)
+                    entries.Add(new CardDetailEntry(CardAppearanceKey.ForArt(card.CardId, card.Rarity)));
+                RequestOpenWindow(AddressKeys.Prefab.CardDetailOverlay, new CardDetailWindowProperty(entries, 0));
+                break;
             case InboxRowAction.Accept:
                 Confirm("ui.gifts.confirm_accept", () => AcceptAsync(data).Forget(), nameArgs);
                 break;
